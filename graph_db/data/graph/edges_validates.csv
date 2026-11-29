@@ -1,0 +1,7 @@
+FROM,TO,residual,metric,rho,En_exp,En_sim
+SP0193,SP0194,0.1132,relative_En (experiment vs own FE),0.46,0.236511,0.266704
+SP0195,SP0196,0.0215,relative_En (experiment vs own FE),0.38,0.190383,0.194576
+SP0197,SP0198,0.0557,relative_En (experiment vs own FE),0.326,0.159072,0.150685
+SP0199,SP0200,0.0519,relative_En (experiment vs own FE),0.473,0.285714,0.30137
+SP0201,SP0202,0.0526,relative_En (experiment vs own FE),0.436,0.261951,0.276489
+SP0203,SP0204,0.0583,relative_En (experiment vs own FE),0.378,0.212189,0.225328
