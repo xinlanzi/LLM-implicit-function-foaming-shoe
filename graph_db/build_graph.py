@@ -162,7 +162,7 @@ def load_rows():
 
     for r in rows:
         for k in ("rho", "level_set", "C11", "C12", "C22", "C13", "C33", "C44", "C55", "C66",
-                  "zener", "Es_pa", "t_over_L", "E", "wall_mm", "cell_mm", "porosity",
+                  "zener", "Es_pa", "t_over_L", "E", "wall_mm", "cell_mm", "porosity_pct",
                   "E_star_MPa", "sigma_y_MPa", "sigma_s_pa"):
             if k in r:
                 r[k] = _f(r[k])
@@ -234,7 +234,7 @@ def build():
             bc=r["bc"], bc_evidence=r.get("bc_evidence", ""), n_cells=ncells,
             density_class=r["density_class"], t_over_L=r["t_over_L"],
             test_type=r.get("test_type", ""), wall_mm=r.get("wall_mm"),
-            cell_mm=r.get("cell_mm"), porosity=r.get("porosity"),
+            cell_mm=r.get("cell_mm"), porosity_pct=r.get("porosity_pct"),
             specimen_name=r.get("specimen_name", ""),
             sigma_y_mpa=r.get("sigma_y_MPa"),
             sigma_norm=(round(r["sigma_y_MPa"] * 1e6 / r["sigma_s_pa"], 6)
@@ -328,15 +328,44 @@ def build():
         edges_val.append(dict(FROM=s["id"], TO=pair,
                               residual=round(abs(e_exp - e_sim) / abs(e_sim), 4),
                               metric="relative_En (experiment vs own FE)",
+                              kind="self_fe",
                               rho=round(s["rho"], 4), En_exp=round(e_exp, 6),
-                              En_sim=round(e_sim, 6)))
+                              En_sim=round(e_sim, 6), delta_rho=0.0))
+
+    # 外部验证边：实测样件 ← 最接近的 Penn 仿真样件（不同来源、不同课题组）
+    # 用相对密度容差，避免 ρ=0.1 处绝对 0.03 等于 30% 相对误差
+    for s in specimens:
+        if s["evidence"] != "experiment":
+            continue
+        e_exp = en_of.get(s["id"])
+        if e_exp is None:
+            continue
+        cand = [p for p in specimens
+                if p["source"] == "SRC_PENNSTATE" and p["variant"] == "surf"
+                and p["structure_id"] == s["structure_id"] and p["quality"] == "ok"
+                and en_of.get(p["id"]) is not None]
+        rel = [(abs(p["rho"] - s["rho"]) / min(p["rho"], s["rho"]), p) for p in cand]
+        if not rel:
+            continue
+        rel.sort(key=lambda x: x[0])
+        if rel[0][0] > 0.10:
+            continue
+        d = rel[0][1]
+        e_sim = en_of[d["id"]]
+        edges_val.append(dict(FROM=s["id"], TO=d["id"],
+                              residual=round(abs(e_exp - e_sim) / abs(e_sim), 4),
+                              metric="relative_En (experiment vs other-group simulation)",
+                              kind="external_sim",
+                              rho=round(s["rho"], 4), En_exp=round(e_exp, 6),
+                              En_sim=round(e_sim, 6),
+                              delta_rho=round(abs(d["rho"] - s["rho"]), 4)))
 
     write_csv(os.path.join(OUT, "nodes_structure.csv"),
               ["id", "kb_id", "name", "zh_name", "family", "equation", "n_specimen"], structures)
     write_csv(os.path.join(OUT, "nodes_specimen.csv"),
               ["id", "structure_id", "variant", "rho", "rho_knot", "level_set", "symmetry",
                "source", "evidence", "measured", "bc", "bc_evidence", "n_cells",
-               "density_class", "t_over_L", "test_type", "wall_mm", "cell_mm", "porosity",
+               "density_class", "t_over_L", "test_type", "wall_mm", "cell_mm", "porosity_pct",
                "specimen_name", "sigma_y_mpa", "sigma_norm", "quality"], specimens)
     write_csv(os.path.join(OUT, "nodes_tensor.csv"),
               ["id", "specimen_id", "symmetry", "evidence", "C11n", "C12n", "C44n", "C13n", "C33n",
@@ -353,31 +382,47 @@ def build():
     write_csv(os.path.join(OUT, "edges_belongs_to.csv"), ["FROM", "TO"], edges_bl)
     write_csv(os.path.join(OUT, "edges_has_symmetry.csv"), ["FROM", "TO"], edges_sym)
     # ---- Gibson–Ashby 规则节点（刚度维 + 强度维），把"公式"也当成图里的一等对象 ----
+    def _ga_rms(C, n, sid):
+        """用图内该构型的实测点反算拟合的相对 rms（原文没给 rms，自己算才敢标）。"""
+        pts = [p for p in specimens if p["structure_id"] == sid
+               and p["source"] == "SRC_BIOE2022TI" and p["evidence"] == "experiment"]
+        if len(pts) < 2:
+            return None
+        errs = [abs(en_of[p["id"]] - C * p["rho"] ** n) / (C * p["rho"] ** n) for p in pts]
+        return round(float(np.sqrt(np.mean(np.square(errs)))), 4)
+
     ga_rules = [
         dict(id="GA_CLASSIC", structure="", source_id="", label="Gibson–Ashby 教科书基线",
              C_E=1.0, n_E=2.0, C_sigma=0.3, m_sigma=1.5, rho_min=None, rho_max=None,
-             sigma_s_pa=None,
+             sigma_s_pa=None, n_points=None, rms_rel=None, fit_method="textbook",
              note="开孔泡沫经典式：E*/Es=ρ²，σ*/σs=0.3ρ^1.5。本库所有数据都落在其上方，"
                   "说明 sheet-TPMS 的承载是「拉伸主导」而非纯弯曲"),
         dict(id="GA_E_PENNGYROID", structure="Gyroid", source_id="SRC_PENNSTATE",
              label="Penn surf Gyroid 刚度拟合", C_E=0.7073, n_E=1.373, C_sigma=None,
              m_sigma=None, rho_min=0.10, rho_max=0.50, sigma_s_pa=None,
+             n_points=4, rms_rel=0.0234, fit_method="log-log OLS（本库脚本，4 个 ρ 档）",
              note="本库 §10 拟合，n=4 个有效档，rms 2.3%；与实验点吻合最好"),
         dict(id="GA_E_PENNDIAMOND", structure="D", source_id="SRC_PENNSTATE",
              label="Penn surf Diamond 刚度拟合", C_E=0.7194, n_E=1.243, C_sigma=None,
              m_sigma=None, rho_min=0.10, rho_max=0.50, sigma_s_pa=None,
-             note="同法拟合，n=4，rms 待补"),
+             n_points=4, rms_rel=0.0130, fit_method="log-log OLS（本库脚本，4 个 ρ 档）",
+             note="同法拟合，n=4，rms 1.3%"),
         dict(id="GA_TI_GYROID", structure="Gyroid", source_id="SRC_BIOE2022TI",
              label="Ti6Al4V 实测 Gyroid 刚度+强度拟合", C_E=0.9, n_E=1.58,
              C_sigma=0.536, m_sigma=1.45, rho_min=0.326, rho_max=0.46,
-             sigma_s_pa=1012e6,
-             note="原文 §3.4 自拟合（3 点，ρ 区间窄，故指数 1.58 比 Penn 的 1.37 偏大，"
-                  "不能外推到低密度端）；强度式 σ*/σs=0.536ρ^1.45 是本库唯一实测强度律"),
+             sigma_s_pa=1012e6, n_points=3,
+             rms_rel=_ga_rms(0.9, 1.58, "Gyroid"),
+             fit_method="log-log 最小二乘（原文 §3.4）",
+             note="原文 §3.4 自拟合，仅 3 点、ρ 区间窄（0.326–0.46），指数 1.58 比 Penn 的 1.373 偏大，"
+                  "ρ<0.30 外推会严重偏离，查询时请用 rho_min 约束；"
+                  "强度式 σ*/σs=0.536ρ^1.45 是本库唯一实测强度律"),
         dict(id="GA_TI_DIAMOND", structure="D", source_id="SRC_BIOE2022TI",
              label="Ti6Al4V 实测 Diamond 刚度+强度拟合", C_E=0.713, n_E=1.21,
              C_sigma=0.419, m_sigma=1.14, rho_min=0.378, rho_max=0.473,
-             sigma_s_pa=1012e6,
-             note="原文 §3.4 自拟合（3 点）；同一 ρ 下 D 的刚度与强度指数都低于 Gyroid，"
+             sigma_s_pa=1012e6, n_points=3,
+             rms_rel=_ga_rms(0.713, 1.21, "D"),
+             fit_method="log-log 最小二乘（原文 §3.4）",
+             note="原文 §3.4 自拟合，仅 3 点、ρ 区间 0.378–0.473；同一 ρ 下 D 的刚度与强度指数都低于 Gyroid，"
                   "即 D 更「硬但更脆」"),
     ]
     edges_ga_to, edges_ga_from = [], []
@@ -388,7 +433,8 @@ def build():
             edges_ga_from.append(dict(FROM=g["id"], TO=g["source_id"]))
     write_csv(os.path.join(OUT, "nodes_ga_rule.csv"),
               ["id", "structure", "source_id", "label", "C_E", "n_E", "C_sigma",
-               "m_sigma", "rho_min", "rho_max", "sigma_s_pa", "note"], ga_rules)
+               "m_sigma", "rho_min", "rho_max", "sigma_s_pa", "n_points", "rms_rel",
+               "fit_method", "note"], ga_rules)
     write_csv(os.path.join(OUT, "edges_ga_applies_to.csv"), ["FROM", "TO"], edges_ga_to)
     write_csv(os.path.join(OUT, "edges_ga_from.csv"), ["FROM", "TO"], edges_ga_from)
 
@@ -396,7 +442,7 @@ def build():
     write_csv(os.path.join(OUT, "edges_matched_at_rho.csv"), ["FROM", "TO", "delta", "dstiff"], edges_rho)
     write_csv(os.path.join(OUT, "edges_similar_to.csv"), ["FROM", "TO", "dist"], edges_sim)
     write_csv(os.path.join(OUT, "edges_validates.csv"),
-              ["FROM", "TO", "residual", "metric", "rho", "En_exp", "En_sim"], edges_val)
+              ["FROM", "TO", "residual", "metric", "kind", "rho", "En_exp", "En_sim", "delta_rho"], edges_val)
 
     print(f"structures={len(structures)} specimens={len(specimens)} tensors={len(tensors)}")
     print(f"edges: instance={len(edges_instance)} rho_pairs={len(edges_rho)} "

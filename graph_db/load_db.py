@@ -18,12 +18,12 @@ DDL = [
         rho_knot DOUBLE, level_set DOUBLE, symmetry STRING, source STRING,
         evidence STRING, measured BOOL, bc STRING, bc_evidence STRING, n_cells INT64,
         density_class STRING, t_over_L DOUBLE, test_type STRING,
-        wall_mm DOUBLE, cell_mm DOUBLE, porosity DOUBLE, specimen_name STRING,
+        wall_mm DOUBLE, cell_mm DOUBLE, porosity_pct DOUBLE, specimen_name STRING,
         sigma_y_mpa DOUBLE, sigma_norm DOUBLE,
         quality STRING, PRIMARY KEY (id))""",
     """CREATE NODE TABLE GA_Rule(id STRING, structure STRING, source_id STRING, label STRING,
         C_E DOUBLE, n_E DOUBLE, C_sigma DOUBLE, m_sigma DOUBLE, rho_min DOUBLE, rho_max DOUBLE,
-        sigma_s_pa DOUBLE, note STRING, PRIMARY KEY (id))""",
+        sigma_s_pa DOUBLE, n_points INT64, rms_rel DOUBLE, fit_method STRING, note STRING, PRIMARY KEY (id))""",
     """CREATE NODE TABLE Tensor(id STRING, specimen_id STRING, symmetry STRING, evidence STRING,
         C11n DOUBLE, C12n DOUBLE, C44n DOUBLE, C13n DOUBLE, C33n DOUBLE, En DOUBLE, nu DOUBLE,
         zener DOUBLE, En_max DOUBLE, En_min DOUBLE, aniso_ratio DOUBLE, E_hill DOUBLE,
@@ -38,7 +38,7 @@ DDL = [
     "CREATE REL TABLE BELONGS_TO(FROM Structure TO Family)",
     "CREATE REL TABLE HAS_SYMMETRY(FROM Structure TO SymmetryClass)",
     "CREATE REL TABLE DATA_FROM(FROM Tensor TO Source)",
-    "CREATE REL TABLE VALIDATES(FROM Specimen TO Specimen, residual DOUBLE, metric STRING, rho DOUBLE, En_exp DOUBLE, En_sim DOUBLE)",
+    "CREATE REL TABLE VALIDATES(FROM Specimen TO Specimen, residual DOUBLE, metric STRING, kind STRING, rho DOUBLE, En_exp DOUBLE, En_sim DOUBLE, delta_rho DOUBLE)",
     "CREATE REL TABLE GA_APPLIES_TO(FROM GA_Rule TO Structure)",
     "CREATE REL TABLE GA_FROM(FROM GA_Rule TO Source)",
     "CREATE REL TABLE MATCHED_AT_RHO(FROM Specimen TO Specimen, delta DOUBLE, dstiff DOUBLE)",
@@ -114,12 +114,12 @@ QUERIES = {
                s.test_type AS test, s.wall_mm AS wall_mm, s.cell_mm AS cell_mm
         ORDER BY t.En DESC LIMIT 12
     """,
-    "⑧ 实验 vs 同几何 FE 的配对残差（VALIDATES 边）": """
+    "⑧ 实验 vs 仿真的配对残差（VALIDATES 边，按 kind 分开）": """
         MATCH (a:Specimen)-[r:VALIDATES]->(b:Specimen)
-        RETURN a.structure_id AS structure, round(a.rho,3) AS rho,
-               round(r.En_exp,4) AS E_exp, round(r.En_sim,4) AS E_fe,
-               round(r.residual*100,1) AS err_pct
-        ORDER BY rho DESC
+        RETURN r.kind AS kind, a.structure_id AS structure, round(a.rho,3) AS rho_exp,
+               round(r.delta_rho,3) AS d_rho, round(r.En_exp,4) AS E_exp,
+               round(r.En_sim,4) AS E_sim, round(r.residual*100,1) AS err_pct
+        ORDER BY kind, rho_exp DESC
     """,
     "⑨ 强度维：实测屈服强度与归一化（σ*/σs）": """
         MATCH (s:Specimen)
@@ -129,11 +129,20 @@ QUERIES = {
                round(s.sigma_norm,4) AS sigma_norm
         ORDER BY s.rho DESC, evid DESC
     """,
-    "⑩ 图里的 Gibson–Ashby 规则（刚度维 + 强度维）": """
+    "⑩ 图里的 Gibson–Ashby 规则（刚度维 + 强度维，带拟合可信度）": """
         MATCH (g:GA_Rule)
         RETURN g.id AS id, g.C_E AS C_E, g.n_E AS n_E, g.C_sigma AS C_sigma,
-               g.m_sigma AS m_sigma, g.rho_min AS rho_lo, g.rho_max AS rho_hi
+               g.m_sigma AS m_sigma, g.rho_min AS rho_lo, g.rho_max AS rho_hi,
+               g.n_points AS npts, round(g.rms_rel*100,1) AS rms_pct, g.fit_method AS method
         ORDER BY id
+    """,
+    "⑫ 只返回在指定 ρ 上「有效」的规则（超出适用区间不给你外推）": """
+        MATCH (g:GA_Rule)
+        WHERE g.rho_min IS NOT NULL AND g.rho_max IS NOT NULL
+          AND g.rho_min <= 0.20 AND g.rho_max >= 0.20
+        RETURN g.id AS usable_rule, g.rho_min AS rho_lo, g.rho_max AS rho_hi,
+               round(g.C_E * pow(0.20, g.n_E), 4) AS E_over_Es_at_rho020
+        ORDER BY E_over_Es_at_rho020 DESC
     """,
     "⑪ 规则 → 构型 / 来源（走两条新边）": """
         MATCH (g:GA_Rule)-[:GA_APPLIES_TO]->(st:Structure)

@@ -1,7 +1,13 @@
-FROM,TO,residual,metric,rho,En_exp,En_sim
-SP0193,SP0194,0.1132,relative_En (experiment vs own FE),0.46,0.236511,0.266704
-SP0195,SP0196,0.0215,relative_En (experiment vs own FE),0.38,0.190383,0.194576
-SP0197,SP0198,0.0557,relative_En (experiment vs own FE),0.326,0.159072,0.150685
-SP0199,SP0200,0.0519,relative_En (experiment vs own FE),0.473,0.285714,0.30137
-SP0201,SP0202,0.0526,relative_En (experiment vs own FE),0.436,0.261951,0.276489
-SP0203,SP0204,0.0583,relative_En (experiment vs own FE),0.378,0.212189,0.225328
+FROM,TO,residual,metric,kind,rho,En_exp,En_sim,delta_rho
+SP0193,SP0194,0.1132,relative_En (experiment vs own FE),self_fe,0.46,0.236511,0.266704,0.0
+SP0195,SP0196,0.0215,relative_En (experiment vs own FE),self_fe,0.38,0.190383,0.194576,0.0
+SP0197,SP0198,0.0557,relative_En (experiment vs own FE),self_fe,0.326,0.159072,0.150685,0.0
+SP0199,SP0200,0.0519,relative_En (experiment vs own FE),self_fe,0.473,0.285714,0.30137,0.0
+SP0201,SP0202,0.0526,relative_En (experiment vs own FE),self_fe,0.436,0.261951,0.276489,0.0
+SP0203,SP0204,0.0583,relative_En (experiment vs own FE),self_fe,0.378,0.212189,0.225328,0.0
+SP0193,SP0014,0.155,relative_En (experiment vs other-group simulation),external_sim,0.46,0.236511,0.279897,0.04
+SP0195,SP0013,0.0393,relative_En (experiment vs other-group simulation),external_sim,0.38,0.190383,0.198174,0.02
+SP0197,SP0012,0.211,relative_En (experiment vs other-group simulation),external_sim,0.326,0.159072,0.131358,0.026
+SP0199,SP0040,0.0751,relative_En (experiment vs other-group simulation),external_sim,0.473,0.285714,0.308912,0.027
+SP0201,SP0039,0.155,relative_En (experiment vs other-group simulation),external_sim,0.436,0.261951,0.226797,0.0359
+SP0203,SP0039,0.0644,relative_En (experiment vs other-group simulation),external_sim,0.378,0.212189,0.226797,0.0221

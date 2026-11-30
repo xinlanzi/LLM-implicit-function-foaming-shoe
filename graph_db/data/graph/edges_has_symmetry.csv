@@ -1,10 +1,10 @@
 FROM,TO
-D,cubic
 D,unknown (no full C measured)
+D,cubic
 F,cubic
 FRD,cubic
-Gyroid,cubic
 Gyroid,unknown (no full C measured)
+Gyroid,cubic
 IWP,cubic
 K,cubic
 Lidinoid,cubic

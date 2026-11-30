@@ -1,4 +1,4 @@
-id,structure_id,variant,rho,rho_knot,level_set,symmetry,source,evidence,measured,bc,bc_evidence,n_cells,density_class,t_over_L,test_type,wall_mm,cell_mm,porosity,specimen_name,sigma_y_mpa,sigma_norm,quality
+id,structure_id,variant,rho,rho_knot,level_set,symmetry,source,evidence,measured,bc,bc_evidence,n_cells,density_class,t_over_L,test_type,wall_mm,cell_mm,porosity_pct,specimen_name,sigma_y_mpa,sigma_norm,quality
 SP0001,Gyroid,endo,0.1147,0.1,-1.1556530221704135,cubic,SRC_PENNSTATE,simulation,false,periodic,"inferred (Dong & Tang 149-line code, periodic RVE)",1,,,,,,,,,,low_rho_suspect
 SP0002,Gyroid,endo,0.2131,0.2,-0.8766123984298672,cubic,SRC_PENNSTATE,simulation,false,periodic,"inferred (Dong & Tang 149-line code, periodic RVE)",1,,,,,,,,,,ok
 SP0003,Gyroid,endo,0.3114,0.3,-0.5827088548896471,cubic,SRC_PENNSTATE,simulation,false,periodic,"inferred (Dong & Tang 149-line code, periodic RVE)",1,,,,,,,,,,ok

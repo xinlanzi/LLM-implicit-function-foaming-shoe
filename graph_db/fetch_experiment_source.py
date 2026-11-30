@@ -42,7 +42,7 @@ HEADER = ["structure_name", "structure_code", "variant", "n_cells", "t_over_L", 
           "level_set", "bc", "E_star_MPa", "nu", "C11", "C12", "C22", "C13", "C33",
           "C44", "C55", "C66", "E", "G", "K", "zener", "E_max", "E_min", "E_aniso_ratio",
           "Es_pa", "source_id", "evidence", "density_class", "test_type", "wall_mm",
-          "cell_mm", "porosity", "specimen_name", "paired_name", "sigma_y_MPa", "sigma_s_pa"]
+          "cell_mm", "porosity_pct", "specimen_name", "paired_name", "sigma_y_MPa", "sigma_s_pa"]
 
 
 def main():
@@ -56,7 +56,7 @@ def main():
                       C66="", G="", K="", zener="", E_max="", E_min="", E_aniso_ratio="",
                       Es_pa=ES_PA, sigma_s_pa=SIG_S_PA, source_id=SID,
                       test_type="compression_quasi_static", wall_mm=wall, cell_mm=cell,
-                      porosity=poro)
+                      porosity_pct=poro)
         out.append(dict(common, E=e_gpa * 1e9, E_star_MPa=e_gpa * 1e3, sigma_y_MPa=sy,
                         evidence="experiment", specimen_name=sp, paired_name=sp + "_FE"))
         out.append(dict(common, E=e_fe * 1e9, E_star_MPa=e_fe * 1e3, sigma_y_MPa=sy_fe,
