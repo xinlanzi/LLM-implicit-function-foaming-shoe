@@ -45,6 +45,26 @@ EQ = {"Gyroid": "sin X cos Y + sin Y cos Z + sin Z cos X = t",
       "Neovius": "3(cos X + cos Y + cos Z) + 4 cos X cos Y cos Z = t",
       "Lidinoid": "0.5(sin 2X cos Y sin Z + sin 2Y cos Z sin X + sin 2Z cos X sin Y) - 0.5(cos 2X cos 2Y + cos 2Y cos 2Z + cos 2Z cos 2X) = t"}
 
+# 桁架/杆系层元数据（v4）：构型 → 族、变形机制、密度式
+TRUSS_META = {
+    "Octet-truss": dict(
+        zh="octet-truss（八面体+四面体桁架）", regime="stretch-dominated",
+        rho_formula="ρ̄ = 6√2π (a/l)²", eq="无隐式曲面（CAD 杆网络）",
+        note="Z=12，Maxwell 判据 b-3j+6=0 的临界构型；E∝ρ 是拉伸主导的标志"),
+    "Kelvin cell (open)": dict(
+        zh="Kelvin 开孔单胞（截角八面体）", regime="bending-dominated",
+        rho_formula="ρ̄ = (3/(2√2))·a/l²", eq="无隐式曲面（CAD 杆网络）",
+        note="节点连接度不足，杆端以弯曲传力，E∝ρ²；与 octet 构成 n=1 vs n=2 对照"),
+    "BCC (body-centered cubic)": dict(
+        zh="体心立方（BCC）杆系", regime="bending-dominated（但打印大阵列实测 n≈1）",
+        rho_formula="ρ̄ = √3π (d/L)²", eq="无隐式曲面（CAD 杆网络）",
+        note="理论属弯曲主导；但打印件节点体积/圆角把有效连接度抬上去，大阵列 FE 给 n≈1"),
+    "FCC (face-centered cubic)": dict(
+        zh="面心立方（FCC）杆系", regime="mixed (stretch + bending)",
+        rho_formula="ρ̄ = (3√2π/2)(d/L)²", eq="无隐式曲面（CAD 杆网络）",
+        note="斜杆同时受拉与弯，介于 octet 与 Kelvin 之间"),
+}
+
 SOURCES = [
     dict(id="SRC_PENNSTATE",
          title="Equation-Based Lattice Structure Dataset (Penn State, Data in Brief 2023)",
@@ -81,6 +101,39 @@ SOURCES = [
          verified_experiment="true",
          note=("本库第一个真实实验来源（6 个试件 + 同文 6 个 FE 配对）。"
                "只有 E 与屈服强度，没有完整 C 张量，故 Tensor 层仅 En 有值、其余为空。")),
+    dict(id="SRC_DESHPANDE2001",
+         title="Deshpande, Fleck & Ashby, Effective properties of the octet-truss lattice material, JMPS 49:1747-1769 (2001)",
+         url="https://doi.org/10.1016/S0022-5096(01)00010-2",
+         doi="10.1016/S0022-5096(01)00010-2",
+         kind="analytical closed form",
+         evidence_type="analytical",
+         method=("pin-jointed strut analysis, ρ=6√2π(a/l)²; 1/s1=ρEs/9, 1/s2=ρEs/3, 1/s3=ρEs/12; "
+                 "E[111]=ρEs/5 checked against the paper's own statement"),
+         verified_experiment="true",
+         note=("解析解，非仿真非实验：只给刚度、不给强度。"
+               "同一式的系数在 Cornell 2016 被独立复算为 ρ̄/9 与 1/12ρ̄Es，故两源互为交叉校验。")),
+    dict(id="SRC_CORNELL2016",
+         title="Evaluation of Cellular Solids Derived from Triply Periodic Minimal Surfaces, arXiv:1512.07512 / MSEC2016-8849",
+         url="https://arxiv.org/abs/1512.07512",
+         doi="",
+         kind="analytical (Timoshenko-beam unit cell)",
+         evidence_type="analytical",
+         method=("unit-cell stiffness matrix via Vigliotti & Pasini multiscale analysis, Timoshenko beams, "
+                 "fitted over ρ=0.1/0.01/0.001; Kelvin 1/s1=ρ²Es/1.681, 1/s2=ρ²Es/0.826, 1/s3=ρ²Es/5.095"),
+         verified_experiment="false",
+         note=("给出 Kelvin（n=2 弯曲主导）的闭式系数，并复算 octet 与 Deshpande 一致。"
+               "本库用它提供弯曲主导的对照基线。")),
+    dict(id="SRC_PMC10336745",
+         title="3D-Printed Architected Materials Inspired by Cubic Bravais Lattices (PMC10336745)",
+         url="https://pmc.ncbi.nlm.nih.gov/articles/PMC10336745/",
+         doi="",
+         kind="journal article / printed single-cell compression test",
+         evidence_type="experiment",
+         method=("PLA FDM printed unit cells, l=16 mm, strut d=1.75 mm, quasi-static compression; "
+                 "dense compressive Es=3028±281 MPa; SC/BCC/FCC single-cell moduli reported"),
+         verified_experiment="true",
+         note=("桁架层唯一的真实打印实测，但只到单胞（n_cells=1，边界效应显著，"
+               "原文需 >=7×7×7 阵列才进平台区）；无完整 C，Tensor 层只有 En。")),
 ]
 
 
@@ -107,6 +160,9 @@ def tensor_from_row(r):
     C[0, 2] = C[1, 2] = r["C13"]
     C[2, 2] = r["C33"]
     C[3, 3], C[4, 4], C[5, 5] = r["C44"], r["C55"], r["C66"]
+    # 只填上三角会让 np.linalg.inv 求出的"柔度"不是对称阵，方向模量随之全错。
+    # 刚度矩阵按定义对称（C_ij = C_ji），这里显式补全下三角。
+    C = np.triu(C) + np.triu(C, 1).T
     return C
 
 
@@ -160,10 +216,28 @@ def load_rows():
                 r["rho_knot"] = None
                 rows.append(r)
 
+    # 桁架/杆系层（v4）：解析闭式解 + 打印实测，见 fetch_truss_sources.py 抬头
+    trs = os.path.join(HERE, "data", "truss_tensors_raw.csv")
+    if os.path.exists(trs):
+        with open(trs, encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                r["level_set"] = None            # 杆网络没有 level-set 参数
+                r["density_class"] = ""
+                r["rho_knot"] = None
+                if r["evidence"] == "experiment":
+                    r["cell_mm"] = 16.0          # 原文单胞 l=16 mm
+                else:
+                    r["cell_mm"] = None
+                for k in ("t_over_L", "wall_mm", "porosity_pct"):
+                    r.setdefault(k, None)
+                for k in ("specimen_name", "test_type"):
+                    r.setdefault(k, "")
+                rows.append(r)
+
     for r in rows:
         for k in ("rho", "level_set", "C11", "C12", "C22", "C13", "C33", "C44", "C55", "C66",
                   "zener", "Es_pa", "t_over_L", "E", "wall_mm", "cell_mm", "porosity_pct",
-                  "E_star_MPa", "sigma_y_MPa", "sigma_s_pa"):
+                  "E_star_MPa", "sigma_y_MPa", "sigma_s_pa", "strut_d_over_L"):
             if k in r:
                 r[k] = _f(r[k])
     return rows
@@ -207,6 +281,12 @@ def build():
             En = (c11n ** 2 + c11n * c12n - 2 * c12n ** 2) / (c11n + c12n)
             nu = c12n / (c11n + c12n)
             zener = 2 * c44n / (c11n - c12n) if abs(c11n - c12n) > 1e-9 else None
+            # 一致性自检：解析式算的 En 必须等于柔度阵的 1/S11（[100] 方向）。
+            # 若刚度矩阵没补齐下三角，这两个数会差很多 —— 直接报警而不是静默入库。
+            e_axis = 1.0 / np.linalg.inv(C)[0, 0] / Es_used
+            rel = abs(e_axis - En) / En
+            if rel > 1e-3:
+                print(f"[warn] {spec_id} En={En:.6f} 与 1/S11={e_axis:.6f} 相差 {rel:.1%}")
         else:
             # 实验来源只有单轴压缩模量，没有完整 C：只填 En，其余留空（诚实标记）
             C = None
@@ -214,10 +294,12 @@ def build():
             emax = emin = eharm = emean = None
             c11n = c12n = c44n = nu = zener = None
             En = (r["E"] or 0.0) / Es_used
+            if En < 1e-6:
+                print(f"[warn] {spec_id} En={En:.2e} 太小，E 列可能还是 MPa 没换成 Pa")
 
         rho = r["rho"]
         knot = min(KNOTS, key=lambda k: abs(k - rho))
-        ncells = int(r.get("n_cells") or 1)
+        ncells = None if r.get("n_cells") in ("", None) else int(r["n_cells"])
 
         quality = "ok"
         if r["source_id"] == "SRC_PENNSTATE" and rho < 0.15:
@@ -239,6 +321,9 @@ def build():
             sigma_y_mpa=r.get("sigma_y_MPa"),
             sigma_norm=(round(r["sigma_y_MPa"] * 1e6 / r["sigma_s_pa"], 6)
                         if r.get("sigma_y_MPa") and r.get("sigma_s_pa") else None),
+            topology=r.get("topology", ""),
+            strut_d_over_L=r.get("strut_d_over_L"),
+            rho_source=r.get("rho_source", ""),
             quality=quality))
         tensors.append(dict(
             id=ten_id, specimen_id=spec_id, symmetry=sym, evidence=r["evidence"],
@@ -267,10 +352,16 @@ def build():
     for code in sorted({r["structure_code"] for r in rows}):
         name = next(r["structure_name"] for r in rows if r["structure_code"] == code)
         cnt = sum(1 for s in specimens if s["structure_id"] == code)
+        tm = TRUSS_META.get(code)
         structures.append(dict(
-            id=code, kb_id=KB_MAP.get(name, ""), name=name, zh_name=ZH.get(code, name),
-            family="TPMS 曲面族", equation=EQ.get(code, ""), n_specimen=cnt))
-        edges_bl.append(dict(FROM=code, TO="TPMS 曲面族"))
+            id=code, kb_id=KB_MAP.get(name, ""), name=name,
+            zh_name=tm["zh"] if tm else ZH.get(code, name),
+            family="桁架/杆件晶格" if tm else "TPMS 曲面族",
+            equation=tm["eq"] if tm else EQ.get(code, ""),
+            deformation_regime=tm["regime"] if tm else "sheet/level-set",
+            rho_formula=tm["rho_formula"] if tm else "ρ = 2.868(t/L)（文献）/ level-set VF（Penn）",
+            n_specimen=cnt))
+        edges_bl.append(dict(FROM=code, TO="桁架/杆件晶格" if tm else "TPMS 曲面族"))
         for s in {s["symmetry"] for s in specimens if s["structure_id"] == code}:
             edges_sym.append(dict(FROM=code, TO=s))
 
@@ -361,12 +452,14 @@ def build():
                               rho_gap_rel=round(rel[0][0], 4)))
 
     write_csv(os.path.join(OUT, "nodes_structure.csv"),
-              ["id", "kb_id", "name", "zh_name", "family", "equation", "n_specimen"], structures)
+              ["id", "kb_id", "name", "zh_name", "family", "equation",
+               "deformation_regime", "rho_formula", "n_specimen"], structures)
     write_csv(os.path.join(OUT, "nodes_specimen.csv"),
               ["id", "structure_id", "variant", "rho", "rho_knot", "level_set", "symmetry",
                "source", "evidence", "measured", "bc", "bc_evidence", "n_cells",
                "density_class", "t_over_L", "test_type", "wall_mm", "cell_mm", "porosity_pct",
-               "specimen_name", "sigma_y_mpa", "sigma_norm", "quality"], specimens)
+               "specimen_name", "sigma_y_mpa", "sigma_norm", "topology", "strut_d_over_L",
+               "rho_source", "quality"], specimens)
     write_csv(os.path.join(OUT, "nodes_tensor.csv"),
               ["id", "specimen_id", "symmetry", "evidence", "C11n", "C12n", "C44n", "C13n", "C33n",
                "En", "nu", "zener", "En_max", "En_min", "aniso_ratio", "E_hill", "E_ref_pa"], tensors)
@@ -424,6 +517,33 @@ def build():
              fit_method="系数取自原文 §3.4；rms 本库按图内点反算",
              note="原文 §3.4 自拟合，仅 3 点、ρ 区间 0.378–0.473；同一 ρ 下 D 的刚度与强度指数都低于 Gyroid，"
                   "即 D 更「硬但更脆」"),
+        # ---- 桁架/杆系层的规则：拓扑决定指数，这是本层最想被查询的东西 ----
+        dict(id="GA_TRUSS_OCTET", structure="Octet-truss", source_id="SRC_DESHPANDE2001",
+             label="octet-truss 闭式解（拉伸主导）", C_E=0.1111, n_E=1.0, C_sigma=None,
+             m_sigma=None, rho_min=0.10, rho_max=0.30, sigma_s_pa=None,
+             n_points=None, rms_rel=0.0,
+             fit_method="解析闭式解（销接杆），非拟合，无残差",
+             note="1/s1=ρEs/9 → E[100]/Es=ρ/9；E[111]/Es=ρ/5（最大方向）；ν=1/3；Zener A=2.0。"
+                  "指数 n=1 是 Maxwell 判据 b-3j+6=0 的直接结果。"
+                  "本库把 rho_max 截到 0.30：原文式在数学上对任意 ρ̄ 成立，"
+                  "但 ρ>0.30 时杆件互相并拢、节点体量占比过大，细杆假设失真"),
+        dict(id="GA_TRUSS_KELVIN", structure="Kelvin cell (open)", source_id="SRC_CORNELL2016",
+             label="Kelvin 开孔单胞（弯曲主导）", C_E=0.5949, n_E=2.0, C_sigma=None,
+             m_sigma=None, rho_min=0.10, rho_max=0.30, sigma_s_pa=None,
+             n_points=3, rms_rel=0.0,
+             fit_method="解析（Timoshenko 梁单胞，ρ=0.1/0.01/0.001 三点定指数）",
+             note="1/s1=ρ²Es/1.681 → E100/Es=0.5949ρ²、ν=0.491、近各向同性（A=0.98）。"
+                  "与 octet 同图对比即可看出 n=2 vs n=1。"
+                  "rho_max 同样截到 0.30（细杆/Timoshenko 梁假设的上限），"
+                  "ρ=0.50 的 0.1487 是外推值，查询 ⑫ 不会返回"),
+        dict(id="GA_PRINT_BCC", structure="BCC (body-centered cubic)",
+             source_id="SRC_PMC10336745",
+             label="打印 BCC 大阵列的实测指数（与理论不一致）", C_E=None, n_E=1.0,
+             C_sigma=None, m_sigma=None, rho_min=None, rho_max=None, sigma_s_pa=None,
+             n_points=None, rms_rel=None,
+             fit_method="原文 10×10×10 梁单元 FE，Fig 7b 趋势（未给前因子）",
+             note="BCC 理论是弯曲主导（n=2），但打印件节点体积/圆角把有效连接度抬起来，"
+                  "原文大阵列 FE 给 n≈1。前因子原文未给，所以 C_E 留空——只当\"指数证据\"用，不能拿来算绝对值"),
     ]
     edges_ga_to, edges_ga_from = [], []
     for g in ga_rules:

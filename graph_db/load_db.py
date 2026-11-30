@@ -13,13 +13,14 @@ SCHEMA = os.path.join(HERE, "schema.cypher")
 
 DDL = [
     """CREATE NODE TABLE Structure(id STRING, kb_id STRING, name STRING, zh_name STRING,
-        family STRING, equation STRING, n_specimen INT64, PRIMARY KEY (id))""",
+        family STRING, equation STRING, deformation_regime STRING, rho_formula STRING, n_specimen INT64, PRIMARY KEY (id))""",
     """CREATE NODE TABLE Specimen(id STRING, structure_id STRING, variant STRING, rho DOUBLE,
         rho_knot DOUBLE, level_set DOUBLE, symmetry STRING, source STRING,
         evidence STRING, measured BOOL, bc STRING, bc_evidence STRING, n_cells INT64,
         density_class STRING, t_over_L DOUBLE, test_type STRING,
         wall_mm DOUBLE, cell_mm DOUBLE, porosity_pct DOUBLE, specimen_name STRING,
         sigma_y_mpa DOUBLE, sigma_norm DOUBLE,
+        topology STRING, strut_d_over_L DOUBLE, rho_source STRING,
         quality STRING, PRIMARY KEY (id))""",
     """CREATE NODE TABLE GA_Rule(id STRING, structure STRING, source_id STRING, label STRING,
         C_E DOUBLE, n_E DOUBLE, C_sigma DOUBLE, m_sigma DOUBLE, rho_min DOUBLE, rho_max DOUBLE,
@@ -143,6 +144,22 @@ QUERIES = {
         RETURN g.id AS usable_rule, g.rho_min AS rho_lo, g.rho_max AS rho_hi,
                round(g.C_E * pow(0.20, g.n_E), 4) AS E_over_Es_at_rho020
         ORDER BY E_over_Es_at_rho020 DESC
+    """,
+    "⑬ 同一 ρ≈0.2 上跨族对比：TPMS 曲面 vs 桁架（这是把桁架层接进来最想回答的问题）": """
+        MATCH (s:Specimen)-[:HAS_TENSOR]->(t:Tensor)
+        WHERE s.rho >= 0.19 AND s.rho <= 0.21 AND t.En > 0
+        RETURN s.structure_id AS structure, s.variant AS variant, s.evidence AS evidence,
+               round(s.rho,3) AS rho, round(t.En,4) AS E_over_Es,
+               round(t.zener,3) AS zener, round(t.aniso_ratio,2) AS E_max_over_min
+        ORDER BY E_over_Es DESC
+    """,
+    "⑭ 桁架层：解析解 / 实测 / 仿真 三类证据分开看": """
+        MATCH (s:Specimen)-[:HAS_TENSOR]->(t:Tensor)
+        WHERE s.variant = 'strut'
+        RETURN s.evidence AS evidence, s.structure_id AS structure,
+               count(s) AS n_specimen, round(min(s.rho),3) AS rho_lo,
+               round(max(s.rho),3) AS rho_hi, round(max(t.En),4) AS max_E_over_Es
+        ORDER BY evidence, structure
     """,
     "⑪ 规则 → 构型 / 来源（走两条新边）": """
         MATCH (g:GA_Rule)-[:GA_APPLIES_TO]->(st:Structure)

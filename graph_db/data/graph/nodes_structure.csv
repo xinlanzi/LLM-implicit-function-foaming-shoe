@@ -1,14 +1,18 @@
-id,kb_id,name,zh_name,family,equation,n_specimen
-D,S003,Schwarz Diamond,Schwarz Diamond,TPMS 曲面族,,20
-F,,F,F 面,TPMS 曲面族,,13
-FRD,S010,F-RD,F-RD,TPMS 曲面族,,14
-Gyroid,S001,Gyroid,Gyroid（三周期极小曲面 G 面）,TPMS 曲面族,sin X cos Y + sin Y cos Z + sin Z cos X = t,31
-IWP,S004,Schoen IWP,Schoen IWP,TPMS 曲面族,,13
-K,,K,K 面,TPMS 曲面族,,13
-Lidinoid,S006,Lidinoid,Lidinoid 面,TPMS 曲面族,0.5(sin 2X cos Y sin Z + sin 2Y cos Z sin X + sin 2Z cos X sin Y) - 0.5(cos 2X cos 2Y + cos 2Y cos 2Z + cos 2Z cos 2X) = t,14
-Neovius,S005,Neovius,Neovius 面,TPMS 曲面族,3(cos X + cos Y + cos Z) + 4 cos X cos Y cos Z = t,15
-OCTO,,OCTO,OCTO 曲面,TPMS 曲面族,,13
-P,S002,Schwarz Primitive,Schwarz Primitive,TPMS 曲面族,,18
-S,,S,S 面,TPMS 曲面族,,14
-W,,W,W 面,TPMS 曲面族,,12
-Y,,Y,Y 面,TPMS 曲面族,,14
+id,kb_id,name,zh_name,family,equation,deformation_regime,rho_formula,n_specimen
+BCC (body-centered cubic),,BCC (body-centered cubic),体心立方（BCC）杆系,桁架/杆件晶格,无隐式曲面（CAD 杆网络）,bending-dominated（但打印大阵列实测 n≈1）,ρ̄ = √3π (d/L)²,1
+D,S003,Schwarz Diamond,Schwarz Diamond,TPMS 曲面族,,sheet/level-set,ρ = 2.868(t/L)（文献）/ level-set VF（Penn）,20
+F,,F,F 面,TPMS 曲面族,,sheet/level-set,ρ = 2.868(t/L)（文献）/ level-set VF（Penn）,13
+FCC (face-centered cubic),,FCC (face-centered cubic),面心立方（FCC）杆系,桁架/杆件晶格,无隐式曲面（CAD 杆网络）,mixed (stretch + bending),ρ̄ = (3√2π/2)(d/L)²,1
+FRD,S010,F-RD,F-RD,TPMS 曲面族,,sheet/level-set,ρ = 2.868(t/L)（文献）/ level-set VF（Penn）,14
+Gyroid,S001,Gyroid,Gyroid（三周期极小曲面 G 面）,TPMS 曲面族,sin X cos Y + sin Y cos Z + sin Z cos X = t,sheet/level-set,ρ = 2.868(t/L)（文献）/ level-set VF（Penn）,31
+IWP,S004,Schoen IWP,Schoen IWP,TPMS 曲面族,,sheet/level-set,ρ = 2.868(t/L)（文献）/ level-set VF（Penn）,13
+K,,K,K 面,TPMS 曲面族,,sheet/level-set,ρ = 2.868(t/L)（文献）/ level-set VF（Penn）,13
+Kelvin cell (open),,Kelvin cell (open),Kelvin 开孔单胞（截角八面体）,桁架/杆件晶格,无隐式曲面（CAD 杆网络）,bending-dominated,ρ̄ = (3/(2√2))·a/l²,9
+Lidinoid,S006,Lidinoid,Lidinoid 面,TPMS 曲面族,0.5(sin 2X cos Y sin Z + sin 2Y cos Z sin X + sin 2Z cos X sin Y) - 0.5(cos 2X cos 2Y + cos 2Y cos 2Z + cos 2Z cos 2X) = t,sheet/level-set,ρ = 2.868(t/L)（文献）/ level-set VF（Penn）,14
+Neovius,S005,Neovius,Neovius 面,TPMS 曲面族,3(cos X + cos Y + cos Z) + 4 cos X cos Y cos Z = t,sheet/level-set,ρ = 2.868(t/L)（文献）/ level-set VF（Penn）,15
+OCTO,,OCTO,OCTO 曲面,TPMS 曲面族,,sheet/level-set,ρ = 2.868(t/L)（文献）/ level-set VF（Penn）,13
+Octet-truss,,Octet-truss,octet-truss（八面体+四面体桁架）,桁架/杆件晶格,无隐式曲面（CAD 杆网络）,stretch-dominated,ρ̄ = 6√2π (a/l)²,9
+P,S002,Schwarz Primitive,Schwarz Primitive,TPMS 曲面族,,sheet/level-set,ρ = 2.868(t/L)（文献）/ level-set VF（Penn）,18
+S,,S,S 面,TPMS 曲面族,,sheet/level-set,ρ = 2.868(t/L)（文献）/ level-set VF（Penn）,14
+W,,W,W 面,TPMS 曲面族,,sheet/level-set,ρ = 2.868(t/L)（文献）/ level-set VF（Penn）,12
+Y,,Y,Y 面,TPMS 曲面族,,sheet/level-set,ρ = 2.868(t/L)（文献）/ level-set VF（Penn）,14

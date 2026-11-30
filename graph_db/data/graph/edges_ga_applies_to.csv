@@ -3,3 +3,6 @@ GA_E_PENNGYROID,Gyroid
 GA_E_PENNDIAMOND,D
 GA_TI_GYROID,Gyroid
 GA_TI_DIAMOND,D
+GA_TRUSS_OCTET,Octet-truss
+GA_TRUSS_KELVIN,Kelvin cell (open)
+GA_PRINT_BCC,BCC (body-centered cubic)

@@ -1,15 +1,19 @@
 FROM,TO
+BCC (body-centered cubic),unknown (no full C measured)
 D,unknown (no full C measured)
 D,cubic
 F,cubic
+FCC (face-centered cubic),unknown (no full C measured)
 FRD,cubic
 Gyroid,unknown (no full C measured)
 Gyroid,cubic
 IWP,cubic
 K,cubic
+Kelvin cell (open),cubic
 Lidinoid,cubic
 Neovius,cubic
 OCTO,cubic
+Octet-truss,cubic
 P,cubic
 S,cubic
 W,cubic
