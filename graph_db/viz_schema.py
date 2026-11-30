@@ -60,7 +60,7 @@ for key, (pts, end) in ARROWS.items():
     ax.text(lx, ly, key, ha="center", va="center", fontsize=13, color="#1d2b38", zorder=6,
             bbox=dict(fc="white", ec="#dbe3ea", boxstyle="circle,pad=0.22"))
 
-ax.text(0.02, 0.985, "TPMS 图数据库 v3 · 434 节点 · 1305 条边", fontsize=16, weight="bold",
+ax.text(0.02, 0.985, "TPMS 图数据库 v3 · 434 节点 · 1726 条边", fontsize=16, weight="bold",
         color="#12212f", va="top")
 ax.text(0.02, 0.935, "来源：Penn 仿真 175 · Bioengineering2023 文献 17 · Ti6Al4V 实测 6（+ 同文仿真 6）",
         fontsize=10.5, color="#5b6470", va="top")
