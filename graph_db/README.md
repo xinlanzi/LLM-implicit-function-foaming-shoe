@@ -65,7 +65,7 @@ t/L = 0.05/0.15/0.25（对应 ρ = 2.348·t/L 与 2.868·t/L），其中 P 的 0
 (Structure)-[:BELONGS_TO]->(Family)
 (Structure)-[:HAS_SYMMETRY]->(SymmetryClass)
 (Tensor)-[:MEASURED_BY]->(Source)
-(Specimen)-[:MATCHED_AT_RHO {delta}]->(Specimen)   # 同 variant、同锚点档、跨构型
+(Specimen)-[:MATCHED_AT_RHO {delta, dstiff}]->(Specimen)  # 同 variant、同锚点档、跨构型；**有向**，每点只连到出度最近 4 个（A→B 不代表 B→A），锚点档容差为绝对 |Δρ| ≤ 0.03
 (Tensor)-[:SIMILAR_TO {dist}]->(Tensor)            # 同档位刚度最近邻
 ```
 
@@ -82,7 +82,7 @@ t/L = 0.05/0.15/0.25（对应 ρ = 2.348·t/L 与 2.868·t/L），其中 P 的 0
 以后换任何基材只要乘新模量，不用重扒文献。
 
 **② 体积分数**：`rho` 存原始值不四舍五入，`rho_knot` 只标记最近的比较锚点
-（0.10/0.15/0.20/0.25/0.30/0.35/0.40）。同锚点之间才连 `MATCHED_AT_RHO` 边。
+（0.10/0.15/0.20/0.25/0.30/0.35/0.40）。同锚点之间才连 `MATCHED_AT_RHO` 边（有向、出度 top-4，绝对容差 0.03；ρ 低端这等于较大相对误差，跨构型比较时请连同 `delta` 一起看）。
 所以文献里出现 0.18、0.23 这类值也能直接入库，只是落到最近的格子。
 
 **③ 对称性**：181 个样件里 180 个检测为 cubic，1 个（T0168）判为 orthorhombic（保留原样，
@@ -326,15 +326,21 @@ quality：`ok` 150、`low_rho_suspect` 18、`upstream_duplicate` 24。
 | DOI | 10.3390/bioengineering9100504（开源，PMC9598079） |
 | 基材 | SLM 打印 Ti6Al4V，**实测致密件模量 Es = 35.77 GPa**（不是锻造钛的 110 GPa，用错会把 E/Es 算小 3 倍） |
 | 几何 | sheet 型 TPMS，壁厚统一 **0.3 mm**，单胞 1.808 / 2.195 / 2.4 / 2.608 / 2.811 mm，单胞数 6 |
-| 密度 | 试件孔隙率 52.7%~67.4%，ρ = 1 − 孔隙率 = 0.326~0.473 |
+| 密度 | 试件孔隙率 52.7%~67.4%，ρ = 1 − 孔隙率/100 = 0.326~0.473（`porosity_pct` 存的是百分数，54.0 这类） |
 | 测试 | 准静态单轴压缩 |
 | 附带 | 同文给出**同几何的自家 FE 结果** → 可做配对验证 |
+
+⚠️ **方向口径声明（读 §11.3 前必看）**：本库里仿真源的 `En` 是**沿 [100] 的解析模量**
+（Penn 那批可验：P 面 ρ=0.1174 行的 61.83 MPa 与表里 E* 完全一致），而本节的实验 `En` 是
+**沿加载轴测得的压缩模量**。两者在立方对称的 TPMS 里差一个晶体学方向，Gyroid 的
+[100] 与 [111] 差约 **1.2×**。本节所有实验/仿真对比**假设试件打印轴向与 [100] 一致**，
+该假设待核对原文试件摆放（已列入 §13.3，未查证前不要把 §11.3 的偏差当作纯"打印缺陷"）。
 
 入库 12 条：6 条实测（`evidence='experiment'`, `quality='measured'`）+ 6 条同文 FE（`evidence='simulation'`）。
 
 ## 11.2 图模型上新增的东西
 
-- `Specimen` 新增 4 个字段：`test_type`、`wall_mm`、`cell_mm`、`porosity`（+`specimen_name` 便于回查原文试件编号）。
+- `Specimen` 新增 4 个字段：`test_type`、`wall_mm`、`cell_mm`、`porosity_pct`（+`specimen_name` 便于回查原文试件编号）。
 - 新增 `VALIDATES` 边的第一批实例（6 条）：`(实验 Specimen)→(同几何 FE Specimen)`，边上带
   `residual`（相对差）、`rho`、`En_exp`、`En_sim`。此前这条边一直是空表。
 - 重要的诚实性处理：实验只给了**单轴压缩模量**，没有完整 C 张量。所以这 6 条的 `Tensor`
@@ -358,7 +364,7 @@ quality：`ok` 150、`low_rho_suspect` 18、`upstream_duplicate` 24。
 FE 还准。这构成一次**外部**校验：不同课题组、不同基材、不同工艺，只有"sheet-TPMS + ρ"是共同的。
 
 ⚠️ 但请注意口径差别：上面比的是**拟合曲线**。若改成和某个具体 Penn 样件逐个比
-（`VALIDATES` 里 `kind='external_sim'` 的 5 条边），偏差会放大到 **3.9%~21.1%**，
+（`VALIDATES` 里 `kind='external_sim'` 的 6 条边），偏差会放大到 **3.9%~21.1%**，
 因为 Penn 同一 ρ 下 13 个构型/3 种变体的散布本身就有 1.14×~3.58×（§10.2）。
 所以外部验证只能对**趋势**，不能对单点。
 
@@ -376,7 +382,7 @@ FE 还准。这构成一次**外部**校验：不同课题组、不同基材、�
 ## 11.4 当前库状态
 
 434 节点 / **204 specimen（仿真 181 + 文献 17 + 实测 6）** / 3 Source / 1726 关系边
-（`VALIDATES` 12 条：`self_fe` 6 + `external_sim` 5 + 1 条因 Δρ 超 10% 未建）。
+（`VALIDATES` 12 条：`self_fe` 6 + `external_sim` 6，6 个实测试件各配一条 Penn 最近邻，无一因 Δρ 超限被丢弃）。
 quality：`ok` 156、`upstream_duplicate` 24、`low_rho_suspect` 18、`measured` 6。
 配图 `figs/experiment_layer.png`（A 三来源 ρ–刚度总览；B 实测 vs 仿真 parity），
 明细表 `data/exp_vs_sim.csv`。
@@ -462,22 +468,32 @@ quality：`ok` 156、`upstream_duplicate` 24、`low_rho_suspect` 18、`measured`
 
 - **`VALIDATES` 加 `kind`**：`self_fe`（同文 FE vs 自家实验，方法自洽）与
   `external_sim`（实测 vs 另一课题组的 Penn 最近邻）分成两种语义，查询时不再混为一谈。
-  新增 5 条 `external_sim` 边，**用相对密度容差 `abs(Δρ)/min(ρa,ρb) ≤ 0.10`** 替代原来的绝对 0.03
-  （绝对 0.03 在 ρ=0.1 处等于 30% 相对误差）。边带 `delta_rho` 字段，便于看配对的密度缺口。
+  新增 6 条 `external_sim` 边，**用相对密度容差 `abs(Δρ)/min(ρa,ρb) ≤ 0.10`** 替代原来的绝对 0.03
+  （绝对 0.03 在 ρ=0.1 处等于 30% 相对误差）。判据存的是**相对**密度差，字段名 `rho_gap_rel` = `abs(Δρ)/min(ρa,ρb)`（不是绝对差），便于看配对的密度缺口。
   结果也如实写进 README §11.3：对单点比会放大到 3.9%~21.1%，外部验证只能比趋势。
 - **`GA_Rule` 补 `n_points` / `rms_rel` / `fit_method`**：Penn D 的"rms 待补"填为 **1.30%（4 点）**；
   Ti 两条例题按图内实测点反算得 **Gyroid 6.5%、D 2.1%**，并注明只 3 点、区间窄，ρ<0.30 不得外推。
   新增查询 ⑫：只返回 ρ_min ≤ ρ ≤ ρ_max 覆盖该点的规则，超出区间直接不返回预测值（硬约束在查询层）。
-- **`porosity` → `porosity_pct`**：字段存的是百分数（54.0），与 ρ=1−孔隙率的公式冲突，改名消除歧义。
+- **`porosity` → `porosity_pct`**：字段存的是百分数（54.0），与 ρ=1−孔隙率/100 的公式冲突，改名消除歧义。
   仅 12 条实验样件有该字段（仿真源不报孔隙率）。
 - **`requirements.txt`**：kuzu / pandas / numpy / h5py / matplotlib。
 
 ### 13.3 尚未处理（留待下一轮，非本次阻塞项）
 
-`En` 方向口径的假设声明（实验轴向 vs Penn [100]，约 1.2×，需在 §11 明写"假设试件轴向与 [100] 一致"）、
-Penn 行 `n_cells` 强制填 1（应改 NULL 以免替上游编数）、`E_max/aniso_ratio` 在两处重复计算且采样方向数
-4000/3000 不一致、`directional_stats` 应改解析极值（<100>/<110>/<111>）、`flag_duplicates` 前移到
-build_graph（否则重建库会清掉标记）、`load_db.py` 与 `schema.cypher` 两份 DDL 合并、
-`verified_experiment` STRING → BOOL 并改名 `validated_by_experiment`、
-`fetch_*` 加 `table_row/page` provenance、`density_class` 补 Penn 行、
-`n_specimen` 另存 `n_specimen_valid`（当前计入 24 条 upstream_duplicate，样件数虚高）。
+排在最前（牵动主查询，优先做）：
+
+1. **`MATCHED_AT_RHO` 改相对容差**——现在是绝对 `|Δρ| ≤ 0.03`，在 ρ=0.10 处等于 30% 相对误差，
+   且边有向、每点只连出度 top-4（A→B 不代表 B→A）。这是"跨构型同 ρ 对比"的主查询、牵动 716 条边，
+   改法为 `abs(Δρ)/min(ρa,ρb) ≤ 0.10` + 对称化（或在关系说明里写明有向）。当前状态已补进 §3 说明。
+2. **核实实验试件轴向**（§11.1 已加假设声明）：仿真 `En` 是 [100] 解析模量，实验是沿加载轴，
+   Gyroid 的 [100]/[111] 差约 1.2×；需核原文试件摆放，否则 §11.3 的偏差不能全归给打印缺陷。
+
+其余：
+
+- Penn 行 `n_cells` 强制填 1（应改 NULL 以免替上游编数）、`E_max/aniso_ratio` 在两处重复计算且采样方向数
+  4000/3000 不一致、`directional_stats` 应改解析极值（<100>/<110>/<111>）、`flag_duplicates` 前移到
+  build_graph（否则重建库会清掉标记）、`load_db.py` 与 `schema.cypher` 两份 DDL 合并、
+  `verified_experiment` STRING → BOOL 并改名 `validated_by_experiment`、
+  `fetch_*` 加 `table_row/page` provenance、`density_class` 补 Penn 行、
+  `n_specimen` 另存 `n_specimen_valid`（当前计入 24 条 upstream_duplicate，样件数虚高）、
+  `sigma_test_direction` / `sigma_criterion` 补进 Specimen。

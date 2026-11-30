@@ -330,7 +330,7 @@ def build():
                               metric="relative_En (experiment vs own FE)",
                               kind="self_fe",
                               rho=round(s["rho"], 4), En_exp=round(e_exp, 6),
-                              En_sim=round(e_sim, 6), delta_rho=0.0))
+                              En_sim=round(e_sim, 6), rho_gap_rel=0.0))
 
     # 外部验证边：实测样件 ← 最接近的 Penn 仿真样件（不同来源、不同课题组）
     # 用相对密度容差，避免 ρ=0.1 处绝对 0.03 等于 30% 相对误差
@@ -354,11 +354,11 @@ def build():
         e_sim = en_of[d["id"]]
         edges_val.append(dict(FROM=s["id"], TO=d["id"],
                               residual=round(abs(e_exp - e_sim) / abs(e_sim), 4),
-                              metric="relative_En (experiment vs other-group simulation)",
+                              metric="relative_En (experiment vs other-group simulation; trend only, not point-to-point)",
                               kind="external_sim",
                               rho=round(s["rho"], 4), En_exp=round(e_exp, 6),
                               En_sim=round(e_sim, 6),
-                              delta_rho=round(abs(d["rho"] - s["rho"]), 4)))
+                              rho_gap_rel=round(rel[0][0], 4)))
 
     write_csv(os.path.join(OUT, "nodes_structure.csv"),
               ["id", "kb_id", "name", "zh_name", "family", "equation", "n_specimen"], structures)
@@ -412,7 +412,7 @@ def build():
              C_sigma=0.536, m_sigma=1.45, rho_min=0.326, rho_max=0.46,
              sigma_s_pa=1012e6, n_points=3,
              rms_rel=_ga_rms(0.9, 1.58, "Gyroid"),
-             fit_method="log-log 最小二乘（原文 §3.4）",
+             fit_method="系数取自原文 §3.4；rms 本库按图内点反算",
              note="原文 §3.4 自拟合，仅 3 点、ρ 区间窄（0.326–0.46），指数 1.58 比 Penn 的 1.373 偏大，"
                   "ρ<0.30 外推会严重偏离，查询时请用 rho_min 约束；"
                   "强度式 σ*/σs=0.536ρ^1.45 是本库唯一实测强度律"),
@@ -421,7 +421,7 @@ def build():
              C_sigma=0.419, m_sigma=1.14, rho_min=0.378, rho_max=0.473,
              sigma_s_pa=1012e6, n_points=3,
              rms_rel=_ga_rms(0.713, 1.21, "D"),
-             fit_method="log-log 最小二乘（原文 §3.4）",
+             fit_method="系数取自原文 §3.4；rms 本库按图内点反算",
              note="原文 §3.4 自拟合，仅 3 点、ρ 区间 0.378–0.473；同一 ρ 下 D 的刚度与强度指数都低于 Gyroid，"
                   "即 D 更「硬但更脆」"),
     ]
@@ -442,7 +442,7 @@ def build():
     write_csv(os.path.join(OUT, "edges_matched_at_rho.csv"), ["FROM", "TO", "delta", "dstiff"], edges_rho)
     write_csv(os.path.join(OUT, "edges_similar_to.csv"), ["FROM", "TO", "dist"], edges_sim)
     write_csv(os.path.join(OUT, "edges_validates.csv"),
-              ["FROM", "TO", "residual", "metric", "kind", "rho", "En_exp", "En_sim", "delta_rho"], edges_val)
+              ["FROM", "TO", "residual", "metric", "kind", "rho", "En_exp", "En_sim", "rho_gap_rel"], edges_val)
 
     print(f"structures={len(structures)} specimens={len(specimens)} tensors={len(tensors)}")
     print(f"edges: instance={len(edges_instance)} rho_pairs={len(edges_rho)} "

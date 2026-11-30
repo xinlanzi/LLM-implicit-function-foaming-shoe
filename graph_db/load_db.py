@@ -38,7 +38,7 @@ DDL = [
     "CREATE REL TABLE BELONGS_TO(FROM Structure TO Family)",
     "CREATE REL TABLE HAS_SYMMETRY(FROM Structure TO SymmetryClass)",
     "CREATE REL TABLE DATA_FROM(FROM Tensor TO Source)",
-    "CREATE REL TABLE VALIDATES(FROM Specimen TO Specimen, residual DOUBLE, metric STRING, kind STRING, rho DOUBLE, En_exp DOUBLE, En_sim DOUBLE, delta_rho DOUBLE)",
+    "CREATE REL TABLE VALIDATES(FROM Specimen TO Specimen, residual DOUBLE, metric STRING, kind STRING, rho DOUBLE, En_exp DOUBLE, En_sim DOUBLE, rho_gap_rel DOUBLE)",
     "CREATE REL TABLE GA_APPLIES_TO(FROM GA_Rule TO Structure)",
     "CREATE REL TABLE GA_FROM(FROM GA_Rule TO Source)",
     "CREATE REL TABLE MATCHED_AT_RHO(FROM Specimen TO Specimen, delta DOUBLE, dstiff DOUBLE)",
@@ -117,7 +117,7 @@ QUERIES = {
     "⑧ 实验 vs 仿真的配对残差（VALIDATES 边，按 kind 分开）": """
         MATCH (a:Specimen)-[r:VALIDATES]->(b:Specimen)
         RETURN r.kind AS kind, a.structure_id AS structure, round(a.rho,3) AS rho_exp,
-               round(r.delta_rho,3) AS d_rho, round(r.En_exp,4) AS E_exp,
+               round(r.rho_gap_rel,3) AS rho_gap_rel, round(r.En_exp,4) AS E_exp,
                round(r.En_sim,4) AS E_sim, round(r.residual*100,1) AS err_pct
         ORDER BY kind, rho_exp DESC
     """,
