@@ -1,0 +1,13 @@
+# Kùzu 数据库文件是派生产物，用 load_db.py 可以从 data/graph/*.csv 一秒重建，不进版本库
+tpms_graph.kuzu/
+tpms_graph.kuzu
+*.kuzu
+*.kuzu.wal
+*.kuzu.lock
+
+# Python
+__pycache__/
+*.pyc
+
+# 中间缓存（原始 h5 由 fetch_public_data.py 自动下载）
+data/h5/

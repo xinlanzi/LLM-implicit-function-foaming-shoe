@@ -1,0 +1,6 @@
+id,structure,source_id,label,C_E,n_E,C_sigma,m_sigma,rho_min,rho_max,sigma_s_pa,n_points,rms_rel,fit_method,note
+GA_CLASSIC,,,Gibson–Ashby 教科书基线,1.0,2.0,0.3,1.5,,,,,,textbook,开孔泡沫经典式：E*/Es=ρ²，σ*/σs=0.3ρ^1.5。本库所有数据都落在其上方，说明 sheet-TPMS 的承载是「拉伸主导」而非纯弯曲
+GA_E_PENNGYROID,Gyroid,SRC_PENNSTATE,Penn surf Gyroid 刚度拟合,0.7073,1.373,,,0.1,0.5,,4,0.0234,log-log OLS（本库脚本，4 个 ρ 档）,本库 §10 拟合，n=4 个有效档，rms 2.3%；与实验点吻合最好
+GA_E_PENNDIAMOND,D,SRC_PENNSTATE,Penn surf Diamond 刚度拟合,0.7194,1.243,,,0.1,0.5,,4,0.013,log-log OLS（本库脚本，4 个 ρ 档）,同法拟合，n=4，rms 1.3%
+GA_TI_GYROID,Gyroid,SRC_BIOE2022TI,Ti6Al4V 实测 Gyroid 刚度+强度拟合,0.9,1.58,0.536,1.45,0.326,0.46,1012000000.0,3,0.0654,系数取自原文 §3.4；rms 本库按图内点反算,原文 §3.4 自拟合，仅 3 点、ρ 区间窄（0.326–0.46），指数 1.58 比 Penn 的 1.373 偏大，ρ<0.30 外推会严重偏离，查询时请用 rho_min 约束；强度式 σ*/σs=0.536ρ^1.45 是本库唯一实测强度律
+GA_TI_DIAMOND,D,SRC_BIOE2022TI,Ti6Al4V 实测 Diamond 刚度+强度拟合,0.713,1.21,0.419,1.14,0.378,0.473,1012000000.0,3,0.0205,系数取自原文 §3.4；rms 本库按图内点反算,原文 §3.4 自拟合，仅 3 点、ρ 区间 0.378–0.473；同一 ρ 下 D 的刚度与强度指数都低于 Gyroid，即 D 更「硬但更脆」
