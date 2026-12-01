@@ -25,10 +25,14 @@ MATCH (s:Specimen) RETURN s.id AS id, s.structure_id AS structure, s.variant AS 
 tn = conn.execute("MATCH (t:Tensor) RETURN t.specimen_id AS specimen_id, t.C11n AS c11n, t.En AS En").get_as_df()
 df = sp.merge(tn, left_on="id", right_on="specimen_id")
 
-pairs = conn.execute("""
+pairs = pd.concat([conn.execute(q).get_as_df() for q in ("""
 MATCH (a:Specimen)-[:MATCHED_AT_RHO]->(b:Specimen)
-RETURN a.structure_id AS u, b.structure_id AS v
-""").get_as_df()
+RETURN a.structure_id AS u, b.structure_id AS v, 'same_variant' AS kind
+""", """
+MATCH (a:Specimen)-[r:COMPARABLE_AT_RHO]-(b:Specimen)
+RETURN a.structure_id AS u, b.structure_id AS v,
+       CASE WHEN r.scalar_only THEN 'scalar' ELSE 'cross_variant' END AS kind
+""")])
 pairs = pairs[pairs.u != pairs.v]
 
 TRUSS = ["Octet-truss", "Kelvin cell (open)", "BCC (body-centered cubic)", "FCC (face-centered cubic)"]
@@ -117,7 +121,7 @@ axc.set_xticklabels(list(caps.keys()), fontsize=8.4)
 axc.set_yticks(range(len(ORDER)))
 axc.set_yticklabels(ORDER, fontsize=8.4)
 axc.invert_yaxis()
-axc.set_xlim(-.6, len(caps) - .4); axc.set_ylim(-.6, len(ORDER) - .4)
+axc.set_xlim(-.6, len(caps) - .4); axc.set_ylim(len(ORDER) - .4, -.6)
 axc.axhline(len(TRUSS) - .5, color="#c0392b", lw=1.6)
 axc.set_title("C  能力矩阵：这个构型能被回答哪些问题", fontsize=11.5, loc="left")
 axc.grid(alpha=.18)
@@ -137,7 +141,7 @@ axd.set_yticks(range(len(ORDER)))
 axd.set_yticklabels([f"{s}" for s in ORDER], fontsize=8.4)
 axd.invert_yaxis()
 for i, s in enumerate(ORDER):
-    axd.text(max(deg[s], 0) + .12, i, (f"{deg[s]}  跨族 0" if deg[s] else f"0  孤岛"),
+    axd.text(max(deg[s], 0) + .12, i, (f"{deg[s]}  跨族 {cross[s]}" if deg[s] else "0  孤岛"),
              va="center", fontsize=8.2, color="#8b1a1a",
              weight="bold" if deg[s] == 0 else "normal")
 axd.set_xlabel("同 ρ 跨构型配对里的伙伴构型数", fontsize=9)
@@ -154,11 +158,12 @@ try:
     n_nodes = int(conn.execute("MATCH (n) RETURN count(n)").get_next()[0])
     n_edges = sum(int(conn.execute(f"MATCH ()-[e:{t}]->() RETURN count(e)").get_next()[0])
                   for t in ("INSTANCE_OF", "HAS_TENSOR", "DATA_FROM", "GA_FROM", "GA_APPLIES_TO",
-                            "BELONGS_TO", "HAS_SYMMETRY", "MATCHED_AT_RHO", "SIMILAR_TO", "VALIDATES"))
+                            "BELONGS_TO", "HAS_SYMMETRY", "MATCHED_AT_RHO", "COMPARABLE_AT_RHO",
+                            "SIMILAR_TO", "VALIDATES"))
     count_txt = f"{n_nodes} 节点 / {n_edges} 边"
 except Exception as exc:            # 库结构变了也别把整张表带崩
     count_txt = f"节点/边计数失败：{exc}"
-fig.text(.075, .965, f"点阵图知识库 · 健康检查（v4.2：{count_txt}）",
+fig.text(.075, .965, f"点阵图知识库 · 健康检查（v4.3：{count_txt}）",
          fontsize=17, weight="bold", color="#12212f", va="top")
 _fc = {k: sum(1 for v in fam.values() if v == k) for k in ("TPMS", "桁架", "胞元", "随机")}
 fig.text(.075, .915,
@@ -169,9 +174,10 @@ fig.text(.075, .915,
          fontsize=10.4, color="#5b6470", va="top")
 
 fig.text(.135, .012,
-         "第 5 列全空：库里一条 桁架-TPMS 的边都没有（建边时按 variant 分组，strut 只连 strut）。"
-         "所以“同一 ρ 跨族对比”目前只能靠查询 13 过滤，不靠图上的边 —— 这是这张体检表里最该修的一条。",
-         fontsize=9.2, color="#8b1a1a", va="bottom")
+         "v4.3 已补跨变体边：MATCHED_AT_RHO 734 条原样不动，另开 COMPARABLE_AT_RHO 838 对"
+         "（跨构型 799 对；其中 464 对只比了标量 E，因为没有完整 C 张量，边上 scalar_only=true）。"
+         "第 5 列不再是全空 —— 但“只比标量”的那些对不能拿来比各向异性。",
+         fontsize=9.2, color="#2c5d3f", va="bottom")
 out = os.path.join(HERE, "figs", "health_dashboard.png")
 fig.savefig(out, dpi=118)
 print("saved", out)

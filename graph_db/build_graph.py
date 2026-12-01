@@ -20,6 +20,7 @@
 import csv
 import json
 import os
+import re
 
 import numpy as np
 
@@ -516,6 +517,52 @@ def build():
                                   delta=round(abs(a["rho"] - b["rho"]), 4),
                                   dstiff=round(dstiff, 4)))
 
+    # v4.3 同密度可比边：与 MATCHED_AT_RHO 并列，原有 734 条一条不动
+    # 纳入条件（二选一）：variant 不同（跨实体化方式）／至少一方没有完整刚度张量
+    #   —— 后者原本被 MATCHED_AT_RHO 的向量门槛整批漏掉（82 个点只有 E*，无 C）
+    # 每对只存一条（无向，查询用 (a)-[r]-(b)）；scalar_only 标 true 表示只比了标量 E
+    en_map = {t["specimen_id"]: t["En"] for t in tensors}
+    has_c = {t["specimen_id"]: t["C11n"] is not None for t in tensors}
+
+    def mat_key(m):
+        return re.sub(r"[^a-z0-9]", "", (m or "").lower())
+
+    edges_cmp, cmp_pairs = [], set()
+    for a in specimens:
+        ea = en_map.get(a["id"])
+        if ea is None:
+            continue
+        cand = [b for b in specimens
+                if b["id"] != a["id"]
+                and en_map.get(b["id"]) is not None
+                and abs(b["rho"] - a["rho"]) <= RHO_TOL
+                and (b["variant"] != a["variant"]
+                     or not (has_c.get(a["id"]) and has_c.get(b["id"])))]
+        cand.sort(key=lambda b: abs(b["rho"] - a["rho"]))
+        for b in cand[:4]:
+            key = tuple(sorted((a["id"], b["id"])))
+            if key in cmp_pairs:
+                continue
+            cmp_pairs.add(key)
+            eb = en_map[b["id"]]
+            den = abs(ea - eb) / min(ea, eb) if min(ea, eb) else None
+            both_c = has_c.get(key[0]) and has_c.get(key[1])
+            s_a = next(s for s in specimens if s["id"] == key[0])
+            s_b = next(s for s in specimens if s["id"] == key[1])
+            ka, kb = mat_key(s_a.get("material")), mat_key(s_b.get("material"))
+            edges_cmp.append(dict(
+                FROM=key[0], TO=key[1],
+                delta=round(abs(s_a["rho"] - s_b["rho"]), 4),
+                den=None if den is None else round(den, 4),
+                cross_variant="true" if s_a["variant"] != s_b["variant"] else "false",
+                material_mismatch="true" if (ka and kb and ka != kb) else "false",
+                scalar_only="false" if both_c else "true"))
+    n_iso_before = sum(1 for s in specimens
+                       if not any(e["FROM"] == s["id"] or e["TO"] == s["id"] for e in edges_rho))
+    n_iso_after = sum(1 for s in specimens
+                      if not any(e["FROM"] == s["id"] or e["TO"] == s["id"]
+                                 for e in edges_rho + edges_cmp))
+
     # 刚度最近邻（同 variant、同锚点）
     id2vec = {t: v for t, v in tvec}
     groups = {}
@@ -695,12 +742,16 @@ def build():
     write_csv(os.path.join(OUT, "edges_data_from.csv"), ["FROM", "TO"], edges_src)
     write_csv(os.path.join(OUT, "edges_matched_at_rho.csv"), ["FROM", "TO", "delta", "dstiff"], edges_rho)
     write_csv(os.path.join(OUT, "edges_similar_to.csv"), ["FROM", "TO", "dist"], edges_sim)
+    write_csv(os.path.join(OUT, "edges_comparable_at_rho.csv"),
+              ["FROM", "TO", "delta", "den", "cross_variant", "material_mismatch", "scalar_only"],
+              edges_cmp)
     write_csv(os.path.join(OUT, "edges_validates.csv"),
               ["FROM", "TO", "residual", "metric", "kind", "rho", "En_exp", "En_sim", "rho_gap_rel"], edges_val)
 
     print(f"structures={len(structures)} specimens={len(specimens)} tensors={len(tensors)}")
     print(f"edges: instance={len(edges_instance)} rho_pairs={len(edges_rho)} "
-          f"similar={len(edges_sim)} validates={len(edges_val)}")
+          f"similar={len(edges_sim)} validates={len(edges_val)} "
+          f"comparable={len(edges_cmp)} iso {n_iso_before}->{n_iso_after}")
     print("sources:", ", ".join(s["id"] for s in SOURCES))
 
 

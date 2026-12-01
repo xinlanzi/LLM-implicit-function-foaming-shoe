@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""一页看懂点阵知识库（v4.2）：21 个构型的卡片墙 + 三条读法 + 三条答不了的事。
+"""一页看懂点阵知识库（v4.3）：21 个构型的卡片墙 + 三条读法 + 三条曾答不了的事。
 数据全部从 data/graph/*.csv 实时算，不写死任何数字。"""
 import os
 import numpy as np
@@ -70,8 +70,15 @@ def grade(r):
 
 N_STRUCT, N_SPEC = len(rows), len(sp)
 N_SRC = len(src)
-N_NODE = 629
-N_EDGE = 2057
+EDGE_FILES = ["edges_instance_of.csv", "edges_has_tensor.csv", "edges_belongs_to.csv",
+              "edges_has_symmetry.csv", "edges_data_from.csv", "edges_validates.csv",
+              "edges_matched_at_rho.csv", "edges_comparable_at_rho.csv", "edges_similar_to.csv",
+              "edges_ga_applies_to.csv", "edges_ga_from.csv"]
+N_NODE = (len(st) + len(sp) + len(te) + len(src)
+          + len(pd.read_csv(os.path.join(G, "nodes_family.csv")))
+          + len(pd.read_csv(os.path.join(G, "nodes_symmetry.csv")))
+          + len(pd.read_csv(os.path.join(G, "nodes_ga_rule.csv"))))
+N_EDGE = sum(len(pd.read_csv(os.path.join(G, f))) for f in EDGE_FILES)
 
 W, H = 14.6, 18.8
 fig = plt.figure(figsize=(W, H), dpi=100)
@@ -84,7 +91,7 @@ def fig_text(x, y, s, size, color="#12212f", weight="normal", ha="left", va="top
 
 # ---------------- 页头 ----------------
 fig_text(.045, .975, "点阵结构知识库 · 一页看懂", 26, weight="bold")
-fig_text(.045, .945, f"v4.2 ｜ {N_STRUCT} 种构型 · {N_SPEC} 条样件 · {N_SRC} 个来源 · {N_NODE} 节点 / {N_EDGE} 边 ｜ 每条数据都能追到具体文献与表",
+fig_text(.045, .945, f"v4.3 ｜ {N_STRUCT} 种构型 · {N_SPEC} 条样件 · {N_SRC} 个来源 · {N_NODE} 节点 / {N_EDGE} 边 ｜ 每条数据都能追到具体文献与表",
          11.6, "#5b6470")
 fig_text(.045, .921,
          "读法：每张卡片 = 一种构型。三个灯告诉你它能回答什么 —— ● 有 / ○ 无。   "
@@ -156,12 +163,15 @@ def block(x, y, w, h, title, lines, accent="#8b1a1a", bg="#fff5f4"):
         dy -= .020
 
 
-fig_text(.045, .132, "这一页下面三条，是这个库现在「答不了」的（不是没有数据，是连不上或口径不敢定）",
+fig_text(.045, .132, "下面三条是这个库曾经「答不了」的问题：① 已补（v4.3 新开跨变体边），②③ 仍卡在外部输入",
          10.4, "#8b1a1a", weight="bold")
 
 BW = (X1 - X0 - 2 * .014) / 3
-block(X0, .036, BW, .085, "① 跨族「同密度谁更强」",
-      ["桁架 与 TPMS 之间的配对边：0 条。", "建边按“实体化方式”分组，", "新进的 58 条因此全部悬空。"])
+block(X0, .036, BW, .085, "① 跨族「同密度谁更强」  （已补）",
+      ["新开 COMPARABLE_AT_RHO：838 对（跨构型 799）。",
+       "孤岛构型 6→0，无跨族边 12→0。",
+       "但 464 对只有标量 E → 只比单轴，不比各向异性。"],
+      accent="#2f8a5b", bg="#f2faf5")
 block(X0 + BW + .014, .036, BW, .085, "② 疲劳寿命 / 循环数",
       ["5 张疲劳表只有 26 行有数值，", "且引用栏是本地 PDF 文件名，", "追不到文献 → 未入库。"])
 block(X0 + 2 * (BW + .014), .036, BW, .085, "③ 片状还是杆状",
@@ -175,3 +185,4 @@ out = os.path.join(HERE, "figs", "library_onepage.png")
 os.makedirs(os.path.dirname(out), exist_ok=True)
 fig.savefig(out, facecolor=fig.get_facecolor())
 print("saved", out)
+

@@ -45,6 +45,7 @@ DDL = [
     "CREATE REL TABLE GA_FROM(FROM GA_Rule TO Source)",
     "CREATE REL TABLE MATCHED_AT_RHO(FROM Specimen TO Specimen, delta DOUBLE, dstiff DOUBLE)",
     "CREATE REL TABLE SIMILAR_TO(FROM Tensor TO Tensor, dist DOUBLE)",
+    "CREATE REL TABLE COMPARABLE_AT_RHO(FROM Specimen TO Specimen, delta DOUBLE, den DOUBLE, cross_variant BOOL, material_mismatch BOOL, scalar_only BOOL)",
 ]
 
 COPIES = [
@@ -63,6 +64,7 @@ COPIES = [
     ("VALIDATES", "edges_validates.csv"),
     ("MATCHED_AT_RHO", "edges_matched_at_rho.csv"),
     ("SIMILAR_TO", "edges_similar_to.csv"),
+    ("COMPARABLE_AT_RHO", "edges_comparable_at_rho.csv"),
     ("GA_APPLIES_TO", "edges_ga_applies_to.csv"),
     ("GA_FROM", "edges_ga_from.csv"),
 ]
@@ -98,6 +100,13 @@ QUERIES = {
         RETURN a.structure_id AS from_structure, b.structure_id AS to_structure,
                count(*) AS n, round(avg(r.delta),4) AS avg_delta
         ORDER BY n DESC LIMIT 8
+    """,
+    "⑤b 跨变体同密度比较（走 COMPARABLE_AT_RHO，带 cross_variant/material_mismatch 标签）": """
+        MATCH (a:Specimen)-[r:COMPARABLE_AT_RHO]-(b:Specimen)
+        RETURN a.structure_id AS s_a, a.variant AS var_a, round(a.rho,3) AS rho_a,
+               b.structure_id AS s_b, b.variant AS var_b, round(b.rho,3) AS rho_b,
+               round(r.den,3) AS E_gap_rel, r.material_mismatch AS mat_mismatch
+        ORDER BY r.den DESC LIMIT 10
     """,
     "⑥ 证据类型审计 · 样件": """
         MATCH (s:Specimen) RETURN s.evidence AS evidence, count(*) AS n
