@@ -1,14 +1,22 @@
 FROM,TO
+BCC (body-centered cubic),桁架/杆件晶格
 D,TPMS 曲面族
+Diamond (strut lattice),桁架/杆件晶格
 F,TPMS 曲面族
+FCC (face-centered cubic),桁架/杆件晶格
 FRD,TPMS 曲面族
 Gyroid,TPMS 曲面族
 IWP,TPMS 曲面族
 K,TPMS 曲面族
+Kelvin cell (open),桁架/杆件晶格
 Lidinoid,TPMS 曲面族
 Neovius,TPMS 曲面族
 OCTO,TPMS 曲面族
+Octahedral cell,其他胞元
+Octet-truss,桁架/杆件晶格
 P,TPMS 曲面族
+Rhombic dodecahedron,其他胞元
 S,TPMS 曲面族
+Voronoi (stochastic),随机泡沫
 W,TPMS 曲面族
 Y,TPMS 曲面族

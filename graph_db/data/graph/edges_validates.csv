@@ -11,3 +11,11 @@ SP0197,SP0012,0.211,"relative_En (experiment vs other-group simulation; trend on
 SP0199,SP0040,0.0751,"relative_En (experiment vs other-group simulation; trend only, not point-to-point)",external_sim,0.473,0.285714,0.308912,0.0571
 SP0201,SP0039,0.155,"relative_En (experiment vs other-group simulation; trend only, not point-to-point)",external_sim,0.436,0.261951,0.226797,0.0897
 SP0203,SP0039,0.0644,"relative_En (experiment vs other-group simulation; trend only, not point-to-point)",external_sim,0.378,0.212189,0.226797,0.0585
+SP0206,SP0037,0.6535,"relative_En (experiment vs other-group simulation; trend only, not point-to-point)",external_sim,0.2187,0.034027,0.098214,0.0935
+SP0207,SP0038,0.6021,"relative_En (experiment vs other-group simulation; trend only, not point-to-point)",external_sim,0.3097,0.063482,0.159558,0.0327
+SP0208,SP0039,0.4719,"relative_En (experiment vs other-group simulation; trend only, not point-to-point)",external_sim,0.4067,0.119773,0.226797,0.0165
+SP0209,SP0040,0.3986,"relative_En (experiment vs other-group simulation; trend only, not point-to-point)",external_sim,0.5125,0.185791,0.308912,0.025
+SP0211,SP0037,0.7059,"relative_En (experiment vs other-group simulation; trend only, not point-to-point)",external_sim,0.2079,0.028882,0.098214,0.0395
+SP0212,SP0038,0.5736,"relative_En (experiment vs other-group simulation; trend only, not point-to-point)",external_sim,0.2974,0.068036,0.159558,0.0084
+SP0213,SP0039,0.4807,"relative_En (experiment vs other-group simulation; trend only, not point-to-point)",external_sim,0.3955,0.117773,0.226797,0.0116
+SP0214,SP0040,0.3947,"relative_En (experiment vs other-group simulation; trend only, not point-to-point)",external_sim,0.5009,0.186973,0.308912,0.0018

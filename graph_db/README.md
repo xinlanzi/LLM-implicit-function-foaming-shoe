@@ -381,7 +381,7 @@ FE 还准。这构成一次**外部**校验：不同课题组、不同基材、�
 
 ## 11.4 当前库状态
 
-434 节点 / **204 specimen（仿真 181 + 文献 17 + 实测 6）** / 3 Source / 1726 关系边
+v3 时点：434 节点 / **204 specimen（仿真 181 + 文献 17 + 实测 6）** / 3 Source / 1726 关系边
 （`VALIDATES` 12 条：`self_fe` 6 + `external_sim` 6，6 个实测试件各配一条 Penn 最近邻，无一因 Δρ 超限被丢弃）。
 quality：`ok` 156、`upstream_duplicate` 24、`low_rho_suspect` 18、`measured` 6。
 配图 `figs/experiment_layer.png`（A 三来源 ρ–刚度总览；B 实测 vs 仿真 parity），
@@ -451,7 +451,8 @@ quality：`ok` 156、`upstream_duplicate` 24、`low_rho_suspect` 18、`measured`
 "能不能不用 TOPSIS 主观打分"：**能，因为两个目标高度共线，只需要一个标量。**
 
 配图 `figs/strength_layer.png`（A σ*/σs–ρ 与 GA 线；B 刚度–强度耦合）。
-当前库：434 节点 / 204 specimen / 1726 关系边 / 3 Source / 5 GA_Rule。
+当时库规模：434 节点 / 204 specimen / 1726 关系边 / 3 Source / 5 GA_Rule（接入桁架层后为
+**484 节点 / 224 specimen / 1836 边 / 6 Source / 8 GA_Rule**，见 §14）。
 
 ## 13. 按 oKamyi 评审（PR #3）所做的修订
 
@@ -497,3 +498,535 @@ quality：`ok` 156、`upstream_duplicate` 24、`low_rho_suspect` 18、`measured`
   `fetch_*` 加 `table_row/page` provenance、`density_class` 补 Penn 行、
   `n_specimen` 另存 `n_specimen_valid`（当前计入 24 条 upstream_duplicate，样件数虚高）、
   `sigma_test_direction` / `sigma_criterion` 补进 Specimen。
+
+---
+
+## 14. 桁架/杆系层（v4）
+
+### 14.1 为什么必须另找数据源
+
+Penn State 那套 h5 数据集只有 **13 种 TPMS 曲面**（各有 surf / endo / exo 三套参数化），
+**不含任何杆系构型**。所以桁架层不是"从同一个源多取点"，而是**换数据源、换证据类型**。
+本轮选定四种：**octet-truss、BCC、FCC、Kelvin（开孔单胞）**——刻意让它们覆盖两个极端
+（拉伸主导 vs 弯曲主导）与一个中间态，而不是挑一组彼此相似的构型。
+
+### 14.2 第三种证据：`evidence='analytical'`
+
+v3 的证据链只有 `simulation` / `literature` / `experiment` 三类。桁架层新增第四类
+**`analytical`（解析闭式解）**——它不是仿真（没有离散单元、没有边界条件），
+也不是实验（没有任何试件），而是**"细杆 + 销接"假设下推出的解析式**。
+
+入库存的是**系数**，不是一段曲线：`GA_Rule.C_E` 与 `n_E` 写进库，ρ 档由
+`fetch_truss_sources.py` 按 0.10→0.50（步长 0.05）逐档求值，共 9 点/构型。
+矩阵不是手抄公式，而是**从柔度矩阵数值求逆**得到，避免漏项：
+
+| 构型 | 柔度矩阵给出的量 | 导出 |
+|---|---|---|
+| octet | C11=0.1667 ρ̄ E_s、C12=0.0833 ρ̄ E_s、C44=0.0833 ρ̄ E_s | E₁₀₀/E_s=ρ̄/9、E₁₁₁/E_s=ρ̄/5、ν=1/3、Zener **A=2.0** |
+| Kelvin | C11=11.76 ρ̄² E_s、C12=11.36 ρ̄² E_s、C44=0.1963 ρ̄² E_s | E/E_s=0.5949 ρ̄²、ν=0.4914、**A=0.984** |
+
+自检（脚本内 assert，跑通后才写 CSV）：octet 在 ρ̄=0.2 时 C11n=0.1667 / C12n=0.0833 /
+C44n=0.0833、E/Es=0.1111ρ̄=0.0222、ν=1/3、A=2.0；Kelvin E/Es=0.5949ρ̄²、A≈0.98。
+
+**两源交叉校验**：arXiv:1512.07512 独立复算 octet 得 ρ̄E_s/9 与 ρ̄E_s/12，与 Deshpande 2001
+完全一致；Kelvin 的 0.5949 系数取该文的 Timoshenko 梁单胞结果。所以 octet 的两个来源
+不是"抄来抄去"，而是同一结论被两次独立推导。
+
+> ⚠️ 口径提醒：`analytical` 行**只给刚度、不给强度**（闭式解是线弹性小变形，压不到屈服），
+> 且**只比趋势、不比单点**——它对"细杆"成立，实测件有节点体积和圆角，两者不可直接逐点对照。
+
+### 14.3 拓扑决定指数：n=1 与 n=2
+
+这是桁架层进库后最值得说的一句话：**同是"点阵"，刚度对密度的指数由拓扑决定，不是由材料决定。**
+
+- octet-truss：杆件受轴力，**n=1**（ρ̄/9）；
+- Kelvin 开孔单胞：杆件受弯，**n=2**（0.5949ρ̄²）；
+- Gibson–Ashby 经典开孔泡沫：n=2（0.3ρ̄²，仅作参考线，系数是经典值而非本库来源）。
+
+两条线在 **ρ≈0.19** 处交叉（解 ρ/9 = 0.5949ρ²）。ρ<0.19 时拉伸主导更硬（同样质量下杆件更省），
+ρ>0.19 后弯曲主导的 Kelvin 反超。**这个交叉点是可复算的，不是拟合出来的。**
+
+配图 `figs/truss_layer.png` 面板 A 画的就是这个：两条解析线、TPMS 灰点云、BCC/FCC 实测点。
+图上另标了 **ρ≈0.30 的有效性边界**——闭式解的"细杆"假设在 ρ 上到 0.4–0.5 时失效
+（杆件相互并拢、节点体量占比过大），所以 `GA_TRUSS_OCTET` / `GA_TRUSS_KELVIN` 的
+`rho_max` 停在 0.30，超出区间查询 ⑫ 会拒绝返回预测值。
+
+### 14.4 一个新结论：同一 ρ 下"连续壁面"比"杆件"更硬
+
+ρ=0.20 档，全部 17 个构型按 E/E_s 排序（面板 B）：
+
+| 排名 | 构型 | E/E_s | 备注 |
+|---|---|---|---|
+| 1 | F（surf） | 0.1399 | 薄壁曲面里最强 |
+| 2 | Neovius | 0.1073 | |
+| 3 | FRD | 0.1028 | |
+| 4 | OCTO | 0.1014 | |
+| 5 | D（surf） | 0.0982 | |
+| … | S / IWP / Gyroid / W / Y | 0.0827 → 0.0749 | |
+| 12–13 | Lidinoid 0.0623 / K 0.0564 / P 0.0489 | | 薄壁曲面里最软 |
+| 14 | **Kelvin（解析）** | **0.0238** | 弯曲主导 |
+| 15 | **Octet（解析）** | **0.0222** | 拉伸主导 |
+
+结论：**ρ=0.20 时最好的薄壁 TPMS（F，0.1399）比 octet-truss 解析值（0.0222）硬约 6.3 倍，
+比最软的 P（0.0489）也硬 2.2 倍**。也就是说在这个密度区间，"薄壁连续曲面"整体压在"杆件"之上——
+即使 octet 是经典意义上最优的拉伸主导拓扑。
+
+两点必须写清楚，否则这句话会被误读：
+
+1. **这是不同假设下的比较**：octet 的 ρ̄/9 是**销接细杆**的解析下限，真实打印 octet
+   有节点体量、杆端固接，实测通常比 ρ̄/9 高 1.5–3 倍；TPMS 侧是**有限元**（壁厚是真实几何）。
+   所以"6.3 倍"是"理想杆 vs 真实薄壁"之差，不能读成"octet 打印出来一定输"。
+   §14.5 的 BCC 实测正好给了这个差距的反向证据（打印件比解析值硬约 4 倍）。
+2. **同密度下打印件已经能反超**：ρ≈0.065 时，打印 BCC 实测 `E/Es=0.0302` 高于 octet-truss
+   解析值 `0.0222`（后者是 ρ=0.10 的闭式解，ρ=0.065 时按 n=1 约 0.0144）。所以上面那句
+   "薄壁曲面整体压在杆件之上"**只在 ρ≈0.20 这个档、且对"理想细杆"成立**；
+   打印带来的节点体量与杆端固接会把杆系的实测值抬上去，杆系并非普遍弱于曲面
+   —— 这也正是本库把 `evidence` 分成 simulation/literature/experiment/analytical 四类的原因。
+3. **曲面强在哪个方向要分开看**：TPMS 的 0.0982 是 `En`（[100] 解析模量），octet 的 0.0222
+   是等效各向同性下限（A=2.0 说明它是各向异性最强的构型之一），两者方向性不同，
+   §11.1 那条"仿真 [100] vs 实验加载轴约 1.2×"的假设同样适用于这条对比。
+
+### 14.5 打印实测：BCC 与 FCC 把"节点效应"量化出来了
+
+来源 PMC10336745：PLA 打印单胞，l=16 mm、杆径 d=1.75 mm，压缩实测 SC 71.05±8.23、
+**BCC 91.43±5.19**、**FCC 139.8±18.4 MPa**；同批致密件压缩模量 **E_s=3028±281 MPa**
+（拉伸狗骨 3385 MPa，此处取压缩口径）。
+
+| 构型 | ρ（本库反算） | En=E/E_s | 若按 n=2（Gibson） | 若按 n=1 | 实测按 n=1 反推 C |
+|---|---|---|---|---|---|
+| BCC | 0.0651 | **0.0302** | 0.0042（实测是其 7.2 倍） | 0.0651 | 0.464 |
+| FCC | 0.0797 | **0.0462** | 0.0064（实测是其 7.2 倍） | 0.0797 | 0.580 |
+
+**ρ 的来源必须交代**：原文没有直接报相对密度，本库用**一阶几何式**由 d/L=0.109375 反算：
+SC=3π/4(d/L)²=0.0282、**BCC=√3π(d/L)²=0.0651**、**FCC=(3√2π/2)(d/L)²=0.0797**，
+逐条写进 `rho_source='geometric (d=1.75mm, L=16mm, first-order, node overlap ignored)'`，
+与 `rho_source='reported'` 分开，不冒充原文报值。一阶式忽略节点重叠，真实 ρ 偏高 →
+真实 C 偏低，这条差会进一步缩小"实测 vs 解析"的倍数（即上表的 7 倍是偏大的上界）。
+
+原文自己的结论是**大阵列 FE 拟合 n≈1**，与 BCC 理论 n=2 不符；作者归因于
+**节点体积/圆角抬高有效连接度**（把弯曲主导的拓扑拉向拉伸主导）。本库照实入库：
+`deformation_regime='bending (but printed array n≈1; node volume raises effective connectivity)'`，
+并给 `GA_PRINT_BCC` 只填 `n_E=1.0`、`C_E=NULL`（原文没给前因子，不编），`rms_rel=NULL`。
+`n_cells=1` 且 note 写明：原文需 ≥7×7×7 才进平台区，单胞试样有边界效应，
+0.0302 落在"偏硬"的一侧。查询 ⑭ 把 `analytical` 与 `experiment` 分开统计，
+避免拿单胞实测去当"构型性能"。
+
+### 14.6 schema 变更
+
+`Structure` 新增：
+
+| 字段 | 用途 |
+|---|---|
+| `deformation_regime` | `stretch-dominated` / `bending-dominated` / `mixed`，桁架 4 构型全部填；TPMS 行留空（薄壁曲面的"拉伸/弯曲主导"不适用同一分类） |
+| `rho_formula` | 该构型 ρ 与几何参数的解析关系（如 octet `ρ̄=6√2π(a/l)²`）；TPMS 行留空 |
+
+`Specimen` 新增：
+
+| 字段 | 用途 |
+|---|---|
+| `topology` | `strut` / `sheet`，把"杆系"与"薄壁曲面"在同一张表里分开 |
+| `strut_d_over_L` | 杆径/单胞边长，仅杆系有；解析行由 a/l 换算 |
+| `rho_source` | `reported` / `geometric (...)`，区分"原文报的相对密度"与"本库按几何式反算" |
+
+桁架 4 构型挂在已存在的 Family 节点 `桁架/杆件晶格` 下（`BELONGS_TO`），
+Structure id 直接用可读名（`Octet-truss`、`Kelvin cell (open)`、`BCC (body-centered cubic)`、
+`FCC (face-centered cubic)`），不再套 TPMS 的 `T00x` 编号。
+
+### 14.7 新增查询
+
+- **⑬ 同 ρ 跨族对比**：给定 ρ 邻域，同时返回 TPMS（灰）与桁架（蓝）的 E/E_s 及 `evidence`，
+  直接复现面板 B 的排序。
+- **⑭ 桁架层按证据分类**：`analytical`（18 条）/ `experiment`（2 条）分列，
+  并只对 `analytical` 返回 `GA_Rule` 的 C_E / n_E / rms_rel，防止把实测单胞和解析上限混算。
+
+查询 ⑫ 的区间硬约束在桁架层生效：`GA_TRUSS_OCTET` 与 `GA_TRUSS_KELVIN`（0.10≤ρ≤0.30）
+在 ρ=0.20 返回 **0.0222 / 0.0238**，ρ=0.45 时两者都返回空——不会给一个"看起来能用"的数。
+
+### 14.8 库现状（v4）
+
+```
+节点 484 = Structure 17（TPMS 13 + 桁架 4）+ Specimen 224 + Tensor 224 + Source 6
+         + GA_Rule 8 + Family 3 + SymmetryClass 2
+边  1836 = INSTANCE_OF 224 + HAS_TENSOR 224 + DATA_FROM 224 + GA_FROM 7 + GA_APPLIES_TO 7
+         + BELONGS_TO 17 + HAS_SYMMETRY 19 + MATCHED_AT_RHO 734 + SIMILAR_TO 368 + VALIDATES 12
+```
+
+v3→v4 增量核对：Specimen/Tensor 各 +20、Structure +4、Source +3、GA_Rule +3，边 +110 =
+20×3（instance / has_tensor / data_from）+ 4（belongs_to）+ 4（has_symmetry）+ 3（ga_from）
++ 3（ga_applies_to）+ 18（matched_at_rho）+ 18（similar_to）+ 0（validates 不变）。
+
+新增来源：
+
+| id | 来源 | 用途 |
+|---|---|---|
+| `SRC_DESHPANDE2001` | Deshpande, Fleck & Ashby, JMPS 49:1747–1769, 2001（DOI 10.1016/S0022-5096(01)00010-2） | octet 销接杆闭式解 |
+| `SRC_CORNELL2016` | arXiv:1512.07512v2 / MSEC2016-8849 | Kelvin 单胞系数 + octet 独立复算（交叉校验） |
+| `SRC_PMC10336745` | PMC10336745（DOI 未取到，`doi` 记空） | BCC/FCC PLA 打印压缩实测 |
+
+### 14.9 仍然缺什么
+
+- **桁架层的强度**：目前全部是刚度。BCC/FCC 原文有压缩强度（91.43/139.8 MPa），
+  但缺对应致密件屈服强度 σ_s，无法算 σ/σ_s，所以**没有入强度层**——不拿绝对 MPa 跨材料比。
+- **打印 octet 实测**：这是把"解析下限 vs 真实打印件"那 1.5–3 倍差距钉死的关键一条，库里还没有。
+  需要一组 ρ 与 En 对，最好带 E_s，否则只能进刚度层进不了排序。
+- **`MATCHED_AT_RHO` 仍是绝对容差**：桁架 4 构型只落在 0.10–0.50 的 9 个档位，
+  与 TPMS 的 204 个样件配对时，绝对 0.03 的偏差在 ρ=0.10 处等于 30%——与 §13.3 第 1 项同一件事，下轮一起改。
+### 14.10 顺手修掉的一个底层 bug：刚度矩阵只填了上三角
+
+接桁架层时，查询 ⑬ 排出来的 `E_max/E_min` 很怪：Kelvin 明明是近各向同性（Zener A=0.984），
+却显示 **19.78**；octet 的 `En_max` 比理论 [111] 值还高。追下去发现是 `tensor_from_row()` 的写法：
+
+```python
+C[0,0], C[0,1], C[1,1] = C11, C12, C22
+C[0,2] = C[1,2] = C13
+C[2,2] = C33
+C[3,3], C[4,4], C[5,5] = C44, C55, C66
+```
+
+**下三角 `C[1,0] / C[2,0] / C[2,1]` 全是 0**。刚度矩阵按定义对称，只填上三角后
+`np.linalg.inv()` 求出的"柔度"不是对称阵，方向模量采样（`directional_stats`）拿到的
+`1/E` 就是错的，于是 `En_max / En_min / aniso_ratio / E_hill` **全库都偏**（v3 也中招）。
+
+为什么 v3 没被发现：`En`、`nu`、`zener` 是**解析式**（`(C11²+C11C12−2C12²)/(C11+C12)`）直接算的，
+不走逆矩阵，所以主排序一直是准的；偏的只是那几个"采样"字段，平时没人看。
+
+修法：`C = np.triu(C) + np.triu(C, 1).T`，并在 build 里加一致性自检——解析 `En` 必须等于
+柔度阵的 `1/S11`（[100] 方向），相对差 >0.1% 就打印告警。修完后：
+
+| 构型（ρ=0.20） | 修前 aniso | 修后 aniso | 理论 |
+|---|---|---|---|
+| Octet-truss | 1.40 | **1.80** | E₁₁₁/E₁₀₀ = 0.040/0.0222 = 1.80 ✅ |
+| Kelvin cell (open) | 19.78 | **1.02** | 近各向同性（A=0.98）✅ |
+
+自检还剩 1 条 0.2% 的告警（`SP0124`，W 的 endo 变体）：它的 `C33≠C11`、`C13≠C12`，
+严格说是四方对称，而 `En` 用的是立方解析式，所以和 `1/S11` 差 0.2%。**按立方式算、并标注
+这 0.2% 的偏差**，比悄悄换公式更诚实；目前全库其余 223 条都 <0.1%。
+
+## 15. 第二个实测来源：Ti6Al4V 钻石（D 面）点阵 10 个试件（v4.1）
+
+来源：Distefano, Rizzo, Briguglio, Crupi & Epasto, *Full-Field Strain and Failure
+Analysis of Titanium Alloy Diamond Lattice*, **Metals 14(7):775 (2024)**,
+DOI `10.3390/met14070775`，CC BY 4.0（`SRC_METALS2024`）。
+
+入库文件：`data/exp_diamond_metals2024.csv`（10 行，逐表转录原文 Table 3 与 Table 4）。
+
+| 试件 | ρ 实测 | 胞长 mm | E_DIC MPa | σ_max MPa |
+|---|---|---|---|---|
+| 3 mm_10% | 0.1102 | 3 | 548 | 6.38 |
+| 3 mm_20% | 0.2187 | 3 | 3743 | 67.69 |
+| 3 mm_30% | 0.3097 | 3 | 6983 | 127.90 |
+| 3 mm_40% | 0.4067 | 3 | 13175 | 200.79 |
+| 3 mm_50% | 0.5125 | 3 | 20437 | 297.69 |
+| 4 mm_10% | 0.1030 | 4 | 738 | 7.26 |
+| 4 mm_20% | 0.2079 | 4 | 3177 | —（未压到失效） |
+| 4 mm_30% | 0.2974 | 4 | 7484 | 125.17 |
+| 4 mm_40% | 0.3955 | 4 | 12955 | 197.79 |
+| 4 mm_50% | 0.5009 | 4 | 20567 | 296.54 |
+
+### 15.1 它补上了什么
+
+1. **D 的强度从 3 点变成 15 点**，且第一次覆盖 ρ=0.10–0.51 整段（此前 3 点全挤在
+   0.378–0.473）。强度层不再是"只有 Gyroid 和 D 各三点"的稀疏状态。
+2. **ρ 是实测值**（质量分数/体积），不是设计值——所以这 10 条同时可以当作"设计 ρ vs
+   实际 ρ 偏差"的样本（3 mm 组偏差 +1.7%~+10.2%，4 mm 组 −1.1%~+3.9%）。
+3. 通过 `external_sim` 规则新增 **8 条 VALIDATES 边**（D 实测 vs Penn 同 D 仿真，
+   相对 ρ 容差 10% 内配对），D 第一次有了"实测—仿真"两侧都有的对照。
+
+### 15.2 三条必须记住的口径（审稿会被问）
+
+- **σ 记的是首层失效的峰值应力，不是屈服强度**。原文按 Gibson–Ashby 用它拟合
+  `σ*/σs`，但没给屈服判据。本库把它写进 `sigma_y_mpa` 并在 `test_type` 里注明
+  `compression_quasi_static (sigma = first-layer peak)`。
+- **原文没给母材压缩强度 σs**，所以 `sigma_norm` 全部留空，**没有拿别处的 σs 去凑**。
+  想算归一强度，要么回原文找，要么等新增来源补。
+- `Es = 110 GPa` 是原文 FE 表里引自其参考文献 [39] 的值（与其自己 GA 拟合
+  `C1=0.98, n1=2.34` 反算自洽：ρ=0.3097 时 0.98·ρ^2.34 = 0.063 ⇒ Es≈110.8 GPa ✅）。
+  与 `SRC_BIOE2022TI` 的实测 35.77 GPa 不是同一材料体系，**不可混在一起比 En 的绝对值**。
+
+### 15.3 变体口径与"跨变体边"
+
+原文用的是 ASLI 的 `skeletal` 单侧实体，与 Penn 的 `surf / endo / exo` 三套实体化
+方式**不是同一个概念**，所以 `variant='skeletal'` 单列，不与 Penn 的同名变体合并。
+
+副作用：`MATCHED_AT_RHO` 仍为 **734 条，一条没增**——因为建边时按 `variant` 分组，
+`skeletal` 在库里没有同变体的伙伴。这 10 条新数据只能走 VALIDATES，进不了"同 ρ 跨源
+排序"的那张网。**这正是 §14.10 之后待修的"跨族/跨变体边"问题的又一次实证**：
+数据加进来了，但因为 variant 被当成分组键，图上的连接没跟上。
+
+### 15.4 计数（v4.1）
+
+| | v4.0 | v4.1 |
+|---|---|---|
+| 节点 | 484 | **505** |
+| 边 | 1836 | **1874** |
+| Specimen / Tensor | 224 / 224 | **234 / 234** |
+| Source | 6 | **7** |
+| VALIDATES | 12 | **20** |
+
+其余边数不变：INSTANCE_OF 234、HAS_TENSOR 234、DATA_FROM 234、GA_FROM 7、
+GA_APPLIES_TO 7、BELONGS_TO 17、HAS_SYMMETRY 19、MATCHED_AT_RHO 734、SIMILAR_TO 368。
+
+## 16. 用户数据入库（v4.2，2026-12-01）
+
+用户提供的 6 张表 + 1 个 zip 里，真正能进库的是两类：一张**二手文献汇编**
+（`modulus-yield.xlsx`，133 行 / 105 篇引用）和一份**公开实测数据集**
+（都灵理工 diamond 杆系，Mendeley `10.17632/z4mb6nsww8.4`）。
+生成脚本 `build_user_lit.py`（输入 xlsx 放 `data/incoming/`，输出两张入库 CSV）。
+
+### 16.1 进了什么
+
+| 入库文件 | 行数 | 来源 | 说明 |
+|---|---|---|---|
+| `data/lit_compile_user.csv` | 46 | `SRC_USER_LIT133` | 单构型 + ρ/E/σy 齐全 + 引用带年份 |
+| `data/exp_diamond_strut_ebm.csv` | 12 | `SRC_MEND_2022DIAMOND` | EBM Ti6Al4V 钻石**杆系** DoE1 12 组 |
+| `data/lit_compile_user_未收录.csv` | 87 | — | 逐行说明为什么不收，可复核 |
+
+46 行落到的构型：Gyroid 15（含 FG 6）、Octahedral 10、Kelvin 6、Voronoi 5、
+D 3（含 FG 1）、BCC 3（含 FG 2）、Rhombic dodecahedron 3、FCC 1。
+
+### 16.2 构型映射：哪些并进已有，哪些必须新建
+
+**并进已有**（同一拓扑、只是文献叫法不同）：`Gyroid`→Gyroid、`Primitive`→P、
+`BCC`→BCC、`FCC`→FCC、`Kelvin`→Kelvin cell、`Octet(-truss)`→Octet-truss、
+`Diamond`→**D**（按 TPMS D 曲面理解，已写进 `variant` 备注）。
+`FG Gyroid / FG BCC / FG Diamond` 收进同名构型、`variant='FG (graded)'`。
+
+**新建 4 个构型**（库内原本没有，占 17→21）：
+
+| 新构型 | 族 | 机制 | 行数 |
+|---|---|---|---|
+| `Octahedral cell` | 其他胞元 | bending-dominated | 10 |
+| `Voronoi (stochastic)` | 随机泡沫 | bending (stochastic) | 5 |
+| `Rhombic dodecahedron` | 其他胞元 | bending-dominated | 3 |
+| `Diamond (strut lattice)` | 桁架/杆件晶格 | bending-dominated (Z=4) | 12 |
+
+`Diamond (strut lattice)` 与 TPMS 的 **D 曲面是两回事**（杆网络 vs 等值面），
+单独建节点，别在论文里混着写。
+
+**不收的 87 行**：多构型混排（`Gyroid, Diamond, Primitive` 这类一行三构型、
+`FG TPMS` 这类只给"梯度"不给单构型的）64 行；引用无年份（`Wang et al.` 之类
+追不到原文）23 行。另有 TAOR 3 行主动剔除——那是 Distefano & Epasto 2024 的表，
+本库已从**原文**逐行转录了同文的 10 个试件，两处数值口径不同（汇编里 ρ=0.10 时
+E=0.600 GPa/σy=7.3 MPa，原文 Table 3/4 是同密度 548 MPa/6.38 MPa 的**首层峰值**），
+同一篇留两套数会打架。
+
+### 16.3 三条口径（比数据本身更重要）
+
+1. **`SRC_USER_LIT133` 是二手汇编，证据等级低于一手实测。** 本库逐行保留
+   `ref_string`（作者+年份），但**没有回原论文逐表核对**。用它做结论时要降权，
+   别把它和 `SRC_METALS2024` 这种逐表转录的原文数据并列称"实测"。
+   Specimen 新增字段 `material / am_process / ref_string / e_star_mpa` 就是为溯源加的。
+2. **都灵钻石的 ρ 口径存疑，已打标 `quality='rho_suspect'`。** 表头写
+   `Relative density [%]`，数值 0.2385–0.7236，而这批设计标称 20%——
+   差 3.6 倍。杆径胀大（0.42→0.52 mm）解释不了 0.72。故照录原值、写入
+   `rho_source`，但**不参与"同 ρ 排序"的默认口径**，要用得先回原始 `Cross section`
+   与 `Relative density` 两张表核 object/total 的定义。
+3. **都灵那 12 条的 `Es=110 GPa` 是假设值，不是原文给的。** 原文只给 E 与 UCS，
+   没有母材模量；不填 Es 就没法算 En。已写进 `SRC_MEND_2022DIAMOND.note`。
+   因此这 12 条的 **En 解释力弱于 Metals 2024**，只能看趋势。
+   同时原文**没给母材 σs**，`sigma_norm` 留空，没有拿 1012 MPa 去凑。
+
+### 16.4 计数（v4.1 → v4.2）
+
+| | v4.1 | v4.2 |
+|---|---|---|
+| 节点 | 505 | **629** |
+| 边 | 1874 | **2057** |
+| Structure | 17 | **21** |
+| Specimen / Tensor | 234 / 234 | **292 / 292** |
+| Source | 7 | **9** |
+| MATCHED_AT_RHO | 734 | **734（一条没增）** |
+| SIMILAR_TO | 368 | 368 |
+| VALIDATES | 20 | 20 |
+| BELONGS_TO | 17 | 21 |
+| HAS_SYMMETRY | 19 | 24 |
+
+其余不变：INSTANCE_OF / HAS_TENSOR / DATA_FROM 各 292、GA_FROM 7、GA_APPLIES_TO 7。
+
+### 16.5 健康度：宽度涨了，连通性掉了
+
+重跑 `viz_health.py`（`figs/health_dashboard.png`）：
+
+| 指标 | v4.1 | v4.2 | 判断 |
+|---|---|---|---|
+| 构型数 | 17 | 21 | ↑ |
+| 样件 | 234 | 292 | ↑ |
+| 可算完整 C | 210/234 (94%) | 210/292 (**72%**) | ↓ 文献只给单轴 |
+| 有强度数据构型 | 2/17 | **9/21** | ↑↑ 主要收益（其中一手实测只 2 个，另 7 个是二手汇编/仿真） |
+| 有实测构型 | 4/17 | 5/21 | ↑ |
+| 孤岛构型 | 2 | **6** | ↓ |
+
+**关于"有强度数据构型 9/21"这个数的口径**：`quality` 现在只挂 `evidence`，不再看 `bc` 文本。
+v4.2 里汇编那 46 行曾因 `bc` 写着 `experiment (...)` 被打成 `quality='measured'`，而同一行
+`evidence='literature'`、`measured=false`、`es_assumed=true` —— 四个字段三个说"不是一手"。
+修掉之后 `quality='measured'` 只剩 18 条（Metals2024 10 + BioE2022 实测 6 + PMC 打印 2）。
+
+所以 9 个构型里有强度的，**只有 2 个是一手实测**（D 面、Gyroid），另外 7 个（Octahedral /
+Voronoi / Rhombic / Diamond strut / FG 等）是二手汇编或单胞尺度数据。按 `quality='measured'`
+筛"一手实测强度覆盖"只会捞到 2 个 —— 这个数比 7/21 小，但它是能拿出去讲的。
+
+**关键事实：58 个新点，`MATCHED_AT_RHO` 一条新边都没产生。** 因为建边规则是
+"同 `variant` + |Δρ|≤0.03"，而文献汇编的 variant 是 `unknown`/`FG (graded)`、
+钻石是 `strut`，在库里都没有同变体的伙伴。我按"忽略 variant、|Δρ|≤0.03、每点取最近 4 个"
+试算了一遍，**这 58 个点能接出 209 条跨变体边**。也就是说：数据已经在库里了，
+但图不让你用它们做同密度比较——这是 §14.10 / §15.3 那个老问题的第三次实证，
+且这次代价明显（58 个点几乎白进）。
+
+所以 §16.6 的第一件事就是它（v4.3 已做，见 §17）。
+
+### 16.6 下一步（按性价比排）
+
+1. ~~**放开 `MATCHED_AT_RHO` 的 variant 约束**~~ —— v4.3 没动老边，另开 `COMPARABLE_AT_RHO`
+   解决，见 §17。当时试算的"209 条"是双向口径；实际落库是 838 对（无向、每对一条）。
+2. **疲劳层**：这批 5 张疲劳表（88 行 x 2 + 82 行 + 35 行）目前**一行没进**。
+   原因不是懒：88 行里只有 **26 行**有数值疲劳强度，且引用栏是本地 PDF 文件名
+   （`base paper-australia-RMIT.pdf`）而不是文献出处——按本库的证据标准，这属于
+   "追不到源"，进去会把证据链弄脏。要做的话建议新开 `Fatigue` 节点
+   （`fatigue_strength_mpa / cycles / stress_ratio`）+ 让用户补齐引用后再入。
+3. **BCC / FCC 补密度档**：现在各只有 1 个实测点（来自 `SRC_PMC10336745` 单胞）。
+   汇编里 BCC/FCC 那几行数值不全，救不回来。
+4. `viz_schema.py` 的写死计数（17/224/6/8/734/368/12）该同步成 21/292/9/8/734/368/20。
+
+## 17. 补连通性：新开 `COMPARABLE_AT_RHO`（v4.3，2026-12-01）
+
+§16.6 第 1 条落地。**没有改动 `MATCHED_AT_RHO` 的 734 条老边**（`build_graph.py` 里那段代码一行未动），
+另开一条关系，把"数据在库里但图不让比"的那部分接起来。
+
+### 17.1 规则
+
+`COMPARABLE_AT_RHO(FROM Specimen TO Specimen)`，一对只存一条（无向，查询用 `(a)-[r:COMPARABLE_AT_RHO]-(b)`）。
+入选条件：|Δρ| ≤ `RHO_TOL`（0.03），且**满足下面任一**：
+
+1. `variant` 不同 —— 跨实体化方式（sheet / skeletal / exo / strut / unknown / FG）；
+2. **至少一方没有完整 C 张量** —— 这一条是为 82 个"只有 E\*、没有张量"的点开的：
+   老的配对需要三常数向量，这批点本来就被整批漏掉，不是它们没数据，是规则用不上。
+
+属性：
+
+| 字段 | 含义 |
+|---|---|
+| `delta` | \|Δρ\|（绝对值，不是相对差） |
+| `den` | \|ΔE\| / min(E_a, E_b)，相对差；只用于排序，不当误差看 |
+| `cross_variant` | 两边 variant 不同 |
+| `material_mismatch` | 两边都声明了材料且材料不同（老 234 个点没有材料字段，故多为 false） |
+| `scalar_only` | 至少一方只有标量 E、没有完整 C —— **这种对不能比各向异性，只能比单轴刚度** |
+
+### 17.2 计数（v4.2 → v4.3）
+
+| 项 | v4.2 | v4.3 |
+|---|---|---|
+| 节点 | 629 | 629（不变） |
+| 边 | 2057 | **2895** |
+| MATCHED_AT_RHO | 734 | 734（不动） |
+| COMPARABLE_AT_RHO | — | **838 对** |
+| 其中跨构型 | — | 799 对 |
+| 其中只比标量（scalar_only） | — | 464 对 |
+| 材料不同（mat_mismatch） | — | 27 对 |
+| 有同密度邻居的样件 | 210/292 | **291/292** |
+
+### 17.3 健康度归零的两项
+
+| 指标 | v4.2 | v4.3 |
+|---|---|---|
+| 孤岛构型（D 面板红条） | 6 | **0** |
+| 无跨族边的构型（D 面板橙条） | 12 | **0** |
+
+`viz_health.py` 的 C 面板第 5 列（跨族配对）从全空变成 21 行全绿；
+D 面板每个构型都标出了伙伴数与其中跨族的条数。
+
+### 17.4 四条必须写清的（不然这张表会骗人）
+
+1. **464/838 对只比了标量 E。** 它们的信息量是"同一密度下这个构型单轴软不软"，
+   **不是**"这个构型各向异性如何"。要比 Zener、比方向模量球，仍只能用有 C 的 210 个点。
+2. **还剩 1 个点没邻居**：`SP0269`（Diamond strut，ρ=0.667）。同族最近伙伴在 0.72，
+   Δρ=0.053 超容差。不是规则问题，是这批钻石杆系在 0.66–0.67 只有它一个。
+3. **`den` 会很大**（最大 57×）。因为它用 min 作分母，且跨 variant 时本来就差一个量级
+   （F exo ρ0.077 对 D surf ρ0.100）。它是"差多少"的量化，不是"错了多少"的判据。
+4. **`MATCHED_AT_RHO` 与 `COMPARABLE_AT_RHO` 语义不同，别混着 count。**
+   前者=同 variant 且向量可算，后者=密度可比但变体/张量不齐。两条都查才是全貌。
+
+### 17.5 剩下三件缺口的状态
+
+| 缺口 | 状态 |
+|---|---|
+| ① 跨族/跨变体同密度边 | **已补**（§17），孤岛 6→0 |
+| ② 疲劳层（26 行有值、引用只有 PDF 文件名） | **仍缺，卡在外部输入**：要对上真实文献出处才能入，或同意按"弱证据"单独标一层 |
+| ③ 片状 / 杆状口径（46 行 variant=`unknown`） | **仍缺，卡在人工核对**：得逐篇回原文看实体化方式；能核多少核多少，核不到的留 unknown，不猜 |
+
+复现：`python build_graph.py && python load_db.py && python viz_health.py`
+（v4.3 只改了建边逻辑与 viz，输入 CSV 一行没动，重跑结果与上表逐项一致）。
+
+## 18. 按二审意见逐条修订（v4.3.1，2026-12-01）
+
+二审的核心批评是**"口径只写在文字里，数据和图没有机制拦住"**。这一版全部改成字段 + 查询过滤 + 图注，
+凡是"读不出来"的东西都变成可以被一条 Cypher 复核的字段。
+
+### 18.1 PR #5 五条
+
+| # | 意见 | 现在怎么做 | 落在哪 |
+|---|---|---|---|
+| 1 | Es 是假设/汇编值要和真值分开，否则 En 混比 | Specimen 新增 `es_source`（measured / stated / cited / assumed / analytical）与 `es_assumed BOOL`；⑬ 默认排除，被排除的点单列到新查询 ⑬b；跨变体边加 `es_mismatch`（仅"任一端为假设值"为 true，真值之间不互斥），⑤b 默认排除、⑤c 汇总被排除的对 | `build_graph.py` 的 `ES_META`、`load_db.py` 查询 ⑬/⑬b/⑤b/⑤c |
+| 2 | 汇编里两行 "Diamond" 并进了 TPMS D | variant 由 `unknown (按 TPMS D 面理解)` 改为 `unknown (文献只写 Diamond)`，并加 `entity_unknown=true`；**不再声称它按 D 曲面理解** | `data/lit_compile_user.csv`、Specimen 字段 |
+| 3 | FG 渐变件用单点 ρ/E 会误导 | 判定为 FG 的行加 `graded_approx=true`（9 条），不参与"同 ρ 排序"的默认结论，只用于趋势 | Specimen 字段 |
+| 4 | 0.7236 被压到 0.55 锚点会混桶 | `KNOT_MAX = 0.55`，ρ>0.55 一律 `rho_knot = NULL`（14 条） | `build_graph.py` |
+| 5 | 顺序：先修第 2 条再加跨变体边 | 已按此顺序；边上除 `cross_variant` 外，显式记两端 variant（`var_a` / `var_b`）与 `es_mismatch` | `COMPARABLE_AT_RHO` |
+
+**关于都灵 12 条 Es 留空与否**：二审给了两个选项，本库选了"留值 + 打标"而不是"清空"。
+理由：清空 Es 等于算不出 En，这 12 条实测会从库里整条消失（它们唯一的贡献就是 En）；
+打标之后它们仍然出现在 ⑬b 的待核清单里，但 ⑬/⑤b 的默认结果里没有它们 —— 挡住比较，而不是删掉证据。
+
+### 18.2 PR #4 三条必须改 + 一条建议
+
+| # | 意见 | 现在怎么做 |
+|---|---|---|
+| 1 | "截到 0.30" 没落到数据上，ρ=0.35–0.50 的 8 个解析点照常在 ⑬ 里返回 | 这 8 条打 `extrapolated=true`；⑬ 加 `AND NOT s.extrapolated`；⑬b 把它们列出来（ρ=0.50 的 octet 0.0556 现在进不了 ⑬） |
+| 2 | BCC/FCC 的 ρ 与 En 不是同一口径 | 回原文核对：PMC10336745 只给 `l=16 mm`、`d=1.75 mm`，**没有给相对密度数值**（ρ=m/V 需逐件称重，在补充材料）。故保留几何一阶反算值，但在 `rho_source` 里明写"原文未报相对密度数值，与 E 对应的密度可能不一致"——不冒充原文值 |
+| 3 | `GA_PRINT_BCC` 的 rho_min/rho_max 是 NULL，⑫ 会把它整条过滤掉 | 原文同样未给 ρ 区间，不编。GA_Rule 新增 `rho_range_source`，该规则填 `not_reported（原文只给 l=16 mm、d=1.75 mm；Fig 7 横轴仅图示）`；新增查询 ⑫b 专门列出"区间未声明"的规则，不再被静默吞掉 |
+| 建议 | 结论 2 的"6.3 倍"要补反证 | §13 结论加了第 2 条：ρ≈0.065 时打印 BCC 实测 0.0302 已高于 octet 解析 0.0222，"杆系普遍弱于曲面"这个读法是错的 |
+
+### 18.3 计数（没变的部分）
+
+- 节点 629、边 2895（本轮只加字段与过滤，没有增删数据）。
+- Specimen 新增 5 个字段（`es_source / es_assumed / graded_approx / entity_unknown / extrapolated`），
+  GA_Rule 新增 1 个（`rho_range_source`），`COMPARABLE_AT_RHO` 新增 5 个（`es_mismatch / es_kind_a / es_kind_b / var_a / var_b`）。
+  `es_mismatch` 只在**任一端 Es 是假设值**时为 true：`analytical` 的 Es=1 是定义（En 无量纲），
+  `measured / stated / cited` 都是真母材模量，彼此可比，不判为口径冲突。
+- 838 对里 332 对被 `es_mismatch` 挡掉，默认可用 506 对（其中跨变体 493 对）。
+- 新增查询 ⑬b（被 ⑬ 排除的点）、⑤c（Es 口径不一致的对）、⑫b（区间未声明的规则）。
+- 旗标分布：Es 假设值 58 条（汇编 46 + 都灵 12）、外推 8 条、graded 9 条、实体化方式未知 2 条。
+
+复现：`python build_graph.py && python load_db.py && python viz_health.py`
+---
+
+## 19. 三审修订（v4.3.2）
+
+三审只留了一条"必改"，另给三条不阻塞的观察。
+
+### 19.1 必改：汇编 46 行的 quality 自相矛盾
+
+改前：load_rows() 给汇编行写 bc="experiment (uniaxial compression, as reported)"，
+build() 里 if r.get("bc","").startswith("experiment"): quality="measured"，
+于是这 46 条同时是 quality='measured' / evidence='literature' / measured=false / es_assumed=true
+—— 四个字段三个说"不是一手"。
+
+改后（两条都做了）：
+1. bc 改成 "literature (uniaxial compression, as reported by the cited article)"；
+2. quality 判定只挂 evidence，删掉 bc 那条规则。
+
+结果：quality='measured' 从 64 条降到 18 条（Metals2024 10 + BioE2022 实测 6 + PMC 打印 2）。
+"有强度数据构型 9/21" 不变（看的是有没有 σ 值，不看质量），但其中一手实测只有 2 个。
+§15 那张对照表的注解已按这个口径改写。
+
+### 19.2 不阻塞三条的处理
+
+| 观察 | 现在怎么处理 |
+|---|---|
+| structure_code='D' 的两行在拓扑上仍 INSTANCE_OF 到 TPMS 的 D 节点 | 未动。语义上已 entity_unknown=true 且 variant 写明"文献只写 Diamond"，但拓扑确实还挂在 D 上。改挂 Diamond (strut lattice) 等于替原文断言杆系；另建 D (entity unknown) 节点会把构型数从 21 变 22、四张图和 README 全部分母都要跟着改。等对"宁可多一个节点也别混"表态后再动 |
+| entity_unknown 用 lattice_raw in ("Diamond","D") 会不会把 v3 的 D 面行一起标上 | 实测只有 2 条（SP0227 / SP0259）被标，v3 的 D 面行 lattice_raw 不是这两个字符串。为防以后加数据误伤，判定已收紧为"source_id='SRC_USER_LIT133' 且 lattice_raw in ('Diamond','D')" |
+| es_mismatch 抓不到"同材料不同 Es 基准"（Ti6Al4V：BioE2022 的 35.77 GPa vs Metals2024 的 110 GPa，都不是假设值） | 新增 Specimen.es_basis（dense_reference_1.7464_GPa / stated_solid_3000_MPa / stated_printed_dense_35.77_GPa / dimensionless_Es_1 / measured_dense_3028_MPa / cited_bulk_110_GPa / handbook_assumed / assumed_bulk_110_GPa）。同材料两个基准并存能一眼看出来，但没有自动判为不可比 —— 要不要比由查询的人决定 |
+| 838 对里 291/292 都有邻居、区分度被稀释；⑬ 与 ⑤b 口径重叠 | 未动。⑬ 是"同 ρ 跨族比 En"，⑤b 是"跨变体同密度逐对差"，本来就在同一批点上切不同角度。真要收窄，建议加 scalar_only=false（只比有完整 C 的对），等确认要不要改默认 |
+
+### 19.3 计数
+
+节点 629、边 2895 不变。Specimen 字段再加 1 个（es_basis），共 6 个新增字段。
+quality 分布：ok 240、low_rho_suspect 22、measured 18、rho_suspect 12。

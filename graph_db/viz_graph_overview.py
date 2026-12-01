@@ -72,7 +72,7 @@ arrow((52, 74.5), (52, 56), f"INSTANCE_OF  {rels['INSTANCE_OF']}")
 arrow((52, 44.5), (52, 25.5), f"HAS_TENSOR  {rels['HAS_TENSOR']}")
 arrow((43, 80), (22.5, 80), f"BELONGS_TO  {rels['BELONGS_TO']}", color="#6c4fa0", ly=3)
 arrow((43, 50), (22.5, 50), f"DATA_FROM  {rels['DATA_FROM']}", color="#6c4fa0", ly=3)
-ax.text(52, 33.5, "evidence: all 181 = simulation · measured = false · VALIDATES = 0 (pending tests)",
+ax.text(52, 33.5, "evidence: simulation / literature / experiment / analytical — four chains kept apart",
         ha="center", va="center", fontsize=9.0, color="#8a1c1c", zorder=4,
         bbox=dict(facecolor="#fff3f3", edgecolor="#d99", alpha=0.95, pad=2))
 arrow((43, 45), (21, 23), f"HAS_SYMMETRY  {rels['HAS_SYMMETRY']}", color="#6c4fa0", rad=0.16, lx=-1, ly=5)
@@ -104,7 +104,7 @@ for i, p in enumerate(props):
 ax2 = fig.add_axes([0.495, 0.03, 0.50, 0.91]); ax2.axis("off")
 ax2.set_xlim(-3.05, 3.05); ax2.set_ylim(-2.55, 2.45)
 ax2.set_aspect("equal")
-ax2.set_title("B. The real graph at ρ≈0.20 (sheet): 13 structures linked by stiffness closeness",
+ax2.set_title(f"B. The real graph at ρ≈0.20 (sheet): {len(nodes)} structures linked by stiffness closeness",
               fontsize=15, loc="left", pad=12)
 
 SHORT = {"Schwarz Primitive": "P", "Schwarz Diamond": "D", "Schoen IWP": "IWP"}

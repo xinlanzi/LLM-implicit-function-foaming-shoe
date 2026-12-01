@@ -14,11 +14,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 W, H = 0.17, 0.115
 
 NODES = {
-    "Structure\n构型 13":      (0.16, 0.66, "#dfe9f5", "#3b6fa0"),
-    "Specimen\n样件 204":      (0.44, 0.66, "#fde8cf", "#c07a1c"),
-    "Tensor\n张量 204":        (0.70, 0.66, "#dcf0e2", "#2f8a5b"),
-    "Source\n数据源 3":        (0.86, 0.90, "#f6dde4", "#a8465f"),
-    "GA_Rule\n拟合规则 5":     (0.80, 0.32, "#eee2f5", "#7a4e9e"),
+    "Structure\n构型 17":      (0.16, 0.66, "#dfe9f5", "#3b6fa0"),
+    "Specimen\n样件 224":      (0.44, 0.66, "#fde8cf", "#c07a1c"),
+    "Tensor\n张量 224":        (0.70, 0.66, "#dcf0e2", "#2f8a5b"),
+    "Source\n数据源 6":        (0.86, 0.90, "#f6dde4", "#a8465f"),
+    "GA_Rule\n拟合规则 8":     (0.80, 0.32, "#eee2f5", "#7a4e9e"),
     "Family\n族 3":            (0.22, 0.30, "#efefef", "#6b6b6b"),
     "SymmetryClass\n对称类 2": (0.46, 0.30, "#efefef", "#6b6b6b"),
 }
@@ -60,20 +60,20 @@ for key, (pts, end) in ARROWS.items():
     ax.text(lx, ly, key, ha="center", va="center", fontsize=13, color="#1d2b38", zorder=6,
             bbox=dict(fc="white", ec="#dbe3ea", boxstyle="circle,pad=0.22"))
 
-ax.text(0.02, 0.985, "TPMS 图数据库 v3 · 434 节点 · 1726 条边", fontsize=16, weight="bold",
+ax.text(0.02, 0.985, "多族图数据库 v4 · 484 节点 · 1836 条边（TPMS 13 构型 + 桁架 4 构型）", fontsize=16, weight="bold",
         color="#12212f", va="top")
-ax.text(0.02, 0.935, "来源：Penn 仿真 175 · Bioengineering2023 文献 17 · Ti6Al4V 实测 6（+ 同文仿真 6）",
+ax.text(0.02, 0.935, "来源：Penn 仿真 175 · Bioengineering2023 文献 17 · Ti6Al4V 实测 6（+ 同文仿真 6）\n桁架层：Deshpande2001 解析 18 · Cornell2016 解析复算 · PMC10336745 打印实测 2",
         fontsize=10.5, color="#5b6470", va="top")
 
 ax.text(0.02, 0.175,
-        "① INSTANCE_OF 204    ② HAS_TENSOR 204    ③ DATA_FROM 204    ④ GA_FROM 4\n"
-        "⑤ GA_APPLIES_TO 4    ⑥ BELONGS_TO 13    ⑦ HAS_SYMMETRY 15",
+        "① INSTANCE_OF 224    ② HAS_TENSOR 224    ③ DATA_FROM 224    ④ GA_FROM 7\n"
+        "⑤ GA_APPLIES_TO 7    ⑥ BELONGS_TO 17    ⑦ HAS_SYMMETRY 19",
         fontsize=10.2, color="#26333f", va="top", linespacing=1.7,
         bbox=dict(fc="#f8fafc", ec="#ccd6de", boxstyle="round,pad=0.5"))
-ax.text(0.02, 0.028,
-        "另有 3 条未画在图上、但库的横向关系：MATCHED_AT_RHO 716（同 ρ 跨构型配对，带 Δρ 与 ΔC）   "
-        "SIMILAR_TO 350（张量最近邻）   VALIDATES 6（实测对同几何仿真的残差）",
-        fontsize=9.8, color="#33404d", va="bottom")
+ax.text(0.02, 0.032,
+        "另有 3 条横向关系未画：MATCHED_AT_RHO 734（同 ρ 跨构型配对，带 ρ_gap_rel 与 ΔC）\n"
+        "SIMILAR_TO 368（张量最近邻）   VALIDATES 12（实测 → 同一几何仿真的残差）",
+        fontsize=9.4, color="#33404d", va="bottom", linespacing=1.6)
 
 fig.tight_layout()
 out = os.path.join(HERE, "figs", "schema_v3.png")
