@@ -177,9 +177,8 @@ fig.text(.075, .915,
          fontsize=10.4, color="#5b6470", va="top")
 
 fig.text(.135, .012,
-         "v4.3 已补跨变体边：MATCHED_AT_RHO 734 条原样不动，另开 COMPARABLE_AT_RHO 838 对"
-         "（464 对只比标量 E，边上 scalar_only=true）。纠错稿把 Es 假设值挡在默认结果外面："
-         "838 对里 332 对含假设值（es_mismatch=true），默认可用 506 对。“只比标量”的对不能拿来比各向异性。",
+         "v4.3 已补跨变体边：MATCHED_AT_RHO 734 条不动，另开 COMPARABLE_AT_RHO 838 对（464 对只比标量 E）。"
+         "纠错稿把 Es 假设值挡在默认结果外：332 对含假设值，默认可用 506 对。只比标量的对不能拿去比各向异性。",
          fontsize=9.2, color="#2c5d3f", va="bottom")
 out = os.path.join(HERE, "figs", "health_dashboard.png")
 fig.savefig(out, dpi=118)
