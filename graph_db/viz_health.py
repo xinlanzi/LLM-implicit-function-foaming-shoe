@@ -34,7 +34,12 @@ pairs = pairs[pairs.u != pairs.v]
 TRUSS = ["Octet-truss", "Kelvin cell (open)", "BCC (body-centered cubic)", "FCC (face-centered cubic)"]
 ORDER = TRUSS + sorted([s for s in df.structure.unique() if s not in TRUSS], key=str.lower)
 
-fam = {s: "桁架" if s in TRUSS else "TPMS" for s in ORDER}
+# 族别一律从库里读，不再写死 —— v4.2 起库里有 4 个族（TPMS / 桁架 / 其他胞元 / 随机泡沫）
+sfam = conn.execute("MATCH (s:Structure) RETURN s.id AS id, s.family AS family").get_as_df()
+FAMOF = dict(zip(sfam.id, sfam.family))
+SHORT = {"桁架/杆件晶格": "桁架", "TPMS 曲面族": "TPMS",
+         "其他胞元": "胞元", "随机泡沫": "随机"}
+fam = {s: SHORT.get(FAMOF.get(s, "TPMS 曲面族"), "其他") for s in ORDER}
 
 EV_COLOR = {"simulation": "#4c78a8", "literature": "#72b7b2",
             "experiment": "#e45756", "analytical": "#f58518"}
@@ -153,10 +158,12 @@ try:
     count_txt = f"{n_nodes} 节点 / {n_edges} 边"
 except Exception as exc:            # 库结构变了也别把整张表带崩
     count_txt = f"节点/边计数失败：{exc}"
-fig.text(.075, .965, f"点阵图知识库 · 健康检查（v4.1：{count_txt}）",
+fig.text(.075, .965, f"点阵图知识库 · 健康检查（v4.2：{count_txt}）",
          fontsize=17, weight="bold", color="#12212f", va="top")
+_fc = {k: sum(1 for v in fam.values() if v == k) for k in ("TPMS", "桁架", "胞元", "随机")}
 fig.text(.075, .915,
-         f"构型 {n_struct} 种（TPMS 13 + 桁架 4）· 样件 {n_spec}（能算方向刚度的 {n_tensor}）· "
+         f"构型 {n_struct} 种（TPMS {_fc['TPMS']} + 桁架 {_fc['桁架']} + 胞元 {_fc['胞元']} + 随机 {_fc['随机']}）"
+         f"· 样件 {n_spec}（能算方向刚度的 {n_tensor}）· "
          f"证据 仿真 {int((df.evidence=='simulation').sum())} / 文献 {int((df.evidence=='literature').sum())} / "
          f"实测 {int((df.evidence=='experiment').sum())} / 解析 {int((df.evidence=='analytical').sum())}",
          fontsize=10.4, color="#5b6470", va="top")
