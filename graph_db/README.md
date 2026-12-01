@@ -852,11 +852,11 @@ E=0.600 GPa/σy=7.3 MPa，原文 Table 3/4 是同密度 548 MPa/6.38 MPa 的**�
 | 构型数 | 17 | 21 | ↑ |
 | 样件 | 234 | 292 | ↑ |
 | 可算完整 C | 210/234 (94%) | 210/292 (**72%**) | ↓ 文献只给单轴 |
-| 有强度数据构型 | 2/17 | **9/21** | ↑↑ 主要收益（其中一手实测只 2 个，另 7 个是二手汇编/仿真） |
-| 有实测构型 | 4/17 | 5/21 | ↑ |
+| 有强度数据构型 | 2/17 | **9/22** | ↑↑ 主要收益（其中一手实测只 2 个，另 7 个是二手汇编/仿真） |
+| 有实测构型 | 4/17 | 5/22 | ↑ |
 | 孤岛构型 | 2 | **6** | ↓ |
 
-**关于"有强度数据构型 9/21"这个数的口径**：`quality` 现在只挂 `evidence`，不再看 `bc` 文本。
+**关于"有强度数据构型 9/22"这个数的口径**：`quality` 现在只挂 `evidence`，不再看 `bc` 文本。
 v4.2 里汇编那 46 行曾因 `bc` 写着 `experiment (...)` 被打成 `quality='measured'`，而同一行
 `evidence='literature'`、`measured=false`、`es_assumed=true` —— 四个字段三个说"不是一手"。
 修掉之后 `quality='measured'` 只剩 18 条（Metals2024 10 + BioE2022 实测 6 + PMC 打印 2）。
@@ -885,7 +885,7 @@ Voronoi / Rhombic / Diamond strut / FG 等）是二手汇编或单胞尺度数�
    （`fatigue_strength_mpa / cycles / stress_ratio`）+ 让用户补齐引用后再入。
 3. **BCC / FCC 补密度档**：现在各只有 1 个实测点（来自 `SRC_PMC10336745` 单胞）。
    汇编里 BCC/FCC 那几行数值不全，救不回来。
-4. `viz_schema.py` 的写死计数（17/224/6/8/734/368/12）该同步成 21/292/9/8/734/368/20。
+4. ~~`viz_schema.py` 的写死计数该同步~~ —— 已在 v4.3.2 改成现算（§21）。
 
 ## 17. 补连通性：新开 `COMPARABLE_AT_RHO`（v4.3，2026-12-01）
 
@@ -915,8 +915,8 @@ Voronoi / Rhombic / Diamond strut / FG 等）是二手汇编或单胞尺度数�
 
 | 项 | v4.2 | v4.3 |
 |---|---|---|
-| 节点 | 629 | 629（不变） |
-| 边 | 2057 | **2895** |
+| 节点 | 629 | 630（+1，D_UNK 节点） |
+| 边 | 2057 | **2897**（+2，BELONGS_TO 与 HAS_SYMMETRY 各 1） |
 | MATCHED_AT_RHO | 734 | 734（不动） |
 | COMPARABLE_AT_RHO | — | **838 对** |
 | 其中跨构型 | — | 799 对 |
@@ -986,7 +986,7 @@ D 面板每个构型都标出了伙伴数与其中跨族的条数。
 
 ### 18.3 计数（没变的部分）
 
-- 节点 629、边 2895（本轮只加字段与过滤，没有增删数据）。
+- 节点 630、边 2897（v4.3.2 只加字段与过滤；v4.3.3 拆出 D_UNK 节点后 +1 节点 +2 边）。
 - Specimen 新增 5 个字段（`es_source / es_assumed / graded_approx / entity_unknown / extrapolated`），
   GA_Rule 新增 1 个（`rho_range_source`），`COMPARABLE_AT_RHO` 新增 5 个（`es_mismatch / es_kind_a / es_kind_b / var_a / var_b`）。
   `es_mismatch` 只在**任一端 Es 是假设值**时为 true：`analytical` 的 Es=1 是定义（En 无量纲），
@@ -1028,5 +1028,30 @@ build() 里 if r.get("bc","").startswith("experiment"): quality="measured"，
 
 ### 19.3 计数
 
-节点 629、边 2895 不变。Specimen 字段再加 1 个（es_basis），共 6 个新增字段。
+节点 630、边 2897。Specimen 字段再加 1 个（es_basis），共 6 个新增字段。
 quality 分布：ok 240、low_rho_suspect 22、measured 18、rho_suspect 12。
+
+---
+
+## 20. 拆出 D_UNK 节点（v4.3.3）
+
+上轮留的拓扑问题：汇编里两行只写 `lattice_raw="Diamond"`，判不出是 TPMS 的 D 曲面还是钻石杆系，
+所以只敢在语义上打 `entity_unknown=true`，拓扑上仍 `INSTANCE_OF` 到 TPMS 的 D 节点，
+让 D 的 `n_specimen` 虚高 2 条。
+
+这轮按"宁可多一个节点，也别把没定性的东西混进去"拆开了：
+
+- 新增 `Structure` 节点 `D_UNK`（name `D (entity unknown)`，family `其他胞元`，`deformation_regime='unknown (surface or strut)'`），
+  节点里的 note 写明"原文只写 Diamond，未给几何定义"。
+- 那 2 条样件的 `structure_code` 在加载汇编时改写成 `D_UNK`，`INSTANCE_OF` 随之改指；`entity_unknown` 仍为 true。
+- D 的 `n_specimen` 33 → **31**（其余 31 条来自 Penn 14 / BioE2022TI 6 / Metals2024 10 / 汇编另 1 条真判为 D 的）。
+- 构型 21 → **22**（TPMS 13 / 桁架 5 / 胞元 3 / 随机 1），节点 629 → **630**，边 2895 → **2897**（BELONGS_TO +1、HAS_SYMMETRY +1）。
+
+顺带把两张"会说假话"的图修了：
+
+- `viz_schema.py` 原来把 17/224/224、484 节点/1836 边写死在字符串里。现在全部从 `data/graph/*.csv` 现算，
+  并补上了 COMPARABLE_AT_RHO 那一栏。重出后标题是 **630 节点 / 2897 边**，跟实际一致。
+- `viz_onepage.py` 的卡片墙从 3×7 扩到 3×8（22 张卡），卡片高度按可用区自动算，字号没动。
+- `viz_health.py` 的构型数、族构成本来就是现算，加进 D_UNK 后自动变 22 种（TPMS 13 + 桁架 5 + 胞元 3 + 随机 1）。
+
+没动的：⑬ / ⑤b 的区分度（要不要给 ⑬ 默认加 `scalar_only=false`）还等你拍；疲劳层仍等引用补齐。

@@ -1,13 +1,14 @@
 FROM,TO
 BCC (body-centered cubic),unknown (no full C measured)
-D,cubic
 D,unknown (no full C measured)
+D,cubic
+D_UNK,unknown (no full C measured)
 Diamond (strut lattice),unknown (no full C measured)
 F,cubic
 FCC (face-centered cubic),unknown (no full C measured)
 FRD,cubic
-Gyroid,cubic
 Gyroid,unknown (no full C measured)
+Gyroid,cubic
 IWP,cubic
 K,cubic
 Kelvin cell (open),unknown (no full C measured)

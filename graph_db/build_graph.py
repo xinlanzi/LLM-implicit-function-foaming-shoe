@@ -116,6 +116,13 @@ OTHER_META = {
         rho_formula="文献实测 ρ（EBM 实测，含杆胀大）",
         note=("连接度 Z=4 的开孔杆网络，与 TPMS 的 D 曲面是两回事，勿混。"
               "都灵理工 DoE1 的 12 组 EBM Ti6Al4V 实测（E、UCS），无母材 σs")),
+    "D_UNK": dict(
+        zh="D（实体未定：文献只写 Diamond，判不出曲面还是杆系）", family="其他胞元",
+        regime="unknown (surface or strut)", eq="无（原文只写 Diamond，未给几何定义）",
+        rho_formula="文献实测 ρ（未给几何式）",
+        note=("汇编里 2 行只写 Diamond，没有曲面/杆系的判据，也没有 C 张量。"
+              "单独建节点是为了不把它们塞进 TPMS 的 D 面：拓扑上分开，"
+              "不再虚增 D 的 n_specimen；语义上保持 entity_unknown=true")),
 }
 
 SOURCES = [
@@ -341,6 +348,12 @@ def load_rows():
                 # Es 是手册值、不是原文测得 —— 打标，默认不参与跨材料比 En
                 r["es_assumed"] = "true"
                 r["es_source"] = "assumed（母材 Es 取自手册，原文未报母材模量）"
+                # 只写 "Diamond"/"D" 的两行：判不出是 D 曲面还是钻石杆系，
+                # 拓扑上另挂一个 "D (entity unknown)" 节点，不再算进 TPMS 的 D。
+                if str(r.get("lattice_raw") or "").strip() in ("Diamond", "D"):
+                    r["structure_code"] = "D_UNK"
+                    r["structure_name"] = "D (entity unknown)"
+                    r["entity_unknown"] = "true"
                 for k in ("t_over_L", "wall_mm", "cell_mm", "porosity_pct",
                           "topology", "strut_d_over_L", "rho_source", "specimen_name", "test_type"):
                     r.setdefault(k, "")

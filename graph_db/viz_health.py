@@ -164,7 +164,7 @@ try:
     count_txt = f"{n_nodes} 节点 / {n_edges} 边"
 except Exception as exc:            # 库结构变了也别把整张表带崩
     count_txt = f"节点/边计数失败：{exc}"
-fig.text(.075, .965, f"点阵图知识库 · 健康检查（v4.3：{count_txt}）",
+fig.text(.075, .965, f"点阵图知识库 · 健康检查（v4.3.3：{count_txt}）",
          fontsize=17, weight="bold", color="#12212f", va="top")
 _fc = {k: sum(1 for v in fam.values() if v == k) for k in ("TPMS", "桁架", "胞元", "随机")}
 fig.text(.075, .915,
