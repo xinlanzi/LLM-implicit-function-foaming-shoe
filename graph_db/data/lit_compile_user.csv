@@ -1,47 +1,47 @@
-structure_code,structure_name,variant,rho,E_star_MPa,es_pa,sigma_y_MPa,sigma_s_pa,source_id,evidence,material,am_process,ref_string,lattice_raw
-Octahedral cell,Octahedral cell,unknown,0.33,2332.0,200000000000.0,36.0,600000000.0,SRC_USER_LIT133,literature,CoCr,SLM,"Limmahakhun et al., 2017",Octahedral
-Octahedral cell,Octahedral cell,unknown,0.45,2656.0,200000000000.0,67.0,600000000.0,SRC_USER_LIT133,literature,CoCr,SLM,"Limmahakhun et al., 2017",Octahedral
-Octahedral cell,Octahedral cell,unknown,0.55,2980.0,200000000000.0,110.0,600000000.0,SRC_USER_LIT133,literature,CoCr,SLM,"Limmahakhun et al., 2017",Octahedral
-Octahedral cell,Octahedral cell,unknown,0.58,3139.0,200000000000.0,130.0,600000000.0,SRC_USER_LIT133,literature,CoCr,SLM,"Limmahakhun et al., 2017",Octahedral
-Gyroid,Gyroid,FG (graded),0.29,3200.0,110000000000.0,75.0,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Mahmoud et al., 2021",FG Gyroid
-Gyroid,Gyroid,FG (graded),0.27,3500.0,110000000000.0,85.0,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,LPBF,"Zhao et al., 2022",FG Gyroid
-Gyroid,Gyroid,FG (graded),0.3,3100.0,110000000000.0,80.0,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,LPBF,"Chen et al., 2021",FG Gyroid
-Gyroid,Gyroid,FG (graded),0.25,2800.0,70000000000.0,60.0,400000000.0,SRC_USER_LIT133,literature,Al-Si10-Mg,SLM,"Maskery et al., 2016",FG Gyroid
-Gyroid,Gyroid,FG (graded),0.25,2800.0,70000000000.0,60.0,400000000.0,SRC_USER_LIT133,literature,Al-Si10-Mg,SLM,"Maskery et al., 2016",FG Gyroid
-Gyroid,Gyroid,FG (graded),0.3,3750.0,110000000000.0,66.21,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Xu et al., 2022",FG Gyroid
-D,D,FG (graded),0.28,10440.0,110000000000.0,170.6,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Zadpor et al., 2019",FG Diamond
-Voronoi (stochastic),Voronoi (stochastic),stochastic,0.62,3800.0,110000000000.0,95.0,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,LPBF,"Bregoli et al., 2024",Voronoi
-D,D,unknown (按 TPMS D 面理解),0.3,2500.0,110000000000.0,100.0,750000000.0,SRC_USER_LIT133,literature,CP Ti,SLM,"Wysocki et al., 2016",Diamond
-Gyroid,Gyroid,unknown (文献未声明实体化方式),0.5,3700.0,110000000000.0,130.0,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,LPBF,"Kelly et al., 2021",Gyroid
-Gyroid,Gyroid,unknown (文献未声明实体化方式),0.6,5500.0,120000000000.0,200.0,900000000.0,SRC_USER_LIT133,literature,NiTi,LPBF,"Jin et al., 2024",Gyroid
-Octahedral cell,Octahedral cell,unknown,0.4,4200.0,110000000000.0,174.0,1064000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Yan et al., 2019",Octahedral
-Octahedral cell,Octahedral cell,unknown,0.4,4700.0,110000000000.0,187.0,1064000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Yan et al., 2019",Octahedral
-Octahedral cell,Octahedral cell,unknown,0.4,4600.0,110000000000.0,192.0,1064000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Yan et al., 2019",Octahedral
-Octahedral cell,Octahedral cell,unknown,0.3,2100.0,110000000000.0,71.8,1064000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Yan et al., 2019",Octahedral
-Octahedral cell,Octahedral cell,unknown,0.3,3200.0,110000000000.0,92.0,1064000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Yan et al., 2019",Octahedral
-Octahedral cell,Octahedral cell,unknown,0.3,2900.0,110000000000.0,102.0,1064000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Yan et al., 2019",Octahedral
-BCC (body-centered cubic),BCC (body-centered cubic),FG (graded),0.4,10500.0,110000000000.0,275.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Onal et al., 2018 (Metals)",FG BCC
-BCC (body-centered cubic),BCC (body-centered cubic),FG (graded),0.45,9250.0,110000000000.0,235.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Onal et al., 2018 (Metals)",FG BCC
-Rhombic dodecahedron,Rhombic dodecahedron,unknown,0.35,5500.0,110000000000.0,213.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Xiao et al., 2019 (Materials Science & Engineering A)",Rhombic Dodecahedron
-Rhombic dodecahedron,Rhombic dodecahedron,unknown,0.4,4300.0,110000000000.0,170.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,EBM,"Xiao et al., 2019 (Materials Science & Engineering A)",Rhombic Dodecahedron
-Kelvin cell (open),Kelvin cell (open),unknown,0.45,6500.0,110000000000.0,250.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Saremian et al., 2021 (Springer)",Kelvin
-Rhombic dodecahedron,Rhombic dodecahedron,unknown,0.4,7500.0,110000000000.0,260.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Saremian et al., 2021 (Springer)",Rhombic Dodecahedron
-BCC (body-centered cubic),BCC (body-centered cubic),unknown,0.5,6000.0,80000000000.0,35.0,,SRC_USER_LIT133,literature,AlSi7Mg,SLM,"Boniotti et al., 2019 (Int. Journal of Fatigue)",BCC
-FCC (face-centered cubic),FCC (face-centered cubic),unknown,0.45,6800.0,80000000000.0,45.0,,SRC_USER_LIT133,literature,AlSi7Mg,SLM,"Boniotti et al., 2019 (Int. Journal of Fatigue)",FCC
-Gyroid,Gyroid,unknown (文献未声明实体化方式),0.6,13500.0,110000000000.0,400.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Xu et al., 2024 (Int. Journal of Fatigue)",Gyroid
-Kelvin cell (open),Kelvin cell (open),unknown,0.4,8500.0,200000000000.0,220.0,600000000.0,SRC_USER_LIT133,literature,316L,LPBF,"Yang et al., 2024 (CIRP Manufacturing Science)",Kelvin
-Kelvin cell (open),Kelvin cell (open),unknown,0.5,8500.0,200000000000.0,220.0,600000000.0,SRC_USER_LIT133,literature,316L,SLM,"Saremian et al., 2021 (Int. J. Adv. Manuf. Tech.)",Kelvin
-Kelvin cell (open),Kelvin cell (open),unknown,0.4,10000.0,110000000000.0,300.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,EBM,"Distefano et al., 2023 (J. Mech. Behavior Biomed. Mat.)",Kelvin
-Gyroid,Gyroid,unknown (文献未声明实体化方式),0.45,9000.0,110000000000.0,280.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Araya et al., 2024 (J. Sci. Adv. Mat. Devices)",Gyroid
-Voronoi (stochastic),Voronoi (stochastic),stochastic,0.42,7500.0,110000000000.0,260.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Lei et al., 2020 (Mat. & Design)",Voronoi
-Gyroid,Gyroid,unknown (文献未声明实体化方式),0.6,5000.0,75000000000.0,150.0,250000000.0,SRC_USER_LIT133,literature,Al-Si10-Mg,LPBF,"Shinde et al., 2022 (J. Manuf. Mat. Process.)",Gyroid
-Voronoi (stochastic),Voronoi (stochastic),stochastic,0.58,6200.0,75000000000.0,180.0,250000000.0,SRC_USER_LIT133,literature,Al-Si10-Mg,LPBF,"Lei et al., 2020 (Mat. & Design)",Voronoi
-Voronoi (stochastic),Voronoi (stochastic),stochastic,0.45,8500.0,110000000000.0,280.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Li et al., 2024 (Materials & Design)",Voronoi
-Kelvin cell (open),Kelvin cell (open),unknown,0.52,8000.0,200000000000.0,270.0,600000000.0,SRC_USER_LIT133,literature,316L,SLM,"Kumar et al., 2024 (CIRP Journal)",Kelvin
-Gyroid,Gyroid,unknown (文献未声明实体化方式),0.45,9200.0,110000000000.0,270.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Zhang et al., 2022 (Int. J. Fatigue)",Gyroid
-Gyroid,Gyroid,unknown (文献未声明实体化方式),0.52,8000.0,200000000000.0,250.0,600000000.0,SRC_USER_LIT133,literature,316L,LPBF,"Pelegatti et al., 2024 (Int. J. Fatigue)",Gyroid
-Kelvin cell (open),Kelvin cell (open),unknown,0.47,8500.0,110000000000.0,275.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,Taiwan Study 2021 (Materials),Kelvin
-Gyroid,Gyroid,unknown (文献未声明实体化方式),0.47,7900.0,110000000000.0,260.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Refai et al., 2024 (Int. J. Fatigue)",Gyroid
-Gyroid,Gyroid,unknown (文献未声明实体化方式),0.48,9500.0,110000000000.0,280.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,Imperial London Study 2024,Gyroid
-D,D,unknown (按 TPMS D 面理解),0.52,9800.0,110000000000.0,290.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,LPBF,Canada Study 2024,Diamond
-Voronoi (stochastic),Voronoi (stochastic),stochastic,0.5,9200.0,110000000000.0,265.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,Fatigue Crack Nucleation Study 2024,Voronoi
+structure_code,structure_name,variant,rho,E_star_MPa,es_pa,sigma_y_MPa,sigma_s_pa,source_id,evidence,material,am_process,ref_string,lattice_raw,entity_unknown
+Octahedral cell,Octahedral cell,unknown,0.33,2332.0,200000000000.0,36.0,600000000.0,SRC_USER_LIT133,literature,CoCr,SLM,"Limmahakhun et al., 2017",Octahedral,
+Octahedral cell,Octahedral cell,unknown,0.45,2656.0,200000000000.0,67.0,600000000.0,SRC_USER_LIT133,literature,CoCr,SLM,"Limmahakhun et al., 2017",Octahedral,
+Octahedral cell,Octahedral cell,unknown,0.55,2980.0,200000000000.0,110.0,600000000.0,SRC_USER_LIT133,literature,CoCr,SLM,"Limmahakhun et al., 2017",Octahedral,
+Octahedral cell,Octahedral cell,unknown,0.58,3139.0,200000000000.0,130.0,600000000.0,SRC_USER_LIT133,literature,CoCr,SLM,"Limmahakhun et al., 2017",Octahedral,
+Gyroid,Gyroid,FG (graded),0.29,3200.0,110000000000.0,75.0,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Mahmoud et al., 2021",FG Gyroid,
+Gyroid,Gyroid,FG (graded),0.27,3500.0,110000000000.0,85.0,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,LPBF,"Zhao et al., 2022",FG Gyroid,
+Gyroid,Gyroid,FG (graded),0.3,3100.0,110000000000.0,80.0,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,LPBF,"Chen et al., 2021",FG Gyroid,
+Gyroid,Gyroid,FG (graded),0.25,2800.0,70000000000.0,60.0,400000000.0,SRC_USER_LIT133,literature,Al-Si10-Mg,SLM,"Maskery et al., 2016",FG Gyroid,
+Gyroid,Gyroid,FG (graded),0.25,2800.0,70000000000.0,60.0,400000000.0,SRC_USER_LIT133,literature,Al-Si10-Mg,SLM,"Maskery et al., 2016",FG Gyroid,
+Gyroid,Gyroid,FG (graded),0.3,3750.0,110000000000.0,66.21,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Xu et al., 2022",FG Gyroid,
+D,D,FG (graded),0.28,10440.0,110000000000.0,170.6,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Zadpor et al., 2019",FG Diamond,
+Voronoi (stochastic),Voronoi (stochastic),stochastic,0.62,3800.0,110000000000.0,95.0,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,LPBF,"Bregoli et al., 2024",Voronoi,
+D,D,unknown (文献只写 Diamond),0.3,2500.0,110000000000.0,100.0,750000000.0,SRC_USER_LIT133,literature,CP Ti,SLM,"Wysocki et al., 2016",Diamond,true
+Gyroid,Gyroid,unknown (文献未声明实体化方式),0.5,3700.0,110000000000.0,130.0,750000000.0,SRC_USER_LIT133,literature,Ti6Al4V,LPBF,"Kelly et al., 2021",Gyroid,
+Gyroid,Gyroid,unknown (文献未声明实体化方式),0.6,5500.0,120000000000.0,200.0,900000000.0,SRC_USER_LIT133,literature,NiTi,LPBF,"Jin et al., 2024",Gyroid,
+Octahedral cell,Octahedral cell,unknown,0.4,4200.0,110000000000.0,174.0,1064000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Yan et al., 2019",Octahedral,
+Octahedral cell,Octahedral cell,unknown,0.4,4700.0,110000000000.0,187.0,1064000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Yan et al., 2019",Octahedral,
+Octahedral cell,Octahedral cell,unknown,0.4,4600.0,110000000000.0,192.0,1064000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Yan et al., 2019",Octahedral,
+Octahedral cell,Octahedral cell,unknown,0.3,2100.0,110000000000.0,71.8,1064000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Yan et al., 2019",Octahedral,
+Octahedral cell,Octahedral cell,unknown,0.3,3200.0,110000000000.0,92.0,1064000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Yan et al., 2019",Octahedral,
+Octahedral cell,Octahedral cell,unknown,0.3,2900.0,110000000000.0,102.0,1064000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Yan et al., 2019",Octahedral,
+BCC (body-centered cubic),BCC (body-centered cubic),FG (graded),0.4,10500.0,110000000000.0,275.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Onal et al., 2018 (Metals)",FG BCC,
+BCC (body-centered cubic),BCC (body-centered cubic),FG (graded),0.45,9250.0,110000000000.0,235.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Onal et al., 2018 (Metals)",FG BCC,
+Rhombic dodecahedron,Rhombic dodecahedron,unknown,0.35,5500.0,110000000000.0,213.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Xiao et al., 2019 (Materials Science & Engineering A)",Rhombic Dodecahedron,
+Rhombic dodecahedron,Rhombic dodecahedron,unknown,0.4,4300.0,110000000000.0,170.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,EBM,"Xiao et al., 2019 (Materials Science & Engineering A)",Rhombic Dodecahedron,
+Kelvin cell (open),Kelvin cell (open),unknown,0.45,6500.0,110000000000.0,250.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Saremian et al., 2021 (Springer)",Kelvin,
+Rhombic dodecahedron,Rhombic dodecahedron,unknown,0.4,7500.0,110000000000.0,260.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Saremian et al., 2021 (Springer)",Rhombic Dodecahedron,
+BCC (body-centered cubic),BCC (body-centered cubic),unknown,0.5,6000.0,80000000000.0,35.0,,SRC_USER_LIT133,literature,AlSi7Mg,SLM,"Boniotti et al., 2019 (Int. Journal of Fatigue)",BCC,
+FCC (face-centered cubic),FCC (face-centered cubic),unknown,0.45,6800.0,80000000000.0,45.0,,SRC_USER_LIT133,literature,AlSi7Mg,SLM,"Boniotti et al., 2019 (Int. Journal of Fatigue)",FCC,
+Gyroid,Gyroid,unknown (文献未声明实体化方式),0.6,13500.0,110000000000.0,400.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Xu et al., 2024 (Int. Journal of Fatigue)",Gyroid,
+Kelvin cell (open),Kelvin cell (open),unknown,0.4,8500.0,200000000000.0,220.0,600000000.0,SRC_USER_LIT133,literature,316L,LPBF,"Yang et al., 2024 (CIRP Manufacturing Science)",Kelvin,
+Kelvin cell (open),Kelvin cell (open),unknown,0.5,8500.0,200000000000.0,220.0,600000000.0,SRC_USER_LIT133,literature,316L,SLM,"Saremian et al., 2021 (Int. J. Adv. Manuf. Tech.)",Kelvin,
+Kelvin cell (open),Kelvin cell (open),unknown,0.4,10000.0,110000000000.0,300.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,EBM,"Distefano et al., 2023 (J. Mech. Behavior Biomed. Mat.)",Kelvin,
+Gyroid,Gyroid,unknown (文献未声明实体化方式),0.45,9000.0,110000000000.0,280.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Araya et al., 2024 (J. Sci. Adv. Mat. Devices)",Gyroid,
+Voronoi (stochastic),Voronoi (stochastic),stochastic,0.42,7500.0,110000000000.0,260.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Lei et al., 2020 (Mat. & Design)",Voronoi,
+Gyroid,Gyroid,unknown (文献未声明实体化方式),0.6,5000.0,75000000000.0,150.0,250000000.0,SRC_USER_LIT133,literature,Al-Si10-Mg,LPBF,"Shinde et al., 2022 (J. Manuf. Mat. Process.)",Gyroid,
+Voronoi (stochastic),Voronoi (stochastic),stochastic,0.58,6200.0,75000000000.0,180.0,250000000.0,SRC_USER_LIT133,literature,Al-Si10-Mg,LPBF,"Lei et al., 2020 (Mat. & Design)",Voronoi,
+Voronoi (stochastic),Voronoi (stochastic),stochastic,0.45,8500.0,110000000000.0,280.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Li et al., 2024 (Materials & Design)",Voronoi,
+Kelvin cell (open),Kelvin cell (open),unknown,0.52,8000.0,200000000000.0,270.0,600000000.0,SRC_USER_LIT133,literature,316L,SLM,"Kumar et al., 2024 (CIRP Journal)",Kelvin,
+Gyroid,Gyroid,unknown (文献未声明实体化方式),0.45,9200.0,110000000000.0,270.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Zhang et al., 2022 (Int. J. Fatigue)",Gyroid,
+Gyroid,Gyroid,unknown (文献未声明实体化方式),0.52,8000.0,200000000000.0,250.0,600000000.0,SRC_USER_LIT133,literature,316L,LPBF,"Pelegatti et al., 2024 (Int. J. Fatigue)",Gyroid,
+Kelvin cell (open),Kelvin cell (open),unknown,0.47,8500.0,110000000000.0,275.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,Taiwan Study 2021 (Materials),Kelvin,
+Gyroid,Gyroid,unknown (文献未声明实体化方式),0.47,7900.0,110000000000.0,260.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,"Refai et al., 2024 (Int. J. Fatigue)",Gyroid,
+Gyroid,Gyroid,unknown (文献未声明实体化方式),0.48,9500.0,110000000000.0,280.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,Imperial London Study 2024,Gyroid,
+D,D,unknown (文献只写 Diamond),0.52,9800.0,110000000000.0,290.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,LPBF,Canada Study 2024,Diamond,true
+Voronoi (stochastic),Voronoi (stochastic),stochastic,0.5,9200.0,110000000000.0,265.0,850000000.0,SRC_USER_LIT133,literature,Ti6Al4V,SLM,Fatigue Crack Nucleation Study 2024,Voronoi,

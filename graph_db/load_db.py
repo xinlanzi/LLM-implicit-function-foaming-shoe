@@ -22,9 +22,12 @@ DDL = [
         sigma_y_mpa DOUBLE, sigma_norm DOUBLE,
         topology STRING, strut_d_over_L DOUBLE, rho_source STRING,
         material STRING, am_process STRING, ref_string STRING, e_star_mpa DOUBLE,
+        es_source STRING, es_assumed BOOL, graded_approx BOOL, entity_unknown BOOL,
+        extrapolated BOOL,
         quality STRING, PRIMARY KEY (id))""",
     """CREATE NODE TABLE GA_Rule(id STRING, structure STRING, source_id STRING, label STRING,
         C_E DOUBLE, n_E DOUBLE, C_sigma DOUBLE, m_sigma DOUBLE, rho_min DOUBLE, rho_max DOUBLE,
+        rho_range_source STRING,
         sigma_s_pa DOUBLE, n_points INT64, rms_rel DOUBLE, fit_method STRING, note STRING, PRIMARY KEY (id))""",
     """CREATE NODE TABLE Tensor(id STRING, specimen_id STRING, symmetry STRING, evidence STRING,
         C11n DOUBLE, C12n DOUBLE, C44n DOUBLE, C13n DOUBLE, C33n DOUBLE, En DOUBLE, nu DOUBLE,
@@ -45,7 +48,7 @@ DDL = [
     "CREATE REL TABLE GA_FROM(FROM GA_Rule TO Source)",
     "CREATE REL TABLE MATCHED_AT_RHO(FROM Specimen TO Specimen, delta DOUBLE, dstiff DOUBLE)",
     "CREATE REL TABLE SIMILAR_TO(FROM Tensor TO Tensor, dist DOUBLE)",
-    "CREATE REL TABLE COMPARABLE_AT_RHO(FROM Specimen TO Specimen, delta DOUBLE, den DOUBLE, cross_variant BOOL, material_mismatch BOOL, scalar_only BOOL)",
+    "CREATE REL TABLE COMPARABLE_AT_RHO(FROM Specimen TO Specimen, delta DOUBLE, den DOUBLE, cross_variant BOOL, material_mismatch BOOL, es_mismatch BOOL, var_a STRING, var_b STRING, scalar_only BOOL)",
 ]
 
 COPIES = [
@@ -101,12 +104,19 @@ QUERIES = {
                count(*) AS n, round(avg(r.delta),4) AS avg_delta
         ORDER BY n DESC LIMIT 8
     """,
-    "⑤b 跨变体同密度比较（走 COMPARABLE_AT_RHO，带 cross_variant/material_mismatch 标签）": """
+    "⑤b 跨变体同密度比较（走 COMPARABLE_AT_RHO；默认排除 Es 口径不一致的对）": """
         MATCH (a:Specimen)-[r:COMPARABLE_AT_RHO]-(b:Specimen)
+        WHERE NOT r.es_mismatch
         RETURN a.structure_id AS s_a, a.variant AS var_a, round(a.rho,3) AS rho_a,
                b.structure_id AS s_b, b.variant AS var_b, round(b.rho,3) AS rho_b,
                round(r.den,3) AS E_gap_rel, r.material_mismatch AS mat_mismatch
         ORDER BY r.den DESC LIMIT 10
+    """,
+    "⑤c Es 口径不一致、因而被 ⑤b 排除的跨变体对（留着复核，不当结论用）": """
+        MATCH (a:Specimen)-[r:COMPARABLE_AT_RHO]-(b:Specimen)
+        WHERE r.es_mismatch
+        RETURN count(*) AS pairs, a.es_source AS es_a, b.es_source AS es_b
+        ORDER BY pairs DESC LIMIT 6
     """,
     "⑥ 证据类型审计 · 样件": """
         MATCH (s:Specimen) RETURN s.evidence AS evidence, count(*) AS n
@@ -149,19 +159,33 @@ QUERIES = {
     """,
     "⑫ 只返回在指定 ρ 上「有效」的规则（超出适用区间不给你外推）": """
         MATCH (g:GA_Rule)
-        WHERE g.rho_min IS NOT NULL AND g.rho_max IS NOT NULL
-          AND g.rho_min <= 0.20 AND g.rho_max >= 0.20
+        WHERE g.rho_min IS NOT NULL AND g.rho_min <= 0.20 AND g.rho_max >= 0.20
         RETURN g.id AS usable_rule, g.rho_min AS rho_lo, g.rho_max AS rho_hi,
                round(g.C_E * pow(0.20, g.n_E), 4) AS E_over_Es_at_rho020
         ORDER BY E_over_Es_at_rho020 DESC
     """,
-    "⑬ 同一 ρ≈0.2 上跨族对比：TPMS 曲面 vs 桁架（这是把桁架层接进来最想回答的问题）": """
+    "⑫b 区间未声明、因此进不了 ⑫ 的规则（不猜区间，但也不藏起来）": """
+        MATCH (g:GA_Rule) WHERE g.rho_min IS NULL OR g.rho_max IS NULL
+        RETURN g.id AS rule, g.structure AS structure, g.n_E AS n_E,
+               g.rho_range_source AS rho_range_source
+        ORDER BY rule
+    """,
+    "⑬ 同一 ρ≈0.2 上跨族对比：TPMS 曲面 vs 桁架（默认排除 Es 假设值 / 外推点）": """
         MATCH (s:Specimen)-[:HAS_TENSOR]->(t:Tensor)
         WHERE s.rho >= 0.19 AND s.rho <= 0.21 AND t.En > 0
+          AND NOT s.es_assumed AND NOT s.extrapolated
         RETURN s.structure_id AS structure, s.variant AS variant, s.evidence AS evidence,
                round(s.rho,3) AS rho, round(t.En,4) AS E_over_Es,
                round(t.zener,3) AS zener, round(t.aniso_ratio,2) AS E_max_over_min
         ORDER BY E_over_Es DESC
+    """,
+    "⑬b 被 ⑬ 排除掉的点（Es 假设值 / GA 区间外外推），单列出来便于复核": """
+        MATCH (s:Specimen)-[:HAS_TENSOR]->(t:Tensor)
+        WHERE t.En > 0 AND (s.es_assumed OR s.extrapolated)
+        RETURN s.structure_id AS structure, round(s.rho,3) AS rho,
+               s.es_source AS es_source, s.extrapolated AS extrapolated,
+               round(t.En,4) AS E_over_Es
+        ORDER BY structure, rho
     """,
     "⑭ 桁架层：解析解 / 实测 / 仿真 三类证据分开看": """
         MATCH (s:Specimen)-[:HAS_TENSOR]->(t:Tensor)

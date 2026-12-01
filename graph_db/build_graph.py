@@ -29,6 +29,20 @@ OUT = os.path.join(HERE, "data", "graph")
 DB = os.path.join(HERE, "tpms_graph.kuzu")
 
 KNOTS = [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55]
+KNOT_MAX = 0.55          # 超过就不给锚点：0.7236 被压到 0.55 会和真的 0.55 档混成一个桶
+
+# Es 的来源口径：(说明, 是否为"假设值")。假设值的行不得参与跨材料比 En 绝对值。
+ES_META = {
+    "SRC_PENNSTATE": ("measured（近实心件反推 E_ref=1.7464 GPa）", "false"),
+    "SRC_BIOE2023": ("stated（原文声明 Es=3000 MPa）", "false"),
+    "SRC_BIOE2022TI": ("stated（原文声明 Es）", "false"),
+    "SRC_DESHPANDE2001": ("analytical（C/Es 无量纲，Es=1）", "false"),
+    "SRC_CORNELL2016": ("analytical（C/Es 无量纲，Es=1）", "false"),
+    "SRC_PMC10336745": ("measured（致密件压缩实测 3028 MPa）", "false"),
+    "SRC_METALS2024": ("cited（110 GPa，引自原文文献[39]）", "false"),
+    "SRC_USER_LIT133": ("assumed（母材 Es 取自手册）", "true"),
+    "SRC_MEND_2022DIAMOND": ("assumed（110 GPa，原文未给）", "true"),
+}
 RHO_TOL = 0.03          # 同密度配对允许的最大密度差
 
 KB_MAP = {"Gyroid": "S001", "Schwarz Primitive": "S002", "Schwarz Diamond": "S003",
@@ -310,6 +324,9 @@ def load_rows():
                 r["density_class"] = ""
                 r["rho_knot"] = None
                 r["n_cells"] = None            # 汇编未给，不猜
+                # Es 是手册值、不是原文测得 —— 打标，默认不参与跨材料比 En
+                r["es_assumed"] = "true"
+                r["es_source"] = "assumed（母材 Es 取自手册，原文未报母材模量）"
                 for k in ("t_over_L", "wall_mm", "cell_mm", "porosity_pct",
                           "topology", "strut_d_over_L", "rho_source", "specimen_name", "test_type"):
                     r.setdefault(k, "")
@@ -336,6 +353,9 @@ def load_rows():
                 r["rho_source"] = ("Mendeley Resume-DoE1 'Relative density [%]' 原值（分数口径存疑，"
                                    "0.24-0.72 vs 标称 20%）")
                 r["quality_hint"] = "rho_suspect"
+                # Es=110 GPa 是假设值（原文未给母材模量），同样打标
+                r["es_assumed"] = "true"
+                r["es_source"] = "assumed（110 GPa，原文未给母材模量）"
                 for k in ("t_over_L", "wall_mm", "cell_mm", "porosity_pct",
                           "strut_d_over_L", "rho_source"):
                     r.setdefault(k, "")
@@ -351,8 +371,15 @@ def load_rows():
                 r["rho_knot"] = None
                 if r["evidence"] == "experiment":
                     r["cell_mm"] = 16.0          # 原文单胞 l=16 mm
+                    # 原文只给 l=16 mm、d=1.75 mm，未给相对密度数值（靠称重 m/V，在补充材料里）；
+                    # 现有 ρ 是几何一阶式反算，与 E 对应的那个密度未必是同一个 —— 明写，不冒充原文
+                    r["rho_source"] = (r.get("rho_source") or "") + \
+                        "；原文未报相对密度数值（仅 l=16 mm, d=1.75 mm），与 E 对应的密度可能不一致"
                 else:
                     r["cell_mm"] = None
+                    # GA 规则只覆盖到 ρ=0.30；>0.30 的解析点是外推，打标并默认排除出跨族对照
+                    if float(r["rho"]) > 0.30 + 1e-9:
+                        r["extrapolated"] = "true"
                 for k in ("t_over_L", "wall_mm", "porosity_pct"):
                     r.setdefault(k, None)
                 for k in ("specimen_name", "test_type"):
@@ -367,6 +394,12 @@ def load_rows():
                 r[k] = None          # 文献汇编只有单轴数据，C 张量列整列缺省
             else:
                 r[k] = _f(r[k])
+        # Es 口径：没显式打标的按来源补（deterministic，不留空白）
+        if not r.get("es_source"):
+            meta = ES_META.get(r["source_id"], ("unknown", "false"))
+            r["es_source"], r["es_assumed"] = meta[0], meta[1]
+        for k in ("es_assumed", "graded_approx", "entity_unknown", "extrapolated"):
+            r.setdefault(k, "false")
     return rows
 
 
@@ -425,7 +458,8 @@ def build():
                 print(f"[warn] {spec_id} En={En:.2e} 太小，E 列可能还是 MPa 没换成 Pa")
 
         rho = r["rho"]
-        knot = min(KNOTS, key=lambda k: abs(k - rho))
+        # 只给 ≤0.55 的锚点；更高的一律 None（否则 0.7236 会被压到 0.55 与真 0.55 档混桶）
+        knot = None if rho > KNOT_MAX else min(KNOTS, key=lambda k: abs(k - rho))
         ncells = None if r.get("n_cells") in ("", None) else int(r["n_cells"])
 
         quality = "ok"
@@ -455,6 +489,12 @@ def build():
             am_process=r.get("am_process", ""),
             ref_string=r.get("ref_string", ""),
             e_star_mpa=r.get("E_star_MPa"),
+            es_source=r.get("es_source") or "",
+            es_assumed=r.get("es_assumed") or "false",
+            graded_approx="true" if "FG" in (r.get("variant") or "") else "false",
+            entity_unknown="true" if (str(r.get("entity_unknown") or "").lower() == "true"
+                                      or r.get("lattice_raw") in ("Diamond", "D")) else "false",
+            extrapolated=r.get("extrapolated") or "false",
             quality=r.get("quality_hint") or quality))
         tensors.append(dict(
             id=ten_id, specimen_id=spec_id, symmetry=sym, evidence=r["evidence"],
@@ -550,12 +590,19 @@ def build():
             s_a = next(s for s in specimens if s["id"] == key[0])
             s_b = next(s for s in specimens if s["id"] == key[1])
             ka, kb = mat_key(s_a.get("material")), mat_key(s_b.get("material"))
+            def es_class(s):
+                return (s.get("es_source") or "").split("（")[0].strip()
+
             edges_cmp.append(dict(
                 FROM=key[0], TO=key[1],
                 delta=round(abs(s_a["rho"] - s_b["rho"]), 4),
                 den=None if den is None else round(den, 4),
                 cross_variant="true" if s_a["variant"] != s_b["variant"] else "false",
                 material_mismatch="true" if (ka and kb and ka != kb) else "false",
+                es_mismatch="true" if (s_a.get("es_assumed") == "true"
+                                       or s_b.get("es_assumed") == "true"
+                                       or es_class(s_a) != es_class(s_b)) else "false",
+                var_a=s_a["variant"], var_b=s_b["variant"],
                 scalar_only="false" if both_c else "true"))
     n_iso_before = sum(1 for s in specimens
                        if not any(e["FROM"] == s["id"] or e["TO"] == s["id"] for e in edges_rho))
@@ -639,7 +686,9 @@ def build():
                "source", "evidence", "measured", "bc", "bc_evidence", "n_cells",
                "density_class", "t_over_L", "test_type", "wall_mm", "cell_mm", "porosity_pct",
                "specimen_name", "sigma_y_mpa", "sigma_norm", "topology", "strut_d_over_L",
-               "rho_source", "material", "am_process", "ref_string", "e_star_mpa", "quality"], specimens)
+               "rho_source", "material", "am_process", "ref_string", "e_star_mpa",
+               "es_source", "es_assumed", "graded_approx", "entity_unknown", "extrapolated",
+               "quality"], specimens)
     write_csv(os.path.join(OUT, "nodes_tensor.csv"),
               ["id", "specimen_id", "symmetry", "evidence", "C11n", "C12n", "C44n", "C13n", "C33n",
                "En", "nu", "zener", "En_max", "En_min", "aniso_ratio", "E_hill", "E_ref_pa"], tensors)
@@ -668,6 +717,7 @@ def build():
     ga_rules = [
         dict(id="GA_CLASSIC", structure="", source_id="", label="Gibson–Ashby 教科书基线",
              C_E=1.0, n_E=2.0, C_sigma=0.3, m_sigma=1.5, rho_min=None, rho_max=None,
+             rho_range_source="n/a（教科书基线，不限区间）",
              sigma_s_pa=None, n_points=None, rms_rel=None, fit_method="textbook",
              note="开孔泡沫经典式：E*/Es=ρ²，σ*/σs=0.3ρ^1.5。本库所有数据都落在其上方，"
                   "说明 sheet-TPMS 的承载是「拉伸主导」而非纯弯曲"),
@@ -675,11 +725,13 @@ def build():
              label="Penn surf Gyroid 刚度拟合", C_E=0.7073, n_E=1.373, C_sigma=None,
              m_sigma=None, rho_min=0.10, rho_max=0.50, sigma_s_pa=None,
              n_points=4, rms_rel=0.0234, fit_method="log-log OLS（本库脚本，4 个 ρ 档）",
+             rho_range_source="derived（本库 Penn 数据 ρ=0.10–0.50，非原文声明）",
              note="本库 §10 拟合，n=4 个有效档，rms 2.3%；与实验点吻合最好"),
         dict(id="GA_E_PENNDIAMOND", structure="D", source_id="SRC_PENNSTATE",
              label="Penn surf Diamond 刚度拟合", C_E=0.7194, n_E=1.243, C_sigma=None,
              m_sigma=None, rho_min=0.10, rho_max=0.50, sigma_s_pa=None,
              n_points=4, rms_rel=0.0130, fit_method="log-log OLS（本库脚本，4 个 ρ 档）",
+             rho_range_source="derived（本库 Penn 数据 ρ=0.10–0.50，非原文声明）",
              note="同法拟合，n=4，rms 1.3%"),
         dict(id="GA_TI_GYROID", structure="Gyroid", source_id="SRC_BIOE2022TI",
              label="Ti6Al4V 实测 Gyroid 刚度+强度拟合", C_E=0.9, n_E=1.58,
@@ -687,6 +739,7 @@ def build():
              sigma_s_pa=1012e6, n_points=3,
              rms_rel=_ga_rms(0.9, 1.58, "Gyroid"),
              fit_method="系数取自原文 §3.4；rms 本库按图内点反算",
+             rho_range_source="stated（原文 §3.4 拟合区间 0.326–0.46）",
              note="原文 §3.4 自拟合，仅 3 点、ρ 区间窄（0.326–0.46），指数 1.58 比 Penn 的 1.373 偏大，"
                   "ρ<0.30 外推会严重偏离，查询时请用 rho_min 约束；"
                   "强度式 σ*/σs=0.536ρ^1.45 是本库唯一实测强度律"),
@@ -696,6 +749,7 @@ def build():
              sigma_s_pa=1012e6, n_points=3,
              rms_rel=_ga_rms(0.713, 1.21, "D"),
              fit_method="系数取自原文 §3.4；rms 本库按图内点反算",
+             rho_range_source="stated（原文 §3.4 拟合区间 0.378–0.473）",
              note="原文 §3.4 自拟合，仅 3 点、ρ 区间 0.378–0.473；同一 ρ 下 D 的刚度与强度指数都低于 Gyroid，"
                   "即 D 更「硬但更脆」"),
         # ---- 桁架/杆系层的规则：拓扑决定指数，这是本层最想被查询的东西 ----
@@ -704,6 +758,7 @@ def build():
              m_sigma=None, rho_min=0.10, rho_max=0.30, sigma_s_pa=None,
              n_points=None, rms_rel=0.0,
              fit_method="解析闭式解（销接杆），非拟合，无残差",
+             rho_range_source="analytical 合法区间 0–0.30；0.30 是细杆假设截断（本库设定，非原文）",
              note="1/s1=ρEs/9 → E[100]/Es=ρ/9；E[111]/Es=ρ/5（最大方向）；ν=1/3；Zener A=2.0。"
                   "指数 n=1 是 Maxwell 判据 b-3j+6=0 的直接结果。"
                   "本库把 rho_max 截到 0.30：原文式在数学上对任意 ρ̄ 成立，"
@@ -713,6 +768,7 @@ def build():
              m_sigma=None, rho_min=0.10, rho_max=0.30, sigma_s_pa=None,
              n_points=3, rms_rel=0.0,
              fit_method="解析（Timoshenko 梁单胞，ρ=0.1/0.01/0.001 三点定指数）",
+             rho_range_source="analytical 合法区间 0–0.30；0.30 是细杆/Timoshenko 假设截断（本库设定，非原文）",
              note="1/s1=ρ²Es/1.681 → E100/Es=0.5949ρ²、ν=0.491、近各向同性（A=0.98）。"
                   "与 octet 同图对比即可看出 n=2 vs n=1。"
                   "rho_max 同样截到 0.30（细杆/Timoshenko 梁假设的上限），"
@@ -723,6 +779,7 @@ def build():
              C_sigma=None, m_sigma=None, rho_min=None, rho_max=None, sigma_s_pa=None,
              n_points=None, rms_rel=None,
              fit_method="原文 10×10×10 梁单元 FE，Fig 7b 趋势（未给前因子）",
+             rho_range_source="not_reported（原文未给相对密度数值，只给 l=16 mm、d=1.75 mm；Fig 7 横轴仅图示）",
              note="BCC 理论是弯曲主导（n=2），但打印件节点体积/圆角把有效连接度抬起来，"
                   "原文大阵列 FE 给 n≈1。前因子原文未给，所以 C_E 留空——只当\"指数证据\"用，不能拿来算绝对值"),
     ]
@@ -734,7 +791,7 @@ def build():
             edges_ga_from.append(dict(FROM=g["id"], TO=g["source_id"]))
     write_csv(os.path.join(OUT, "nodes_ga_rule.csv"),
               ["id", "structure", "source_id", "label", "C_E", "n_E", "C_sigma",
-               "m_sigma", "rho_min", "rho_max", "sigma_s_pa", "n_points", "rms_rel",
+               "m_sigma", "rho_min", "rho_max", "rho_range_source", "sigma_s_pa", "n_points", "rms_rel",
                "fit_method", "note"], ga_rules)
     write_csv(os.path.join(OUT, "edges_ga_applies_to.csv"), ["FROM", "TO"], edges_ga_to)
     write_csv(os.path.join(OUT, "edges_ga_from.csv"), ["FROM", "TO"], edges_ga_from)
@@ -743,7 +800,8 @@ def build():
     write_csv(os.path.join(OUT, "edges_matched_at_rho.csv"), ["FROM", "TO", "delta", "dstiff"], edges_rho)
     write_csv(os.path.join(OUT, "edges_similar_to.csv"), ["FROM", "TO", "dist"], edges_sim)
     write_csv(os.path.join(OUT, "edges_comparable_at_rho.csv"),
-              ["FROM", "TO", "delta", "den", "cross_variant", "material_mismatch", "scalar_only"],
+              ["FROM", "TO", "delta", "den", "cross_variant", "material_mismatch",
+               "es_mismatch", "var_a", "var_b", "scalar_only"],
               edges_cmp)
     write_csv(os.path.join(OUT, "edges_validates.csv"),
               ["FROM", "TO", "residual", "metric", "kind", "rho", "En_exp", "En_sim", "rho_gap_rel"], edges_val)

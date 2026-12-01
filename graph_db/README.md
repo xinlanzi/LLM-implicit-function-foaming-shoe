@@ -577,7 +577,12 @@ C44n=0.0833、E/Es=0.1111ρ̄=0.0222、ν=1/3、A=2.0；Kelvin E/Es=0.5949ρ̄²
    有节点体量、杆端固接，实测通常比 ρ̄/9 高 1.5–3 倍；TPMS 侧是**有限元**（壁厚是真实几何）。
    所以"6.3 倍"是"理想杆 vs 真实薄壁"之差，不能读成"octet 打印出来一定输"。
    §14.5 的 BCC 实测正好给了这个差距的反向证据（打印件比解析值硬约 4 倍）。
-2. **曲面强在哪个方向要分开看**：TPMS 的 0.0982 是 `En`（[100] 解析模量），octet 的 0.0222
+2. **同密度下打印件已经能反超**：ρ≈0.065 时，打印 BCC 实测 `E/Es=0.0302` 高于 octet-truss
+   解析值 `0.0222`（后者是 ρ=0.10 的闭式解，ρ=0.065 时按 n=1 约 0.0144）。所以上面那句
+   "薄壁曲面整体压在杆件之上"**只在 ρ≈0.20 这个档、且对"理想细杆"成立**；
+   打印带来的节点体量与杆端固接会把杆系的实测值抬上去，杆系并非普遍弱于曲面
+   —— 这也正是本库把 `evidence` 分成 simulation/literature/experiment/analytical 四类的原因。
+3. **曲面强在哪个方向要分开看**：TPMS 的 0.0982 是 `En`（[100] 解析模量），octet 的 0.0222
    是等效各向同性下限（A=2.0 说明它是各向异性最强的构型之一），两者方向性不同，
    §11.1 那条"仿真 [100] vs 实验加载轴约 1.2×"的假设同样适用于这条对比。
 
@@ -941,3 +946,41 @@ D 面板每个构型都标出了伙伴数与其中跨族的条数。
 
 复现：`python build_graph.py && python load_db.py && python viz_health.py`
 （v4.3 只改了建边逻辑与 viz，输入 CSV 一行没动，重跑结果与上表逐项一致）。
+
+## 18. 按二审意见逐条修订（v4.3.1，2026-12-01）
+
+二审的核心批评是**"口径只写在文字里，数据和图没有机制拦住"**。这一版全部改成字段 + 查询过滤 + 图注，
+凡是"读不出来"的东西都变成可以被一条 Cypher 复核的字段。
+
+### 18.1 PR #5 五条
+
+| # | 意见 | 现在怎么做 | 落在哪 |
+|---|---|---|---|
+| 1 | Es 是假设/汇编值要和真值分开，否则 En 混比 | Specimen 新增 `es_source`（measured / stated / cited / assumed / analytical）与 `es_assumed BOOL`；⑬ 默认排除，被排除的点单列到新查询 ⑬b；跨变体边加 `es_mismatch`，⑤b 默认排除、⑤c 汇总被排除的对 | `build_graph.py` 的 `ES_META`、`load_db.py` 查询 ⑬/⑬b/⑤b/⑤c |
+| 2 | 汇编里两行 "Diamond" 并进了 TPMS D | variant 由 `unknown (按 TPMS D 面理解)` 改为 `unknown (文献只写 Diamond)`，并加 `entity_unknown=true`；**不再声称它按 D 曲面理解** | `data/lit_compile_user.csv`、Specimen 字段 |
+| 3 | FG 渐变件用单点 ρ/E 会误导 | 判定为 FG 的行加 `graded_approx=true`（9 条），不参与"同 ρ 排序"的默认结论，只用于趋势 | Specimen 字段 |
+| 4 | 0.7236 被压到 0.55 锚点会混桶 | `KNOT_MAX = 0.55`，ρ>0.55 一律 `rho_knot = NULL`（14 条） | `build_graph.py` |
+| 5 | 顺序：先修第 2 条再加跨变体边 | 已按此顺序；边上除 `cross_variant` 外，显式记两端 variant（`var_a` / `var_b`）与 `es_mismatch` | `COMPARABLE_AT_RHO` |
+
+**关于都灵 12 条 Es 留空与否**：二审给了两个选项，本库选了"留值 + 打标"而不是"清空"。
+理由：清空 Es 等于算不出 En，这 12 条实测会从库里整条消失（它们唯一的贡献就是 En）；
+打标之后它们仍然出现在 ⑬b 的待核清单里，但 ⑬/⑤b 的默认结果里没有它们 —— 挡住比较，而不是删掉证据。
+
+### 18.2 PR #4 三条必须改 + 一条建议
+
+| # | 意见 | 现在怎么做 |
+|---|---|---|
+| 1 | "截到 0.30" 没落到数据上，ρ=0.35–0.50 的 8 个解析点照常在 ⑬ 里返回 | 这 8 条打 `extrapolated=true`；⑬ 加 `AND NOT s.extrapolated`；⑬b 把它们列出来（ρ=0.50 的 octet 0.0556 现在进不了 ⑬） |
+| 2 | BCC/FCC 的 ρ 与 En 不是同一口径 | 回原文核对：PMC10336745 只给 `l=16 mm`、`d=1.75 mm`，**没有给相对密度数值**（ρ=m/V 需逐件称重，在补充材料）。故保留几何一阶反算值，但在 `rho_source` 里明写"原文未报相对密度数值，与 E 对应的密度可能不一致"——不冒充原文值 |
+| 3 | `GA_PRINT_BCC` 的 rho_min/rho_max 是 NULL，⑫ 会把它整条过滤掉 | 原文同样未给 ρ 区间，不编。GA_Rule 新增 `rho_range_source`，该规则填 `not_reported（原文只给 l=16 mm、d=1.75 mm；Fig 7 横轴仅图示）`；新增查询 ⑫b 专门列出"区间未声明"的规则，不再被静默吞掉 |
+| 建议 | 结论 2 的"6.3 倍"要补反证 | §13 结论加了第 2 条：ρ≈0.065 时打印 BCC 实测 0.0302 已高于 octet 解析 0.0222，"杆系普遍弱于曲面"这个读法是错的 |
+
+### 18.3 计数（没变的部分）
+
+- 节点 629、边 2895（本轮只加字段与过滤，没有增删数据）。
+- Specimen 新增 5 个字段（`es_source / es_assumed / graded_approx / entity_unknown / extrapolated`），
+  GA_Rule 新增 1 个（`rho_range_source`），`COMPARABLE_AT_RHO` 新增 3 个（`es_mismatch / var_a / var_b`）。
+- 新增查询 ⑬b（被 ⑬ 排除的点）、⑤c（Es 口径不一致的对）、⑫b（区间未声明的规则）。
+- 旗标分布：Es 假设值 58 条（汇编 46 + 都灵 12）、外推 8 条、graded 9 条、实体化方式未知 2 条。
+
+复现：`python build_graph.py && python load_db.py && python viz_health.py`

@@ -20,7 +20,8 @@ conn = kuzu.Connection(kuzu.Database(os.path.join(HERE, "tpms_graph.kuzu")))
 
 sp = conn.execute("""
 MATCH (s:Specimen) RETURN s.id AS id, s.structure_id AS structure, s.variant AS variant,
-       s.rho AS rho, s.evidence AS evidence, s.quality AS quality, s.sigma_norm AS sigma_norm
+       s.rho AS rho, s.evidence AS evidence, s.quality AS quality, s.sigma_norm AS sigma_norm,
+       s.es_assumed AS es_assumed, s.extrapolated AS extrapolated
 """).get_as_df()
 tn = conn.execute("MATCH (t:Tensor) RETURN t.specimen_id AS specimen_id, t.C11n AS c11n, t.En AS En").get_as_df()
 df = sp.merge(tn, left_on="id", right_on="specimen_id")
@@ -170,7 +171,9 @@ fig.text(.075, .915,
          f"构型 {n_struct} 种（TPMS {_fc['TPMS']} + 桁架 {_fc['桁架']} + 胞元 {_fc['胞元']} + 随机 {_fc['随机']}）"
          f"· 样件 {n_spec}（能算方向刚度的 {n_tensor}）· "
          f"证据 仿真 {int((df.evidence=='simulation').sum())} / 文献 {int((df.evidence=='literature').sum())} / "
-         f"实测 {int((df.evidence=='experiment').sum())} / 解析 {int((df.evidence=='analytical').sum())}",
+         f"实测 {int((df.evidence=='experiment').sum())} / 解析 {int((df.evidence=='analytical').sum())}"
+         f"　·　Es 假设值 {int(df.es_assumed.sum())} 条、GA 区间外外推 {int(df.extrapolated.sum())} 条"
+         f"（这两类默认不参与跨族比 En，见查询 ⑬/⑬b）",
          fontsize=10.4, color="#5b6470", va="top")
 
 fig.text(.135, .012,
