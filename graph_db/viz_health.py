@@ -173,7 +173,7 @@ fig.text(.075, .915,
          f"证据 仿真 {int((df.evidence=='simulation').sum())} / 文献 {int((df.evidence=='literature').sum())} / "
          f"实测 {int((df.evidence=='experiment').sum())} / 解析 {int((df.evidence=='analytical').sum())}"
          f"　·　Es 假设值 {int(df.es_assumed.sum())} 条、GA 区间外外推 {int(df.extrapolated.sum())} 条"
-         f"（这两类默认不参与跨族比 En，见查询 ⑬/⑬b）",
+         f"（这两类默认不参与跨族比 En，见查询 13 / 13b）",
          fontsize=10.4, color="#5b6470", va="top")
 
 fig.text(.135, .012,
