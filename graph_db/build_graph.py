@@ -65,6 +65,32 @@ TRUSS_META = {
         note="斜杆同时受拉与弯，介于 octet 与 Kelvin 之间"),
 }
 
+# 文献汇编带入的新构型（v4.2）：库内原本没有，靠用户提供的 133 行汇编 + 都灵理工数据建节点。
+# 这些构型没有完整 C 张量（文献只给单轴 E 与 σy），只用于"同密度横向比较"和证据扩充。
+OTHER_META = {
+    "Octahedral cell": dict(
+        zh="八面体单胞（octahedron）", family="其他胞元",
+        regime="bending-dominated", eq="无隐式曲面（CAD 杆网络）",
+        rho_formula="文献实测 ρ（未给几何式）",
+        note="CoCr SLM，Limmahakhun 2017 等；只到单轴压缩，无 C 张量"),
+    "Voronoi (stochastic)": dict(
+        zh="Voronoi 随机泡沫", family="随机泡沫",
+        regime="bending-dominated (stochastic)", eq="无隐式曲面（随机种子点 + 杆/面）",
+        rho_formula="文献实测 ρ（未给几何式）",
+        note="非周期性随机拓扑，与 TPMS 的周期性不可直接按 ρ 比较，只作趋势参考"),
+    "Rhombic dodecahedron": dict(
+        zh="菱形十二面体单胞", family="其他胞元",
+        regime="bending-dominated", eq="无隐式曲面（CAD 杆网络）",
+        rho_formula="文献实测 ρ（未给几何式）",
+        note="Kelvin 单胞的菱形十二面体近似体，但不是同一构型，单列"),
+    "Diamond (strut lattice)": dict(
+        zh="钻石杆系（金刚石结构杆网络，非 TPMS D 面）", family="桁架/杆件晶格",
+        regime="bending-dominated", eq="无隐式曲面（CAD 杆网络）",
+        rho_formula="文献实测 ρ（EBM 实测，含杆胀大）",
+        note=("连接度 Z=4 的开孔杆网络，与 TPMS 的 D 曲面是两回事，勿混。"
+              "都灵理工 DoE1 的 12 组 EBM Ti6Al4V 实测（E、UCS），无母材 σs")),
+}
+
 SOURCES = [
     dict(id="SRC_PENNSTATE",
          title="Equation-Based Lattice Structure Dataset (Penn State, Data in Brief 2023)",
@@ -134,6 +160,50 @@ SOURCES = [
          verified_experiment="true",
          note=("桁架层唯一的真实打印实测，但只到单胞（n_cells=1，边界效应显著，"
                "原文需 >=7×7×7 阵列才进平台区）；无完整 C，Tensor 层只有 En。")),
+    dict(id="SRC_METALS2024",
+         title="Distefano, Rizzo, Briguglio, Crupi & Epasto, Full-Field Strain and Failure Analysis of Titanium Alloy Diamond Lattice, Metals 14(7):775 (2024), Tables 3-4",
+         url="https://doi.org/10.3390/met14070775",
+         doi="10.3390/met14070775",
+         kind="journal article / compression test + DIC (open access, CC BY 4.0)",
+         evidence_type="experiment",
+         method=("SLM Ti6Al4V ELI cylindrical specimens (D30 x H35 mm), cell 3 mm and 4 mm, "
+                 "design rho 10-50%; quasi-static compression 2 mm/min; modulus from 2D DIC (Ncorr), "
+                 "rho actual from mass fraction (Table 3); Es=110 GPa taken from the authors' ref [39]"),
+         verified_experiment="true",
+         note=("逐行转录原文 Table 3（实测相对密度）+ Table 4（E_DIC / sigma_max / SEA），共 10 个试件。"
+               "三条口径须知：(1) sigma 记的是首层失效峰值应力，不是屈服强度，故 test_type 里注明；"
+               "(2) 原文未给母材压缩强度 sigma_s，所以 sigma_norm 留空，不拿别处的 sigma_s 凑；"
+               "(3) 无完整 C 张量，Tensor 层只有 En。变体记 'skeletal'（ASLI 单侧实体），"
+               "与 Penn 的 surf/endo/exo 口径不同，不可直接当作同一实体化方式。")),
+    dict(id="SRC_USER_LIT133",
+         title="用户提供的文献汇编表 modulus-yield.xlsx（133 行 / 105 篇引用，含 ρ、E、E_s、σy、σ_s）",
+         url="",
+         doi="",
+         kind="literature compilation (secondary, per-row citation kept in Specimen.ref_string)",
+         evidence_type="literature",
+         method=("人工汇编：每行来自某篇论文的某个表格，已给相对密度 ρ/ρs、E、母材模量 E_s、"
+                 "σy、母材强度 σ_s；本库只收「单构型 + E/σy/ρ 齐全 + 引用带年份」的行"),
+         verified_experiment="true",
+         note=("**二手汇编，不是原文核验**：本库逐行保留了 ref_string（作者+年份），"
+               "但未回到原论文逐表核对，使用时应视为「汇编级证据」，低于一手实测。"
+               "未收录的 87 行见 data/lit_compile_user_未收录.csv（多构型混排 64 行、引用无年份 23 行）。"
+               "已主动剔除 Distefano & Epasto 2024 的 TAOR 3 行——该文其余数据本库已从原文转录，"
+               "两处数值口径不同，避免同一篇两套数打架。")),
+    dict(id="SRC_MEND_2022DIAMOND",
+         title="Galati & Giordano, Morphometric parameters of diamond lattice structures (Mendeley Data 10.17632/z4mb6nsww8.4)",
+         url="https://data.mendeley.com/datasets/z4mb6nsww8/4",
+         doi="10.17632/z4mb6nsww8.4",
+         kind="public dataset / EBM Ti6Al4V experiment (CC BY 4.0)",
+         evidence_type="experiment",
+         method=("EBM Ti6Al4V 钻石杆系单胞，DoE1 共 12 组工艺条件；"
+                 "相对密度由 object/total 体积分数实测，E 与 UCS 为同组多试件均值（Mechanical properties 表 Mean）"),
+         verified_experiment="true",
+         note=("三条口径须知：(1) 表头写 'Relative density [%]'，数值 0.347/0.410 实为体积分数"
+               "（object 133.33 / total 384.17 直接算得），已按分数入库，但与设计标称 20% 差得远，"
+               "疑杆径胀大/子体积口径，勿当设计密度用；"
+               "(2) 原文未给母材 E_s，入库时按 Ti6Al4V 块体 110 GPa 代入（假设值，非原文），"
+               "故 En 的解释力弱于 Metals 2024；"
+               "(3) 未给母材 σ_s，sigma_norm 留空；无完整 C 张量。")),
 ]
 
 
@@ -216,6 +286,60 @@ def load_rows():
                 r["rho_knot"] = None
                 rows.append(r)
 
+    # 第二个实测来源：Ti6Al4V 钻石（D 面）点阵，10 个试件，见 SRC_METALS2024
+    dia = os.path.join(HERE, "data", "exp_diamond_metals2024.csv")
+    if os.path.exists(dia):
+        with open(dia, encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                r.setdefault("bc_evidence", "stated (quasi-static compression 2 mm/min, DIC modulus)")
+                r["rho_knot"] = None
+                rows.append(r)
+
+    # v4.2：用户提供的文献汇编（单构型、E/σy/ρ 齐全）+ 都灵理工钻石杆系实测
+    lit_user = os.path.join(HERE, "data", "lit_compile_user.csv")
+    if os.path.exists(lit_user):
+        with open(lit_user, encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                r["E"] = float(r["E_star_MPa"]) * 1e6          # CSV 里是 MPa，统一换 Pa
+                r["Es_pa"] = r.get("es_pa")                    # CSV 列名 es_pa -> schema 的 Es_pa
+                r["sigma_y_MPa"] = r["sigma_y_MPa"]
+                r["bc"] = "experiment (uniaxial compression, as reported)"
+                r["bc_evidence"] = "stated (per original article)"
+                r["level_set"] = None
+                r["density_class"] = ""
+                r["rho_knot"] = None
+                r["n_cells"] = None            # 汇编未给，不猜
+                for k in ("t_over_L", "wall_mm", "cell_mm", "porosity_pct",
+                          "topology", "strut_d_over_L", "rho_source", "specimen_name", "test_type"):
+                    r.setdefault(k, "")
+                rows.append(r)
+
+    dia_strut = os.path.join(HERE, "data", "exp_diamond_strut_ebm.csv")
+    if os.path.exists(dia_strut):
+        with open(dia_strut, encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                r["E"] = float(r["E_star_MPa"]) * 1e6
+                r["Es_pa"] = r.get("es_pa")
+                r["bc"] = "experiment (single-cell quasi-static compression)"
+                r["bc_evidence"] = "stated (DoE1, 12 process conditions)"
+                r["level_set"] = None
+                r["density_class"] = ""
+                r["rho_knot"] = None
+                r["n_cells"] = None
+                r["topology"] = "diamond strut (Z=4)"
+                r["test_type"] = "compression_quasi_static (sigma = mean UCS)"
+                r["specimen_name"] = "DoE1-" + str(r.get("note_doe", ""))
+                # ρ 口径存疑：Resume 表 'Relative density [%]' 列数值 0.2385-0.7236，
+                # 而该批设计标称 20%，相差 3.6 倍（杆径胀大 / 子体积口径均不足以解释）。
+                # 故照录但打标，不参与"同密度排序"的默认口径。
+                r["rho_source"] = ("Mendeley Resume-DoE1 'Relative density [%]' 原值（分数口径存疑，"
+                                   "0.24-0.72 vs 标称 20%）")
+                r["quality_hint"] = "rho_suspect"
+                for k in ("t_over_L", "wall_mm", "cell_mm", "porosity_pct",
+                          "strut_d_over_L", "rho_source"):
+                    r.setdefault(k, "")
+                rows.append(r)
+
     # 桁架/杆系层（v4）：解析闭式解 + 打印实测，见 fetch_truss_sources.py 抬头
     trs = os.path.join(HERE, "data", "truss_tensors_raw.csv")
     if os.path.exists(trs):
@@ -238,7 +362,9 @@ def load_rows():
         for k in ("rho", "level_set", "C11", "C12", "C22", "C13", "C33", "C44", "C55", "C66",
                   "zener", "Es_pa", "t_over_L", "E", "wall_mm", "cell_mm", "porosity_pct",
                   "E_star_MPa", "sigma_y_MPa", "sigma_s_pa", "strut_d_over_L"):
-            if k in r:
+            if k not in r:
+                r[k] = None          # 文献汇编只有单轴数据，C 张量列整列缺省
+            else:
                 r[k] = _f(r[k])
     return rows
 
@@ -324,7 +450,11 @@ def build():
             topology=r.get("topology", ""),
             strut_d_over_L=r.get("strut_d_over_L"),
             rho_source=r.get("rho_source", ""),
-            quality=quality))
+            material=r.get("material", ""),
+            am_process=r.get("am_process", ""),
+            ref_string=r.get("ref_string", ""),
+            e_star_mpa=r.get("E_star_MPa"),
+            quality=r.get("quality_hint") or quality))
         tensors.append(dict(
             id=ten_id, specimen_id=spec_id, symmetry=sym, evidence=r["evidence"],
             C11n=None if c11n is None else round(c11n, 6),
@@ -353,15 +483,18 @@ def build():
         name = next(r["structure_name"] for r in rows if r["structure_code"] == code)
         cnt = sum(1 for s in specimens if s["structure_id"] == code)
         tm = TRUSS_META.get(code)
+        om = OTHER_META.get(code)
+        if tm:
+            fam, zh, eq_, reg, rf = "桁架/杆件晶格", tm["zh"], tm["eq"], tm["regime"], tm["rho_formula"]
+        elif om:
+            fam, zh, eq_, reg, rf = om["family"], om["zh"], om["eq"], om["regime"], om["rho_formula"]
+        else:
+            fam, zh, eq_, reg, rf = ("TPMS 曲面族", ZH.get(code, name), EQ.get(code, ""),
+                                     "sheet/level-set", "ρ = 2.868(t/L)（文献）/ level-set VF（Penn）")
         structures.append(dict(
-            id=code, kb_id=KB_MAP.get(name, ""), name=name,
-            zh_name=tm["zh"] if tm else ZH.get(code, name),
-            family="桁架/杆件晶格" if tm else "TPMS 曲面族",
-            equation=tm["eq"] if tm else EQ.get(code, ""),
-            deformation_regime=tm["regime"] if tm else "sheet/level-set",
-            rho_formula=tm["rho_formula"] if tm else "ρ = 2.868(t/L)（文献）/ level-set VF（Penn）",
-            n_specimen=cnt))
-        edges_bl.append(dict(FROM=code, TO="桁架/杆件晶格" if tm else "TPMS 曲面族"))
+            id=code, kb_id=KB_MAP.get(name, ""), name=name, zh_name=zh, family=fam,
+            equation=eq_, deformation_regime=reg, rho_formula=rf, n_specimen=cnt))
+        edges_bl.append(dict(FROM=code, TO=fam))
         for s in {s["symmetry"] for s in specimens if s["structure_id"] == code}:
             edges_sym.append(dict(FROM=code, TO=s))
 
@@ -459,12 +592,13 @@ def build():
                "source", "evidence", "measured", "bc", "bc_evidence", "n_cells",
                "density_class", "t_over_L", "test_type", "wall_mm", "cell_mm", "porosity_pct",
                "specimen_name", "sigma_y_mpa", "sigma_norm", "topology", "strut_d_over_L",
-               "rho_source", "quality"], specimens)
+               "rho_source", "material", "am_process", "ref_string", "e_star_mpa", "quality"], specimens)
     write_csv(os.path.join(OUT, "nodes_tensor.csv"),
               ["id", "specimen_id", "symmetry", "evidence", "C11n", "C12n", "C44n", "C13n", "C33n",
                "En", "nu", "zener", "En_max", "En_min", "aniso_ratio", "E_hill", "E_ref_pa"], tensors)
     write_csv(os.path.join(OUT, "nodes_family.csv"), ["name"],
-              [{"name": "TPMS 曲面族"}, {"name": "桁架/杆件晶格"}, {"name": "其他隐式结构"}])
+              [{"name": "TPMS 曲面族"}, {"name": "桁架/杆件晶格"}, {"name": "其他隐式结构"},
+               {"name": "其他胞元"}, {"name": "随机泡沫"}])
     write_csv(os.path.join(OUT, "nodes_symmetry.csv"), ["name"],
               [{"name": x} for x in sorted({s["symmetry"] for s in specimens})])
     write_csv(os.path.join(OUT, "nodes_source.csv"),

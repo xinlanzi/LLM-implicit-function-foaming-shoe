@@ -1,20 +1,25 @@
 FROM,TO
 BCC (body-centered cubic),unknown (no full C measured)
-D,unknown (no full C measured)
 D,cubic
+D,unknown (no full C measured)
+Diamond (strut lattice),unknown (no full C measured)
 F,cubic
 FCC (face-centered cubic),unknown (no full C measured)
 FRD,cubic
-Gyroid,unknown (no full C measured)
 Gyroid,cubic
+Gyroid,unknown (no full C measured)
 IWP,cubic
 K,cubic
+Kelvin cell (open),unknown (no full C measured)
 Kelvin cell (open),cubic
 Lidinoid,cubic
 Neovius,cubic
 OCTO,cubic
+Octahedral cell,unknown (no full C measured)
 Octet-truss,cubic
 P,cubic
+Rhombic dodecahedron,unknown (no full C measured)
 S,cubic
+Voronoi (stochastic),unknown (no full C measured)
 W,cubic
 Y,cubic

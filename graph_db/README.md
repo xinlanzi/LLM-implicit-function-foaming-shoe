@@ -696,3 +696,179 @@ C[3,3], C[4,4], C[5,5] = C44, C55, C66
 自检还剩 1 条 0.2% 的告警（`SP0124`，W 的 endo 变体）：它的 `C33≠C11`、`C13≠C12`，
 严格说是四方对称，而 `En` 用的是立方解析式，所以和 `1/S11` 差 0.2%。**按立方式算、并标注
 这 0.2% 的偏差**，比悄悄换公式更诚实；目前全库其余 223 条都 <0.1%。
+
+## 15. 第二个实测来源：Ti6Al4V 钻石（D 面）点阵 10 个试件（v4.1）
+
+来源：Distefano, Rizzo, Briguglio, Crupi & Epasto, *Full-Field Strain and Failure
+Analysis of Titanium Alloy Diamond Lattice*, **Metals 14(7):775 (2024)**,
+DOI `10.3390/met14070775`，CC BY 4.0（`SRC_METALS2024`）。
+
+入库文件：`data/exp_diamond_metals2024.csv`（10 行，逐表转录原文 Table 3 与 Table 4）。
+
+| 试件 | ρ 实测 | 胞长 mm | E_DIC MPa | σ_max MPa |
+|---|---|---|---|---|
+| 3 mm_10% | 0.1102 | 3 | 548 | 6.38 |
+| 3 mm_20% | 0.2187 | 3 | 3743 | 67.69 |
+| 3 mm_30% | 0.3097 | 3 | 6983 | 127.90 |
+| 3 mm_40% | 0.4067 | 3 | 13175 | 200.79 |
+| 3 mm_50% | 0.5125 | 3 | 20437 | 297.69 |
+| 4 mm_10% | 0.1030 | 4 | 738 | 7.26 |
+| 4 mm_20% | 0.2079 | 4 | 3177 | —（未压到失效） |
+| 4 mm_30% | 0.2974 | 4 | 7484 | 125.17 |
+| 4 mm_40% | 0.3955 | 4 | 12955 | 197.79 |
+| 4 mm_50% | 0.5009 | 4 | 20567 | 296.54 |
+
+### 15.1 它补上了什么
+
+1. **D 的强度从 3 点变成 15 点**，且第一次覆盖 ρ=0.10–0.51 整段（此前 3 点全挤在
+   0.378–0.473）。强度层不再是"只有 Gyroid 和 D 各三点"的稀疏状态。
+2. **ρ 是实测值**（质量分数/体积），不是设计值——所以这 10 条同时可以当作"设计 ρ vs
+   实际 ρ 偏差"的样本（3 mm 组偏差 +1.7%~+10.2%，4 mm 组 −1.1%~+3.9%）。
+3. 通过 `external_sim` 规则新增 **8 条 VALIDATES 边**（D 实测 vs Penn 同 D 仿真，
+   相对 ρ 容差 10% 内配对），D 第一次有了"实测—仿真"两侧都有的对照。
+
+### 15.2 三条必须记住的口径（审稿会被问）
+
+- **σ 记的是首层失效的峰值应力，不是屈服强度**。原文按 Gibson–Ashby 用它拟合
+  `σ*/σs`，但没给屈服判据。本库把它写进 `sigma_y_mpa` 并在 `test_type` 里注明
+  `compression_quasi_static (sigma = first-layer peak)`。
+- **原文没给母材压缩强度 σs**，所以 `sigma_norm` 全部留空，**没有拿别处的 σs 去凑**。
+  想算归一强度，要么回原文找，要么等新增来源补。
+- `Es = 110 GPa` 是原文 FE 表里引自其参考文献 [39] 的值（与其自己 GA 拟合
+  `C1=0.98, n1=2.34` 反算自洽：ρ=0.3097 时 0.98·ρ^2.34 = 0.063 ⇒ Es≈110.8 GPa ✅）。
+  与 `SRC_BIOE2022TI` 的实测 35.77 GPa 不是同一材料体系，**不可混在一起比 En 的绝对值**。
+
+### 15.3 变体口径与"跨变体边"
+
+原文用的是 ASLI 的 `skeletal` 单侧实体，与 Penn 的 `surf / endo / exo` 三套实体化
+方式**不是同一个概念**，所以 `variant='skeletal'` 单列，不与 Penn 的同名变体合并。
+
+副作用：`MATCHED_AT_RHO` 仍为 **734 条，一条没增**——因为建边时按 `variant` 分组，
+`skeletal` 在库里没有同变体的伙伴。这 10 条新数据只能走 VALIDATES，进不了"同 ρ 跨源
+排序"的那张网。**这正是 §14.10 之后待修的"跨族/跨变体边"问题的又一次实证**：
+数据加进来了，但因为 variant 被当成分组键，图上的连接没跟上。
+
+### 15.4 计数（v4.1）
+
+| | v4.0 | v4.1 |
+|---|---|---|
+| 节点 | 484 | **505** |
+| 边 | 1836 | **1874** |
+| Specimen / Tensor | 224 / 224 | **234 / 234** |
+| Source | 6 | **7** |
+| VALIDATES | 12 | **20** |
+
+其余边数不变：INSTANCE_OF 234、HAS_TENSOR 234、DATA_FROM 234、GA_FROM 7、
+GA_APPLIES_TO 7、BELONGS_TO 17、HAS_SYMMETRY 19、MATCHED_AT_RHO 734、SIMILAR_TO 368。
+
+## 16. 用户数据入库（v4.2，2026-12-01）
+
+用户提供的 6 张表 + 1 个 zip 里，真正能进库的是两类：一张**二手文献汇编**
+（`modulus-yield.xlsx`，133 行 / 105 篇引用）和一份**公开实测数据集**
+（都灵理工 diamond 杆系，Mendeley `10.17632/z4mb6nsww8.4`）。
+生成脚本 `build_user_lit.py`（输入 xlsx 放 `data/incoming/`，输出两张入库 CSV）。
+
+### 16.1 进了什么
+
+| 入库文件 | 行数 | 来源 | 说明 |
+|---|---|---|---|
+| `data/lit_compile_user.csv` | 46 | `SRC_USER_LIT133` | 单构型 + ρ/E/σy 齐全 + 引用带年份 |
+| `data/exp_diamond_strut_ebm.csv` | 12 | `SRC_MEND_2022DIAMOND` | EBM Ti6Al4V 钻石**杆系** DoE1 12 组 |
+| `data/lit_compile_user_未收录.csv` | 87 | — | 逐行说明为什么不收，可复核 |
+
+46 行落到的构型：Gyroid 15（含 FG 6）、Octahedral 10、Kelvin 6、Voronoi 5、
+D 3（含 FG 1）、BCC 3（含 FG 2）、Rhombic dodecahedron 3、FCC 1。
+
+### 16.2 构型映射：哪些并进已有，哪些必须新建
+
+**并进已有**（同一拓扑、只是文献叫法不同）：`Gyroid`→Gyroid、`Primitive`→P、
+`BCC`→BCC、`FCC`→FCC、`Kelvin`→Kelvin cell、`Octet(-truss)`→Octet-truss、
+`Diamond`→**D**（按 TPMS D 曲面理解，已写进 `variant` 备注）。
+`FG Gyroid / FG BCC / FG Diamond` 收进同名构型、`variant='FG (graded)'`。
+
+**新建 4 个构型**（库内原本没有，占 17→21）：
+
+| 新构型 | 族 | 机制 | 行数 |
+|---|---|---|---|
+| `Octahedral cell` | 其他胞元 | bending-dominated | 10 |
+| `Voronoi (stochastic)` | 随机泡沫 | bending (stochastic) | 5 |
+| `Rhombic dodecahedron` | 其他胞元 | bending-dominated | 3 |
+| `Diamond (strut lattice)` | 桁架/杆件晶格 | bending-dominated (Z=4) | 12 |
+
+`Diamond (strut lattice)` 与 TPMS 的 **D 曲面是两回事**（杆网络 vs 等值面），
+单独建节点，别在论文里混着写。
+
+**不收的 87 行**：多构型混排（`Gyroid, Diamond, Primitive` 这类一行三构型、
+`FG TPMS` 这类只给"梯度"不给单构型的）64 行；引用无年份（`Wang et al.` 之类
+追不到原文）23 行。另有 TAOR 3 行主动剔除——那是 Distefano & Epasto 2024 的表，
+本库已从**原文**逐行转录了同文的 10 个试件，两处数值口径不同（汇编里 ρ=0.10 时
+E=0.600 GPa/σy=7.3 MPa，原文 Table 3/4 是同密度 548 MPa/6.38 MPa 的**首层峰值**），
+同一篇留两套数会打架。
+
+### 16.3 三条口径（比数据本身更重要）
+
+1. **`SRC_USER_LIT133` 是二手汇编，证据等级低于一手实测。** 本库逐行保留
+   `ref_string`（作者+年份），但**没有回原论文逐表核对**。用它做结论时要降权，
+   别把它和 `SRC_METALS2024` 这种逐表转录的原文数据并列称"实测"。
+   Specimen 新增字段 `material / am_process / ref_string / e_star_mpa` 就是为溯源加的。
+2. **都灵钻石的 ρ 口径存疑，已打标 `quality='rho_suspect'`。** 表头写
+   `Relative density [%]`，数值 0.2385–0.7236，而这批设计标称 20%——
+   差 3.6 倍。杆径胀大（0.42→0.52 mm）解释不了 0.72。故照录原值、写入
+   `rho_source`，但**不参与"同 ρ 排序"的默认口径**，要用得先回原始 `Cross section`
+   与 `Relative density` 两张表核 object/total 的定义。
+3. **都灵那 12 条的 `Es=110 GPa` 是假设值，不是原文给的。** 原文只给 E 与 UCS，
+   没有母材模量；不填 Es 就没法算 En。已写进 `SRC_MEND_2022DIAMOND.note`。
+   因此这 12 条的 **En 解释力弱于 Metals 2024**，只能看趋势。
+   同时原文**没给母材 σs**，`sigma_norm` 留空，没有拿 1012 MPa 去凑。
+
+### 16.4 计数（v4.1 → v4.2）
+
+| | v4.1 | v4.2 |
+|---|---|---|
+| 节点 | 505 | **629** |
+| 边 | 1874 | **2057** |
+| Structure | 17 | **21** |
+| Specimen / Tensor | 234 / 234 | **292 / 292** |
+| Source | 7 | **9** |
+| MATCHED_AT_RHO | 734 | **734（一条没增）** |
+| SIMILAR_TO | 368 | 368 |
+| VALIDATES | 20 | 20 |
+| BELONGS_TO | 17 | 21 |
+| HAS_SYMMETRY | 19 | 24 |
+
+其余不变：INSTANCE_OF / HAS_TENSOR / DATA_FROM 各 292、GA_FROM 7、GA_APPLIES_TO 7。
+
+### 16.5 健康度：宽度涨了，连通性掉了
+
+重跑 `viz_health.py`（`figs/health_dashboard.png`）：
+
+| 指标 | v4.1 | v4.2 | 判断 |
+|---|---|---|---|
+| 构型数 | 17 | 21 | ↑ |
+| 样件 | 234 | 292 | ↑ |
+| 可算完整 C | 210/234 (94%) | 210/292 (**72%**) | ↓ 文献只给单轴 |
+| 有强度数据构型 | 2/17 | **7/21** | ↑↑ 主要收益 |
+| 有实测构型 | 4/17 | 5/21 | ↑ |
+| 孤岛构型 | 2 | **6** | ↓ |
+
+**关键事实：58 个新点，`MATCHED_AT_RHO` 一条新边都没产生。** 因为建边规则是
+"同 `variant` + |Δρ|≤0.03"，而文献汇编的 variant 是 `unknown`/`FG (graded)`、
+钻石是 `strut`，在库里都没有同变体的伙伴。我按"忽略 variant、|Δρ|≤0.03、每点取最近 4 个"
+试算了一遍，**这 58 个点能接出 209 条跨变体边**。也就是说：数据已经在库里了，
+但图不让你用它们做同密度比较——这是 §14.10 / §15.3 那个老问题的第三次实证，
+且这次代价明显（58 个点几乎白进）。
+
+所以 §16.6 的第一件事就是它。
+
+### 16.6 下一步（按性价比排）
+
+1. **放开 `MATCHED_AT_RHO` 的 variant 约束**（改相对容差 10% + 允许跨族、跨变体，
+   边上加 `cross_variant BOOL` 区分老边/新边）。不做这一步，新进的 58 个点就是摆设。
+2. **疲劳层**：这批 5 张疲劳表（88 行 x 2 + 82 行 + 35 行）目前**一行没进**。
+   原因不是懒：88 行里只有 **26 行**有数值疲劳强度，且引用栏是本地 PDF 文件名
+   （`base paper-australia-RMIT.pdf`）而不是文献出处——按本库的证据标准，这属于
+   "追不到源"，进去会把证据链弄脏。要做的话建议新开 `Fatigue` 节点
+   （`fatigue_strength_mpa / cycles / stress_ratio`）+ 让用户补齐引用后再入。
+3. **BCC / FCC 补密度档**：现在各只有 1 个实测点（来自 `SRC_PMC10336745` 单胞）。
+   汇编里 BCC/FCC 那几行数值不全，救不回来。
+4. `viz_schema.py` 的写死计数（17/224/6/8/734/368/12）该同步成 21/292/9/8/734/368/20。

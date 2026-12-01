@@ -1,0 +1,88 @@
+lattice_type,reference,原因
+TAOR,"Distefano & Epasto, 2024",多构型混排/名称不规范/单点
+TAOR,"Distefano & Epasto, 2024",多构型混排/名称不规范/单点
+TAOR,"Distefano & Epasto, 2024",多构型混排/名称不规范/单点
+FG TPMS,"Qiu et al., 2022",多构型混排/名称不规范/单点
+FG TPMS,"Afshar et al., 2018",多构型混排/名称不规范/单点
+FG TPMS,"Al-Saedi et al., 2018",多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive","Huang et al., 2020",多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive","Ge et al., 2020",多构型混排/名称不规范/单点
+Hexagonal,"Van Bael et al., 2012",多构型混排/名称不规范/单点
+Quadrilateral,"Gharehbaghi et al., 2024",多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive","Puttonen et al., 2023",多构型混排/名称不规范/单点
+F2CCZ,"Yang et al., 2021 (RSC Advances)",多构型混排/名称不规范/单点
+Cubic,"Radlof et al., 2022 (Procedia Structural Integrity)",多构型混排/名称不规范/单点
+FG TPMS,"Xiao et al., 2021 (International Journal of Impact Engineering)",多构型混排/名称不规范/单点
+FG TPMS,"Zhang et al., 2023 (Virtual & Physical Prototyping)",多构型混排/名称不规范/单点
+Auxetic,"Kolken et al., 2022 (Acta Biomaterialia)",多构型混排/名称不规范/单点
+Cubic,"Drücker et al., 2021 (Int. Journal of Mechanical Sciences)",多构型混排/名称不规范/单点
+Truncated Cuboctahedron,"Saremian et al., 2021 (Springer)",多构型混排/名称不规范/单点
+Cubic,"Boniotti et al., 2019 (Int. Journal of Fatigue)",多构型混排/名称不规范/单点
+FCCZ,"Li et al., 2021 (Eng. Fracture Mechanics)",多构型混排/名称不规范/单点
+BCCZ,"Li et al., 2021 (Eng. Fracture Mechanics)",多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive","Yan et al., 2022 (Journal of Manufacturing Processes)",多构型混排/名称不规范/单点
+SC-BCC-FCC,"Yu et al., 2022 (Additive Manufacturing)",多构型混排/名称不规范/单点
+FCCM,"Alaña et al., 2021 (Scientific Reports)",多构型混排/名称不规范/单点
+FG TPMS,"Zhang et al., 2019 (Acta Biomaterialia)",多构型混排/名称不规范/单点
+FG TPMS,"Zhang et al., 2023 (Int. J. Mech. Sci.)",多构型混排/名称不规范/单点
+FG TPMS,"Hailu et al., 2021 (Materials)",多构型混排/名称不规范/单点
+Honeycomb,"Chibinyani et al., 2024 (Results in Eng.)",多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive","Sombatmai et al., 2024 (Results in Eng.)",多构型混排/名称不规范/单点
+Split-P,"Rezapourian et al., 2023 (IJMS)",多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive",TPMS Uniaxial Study 2024,多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive",Quasi-Random TPMS 2024,多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive",Numerical-Exp. Validation 2024,多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive",Porosity Sample Study 2024,多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive",Fatigue Model Smooth Curve Study 2024,多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive",Cyclic Loading-Solved Study 2024,多构型混排/名称不规范/单点
+Circular,JMADE Study 2024,多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive",Minimal Surfaces Acta Biomaterialia 2024,多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive",Bioengineering TPMS Study 2024,多构型混排/名称不规范/单点
+Circular,Ref. [144],多构型混排/名称不规范/单点
+Circular,Ref. [144],多构型混排/名称不规范/单点
+Cubic,Ref. [146],多构型混排/名称不规范/单点
+Cubic,Ref. [147],多构型混排/名称不规范/单点
+Cubic,Ref. [148],多构型混排/名称不规范/单点
+Primitive,Ref. [149],引用无年份
+Primitive,Ref. [150],引用无年份
+Primitive,Ref. [151],引用无年份
+Diamond,Ref. [152],引用无年份
+Diamond,Ref. [44],引用无年份
+Diamond,Ref. [137],引用无年份
+Gyroid,Ref. [154],引用无年份
+Gyroid,Ref. [155],引用无年份
+Gyroid,Ref. [155],引用无年份
+Voronoi,Ref. [158],引用无年份
+"Cubic, Star",[91],多构型混排/名称不规范/单点
+FOCZ,[94],多构型混排/名称不规范/单点
+FGLS,[102],多构型混排/名称不规范/单点
+Cubic,[97],多构型混排/名称不规范/单点
+"Cubic , Diamond",[96],多构型混排/名称不规范/单点
+Dodecahedron,[587],多构型混排/名称不规范/单点
+Honeycomb,[99],多构型混排/名称不规范/单点
+"Tetrahedron , Octet",[99],多构型混排/名称不规范/单点
+"Cubic , Diamond",[25],多构型混排/名称不规范/单点
+Octet,[105],引用无年份
+"Dodecahedron, Octahedral, Star",[100],多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive",[108],多构型混排/名称不规范/单点
+"Gyroid, Diamond",[114],多构型混排/名称不规范/单点
+Gyroid,[111],引用无年份
+Gyroid,[109],引用无年份
+Octahedron,[115],引用无年份
+"Primitive, I-WP, Gyroid",[117],多构型混排/名称不规范/单点
+Primitive,[117],引用无年份
+"Primitive, Gyroid, BCC",[118],多构型混排/名称不规范/单点
+FG Gyroid,[119],引用无年份
+"Gyroid, Cubic",[121],多构型混排/名称不规范/单点
+BCC,[125],引用无年份
+BCC,[123],引用无年份
+Diamond,[68],引用无年份
+Dodecahedron,[68],多构型混排/名称不规范/单点
+"Gyroid, Diamond, Primitive",[75],多构型混排/名称不规范/单点
+Gyroid,[75],引用无年份
+Octet-truss,[72],引用无年份
+Rhombicuboctahedron,[72],多构型混排/名称不规范/单点
+Primitive,[35],引用无年份
+Dodecahedron,[121],多构型混排/名称不规范/单点
+Primitive,[597],引用无年份
+Dodecahedron,[597],多构型混排/名称不规范/单点

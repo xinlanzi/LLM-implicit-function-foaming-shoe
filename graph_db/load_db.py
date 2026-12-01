@@ -21,6 +21,7 @@ DDL = [
         wall_mm DOUBLE, cell_mm DOUBLE, porosity_pct DOUBLE, specimen_name STRING,
         sigma_y_mpa DOUBLE, sigma_norm DOUBLE,
         topology STRING, strut_d_over_L DOUBLE, rho_source STRING,
+        material STRING, am_process STRING, ref_string STRING, e_star_mpa DOUBLE,
         quality STRING, PRIMARY KEY (id))""",
     """CREATE NODE TABLE GA_Rule(id STRING, structure STRING, source_id STRING, label STRING,
         C_E DOUBLE, n_E DOUBLE, C_sigma DOUBLE, m_sigma DOUBLE, rho_min DOUBLE, rho_max DOUBLE,

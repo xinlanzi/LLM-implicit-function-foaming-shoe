@@ -203,23 +203,91 @@ T0201,SP0201,unknown (no full C measured),experiment,,,,,,0.261951,,,,,,,3577000
 T0202,SP0202,unknown (no full C measured),simulation,,,,,,0.276489,,,,,,,35770000000.0
 T0203,SP0203,unknown (no full C measured),experiment,,,,,,0.212189,,,,,,,35770000000.0
 T0204,SP0204,unknown (no full C measured),simulation,,,,,,0.225328,,,,,,,35770000000.0
-T0205,SP0205,cubic,analytical,0.016667,0.008333,0.008333,0.008333,0.016667,0.011111,0.3333,2.0,0.019998,0.011112,1.7996,0.015337,1.0
-T0206,SP0206,cubic,analytical,0.025,0.0125,0.0125,0.0125,0.025,0.016667,0.3333,2.0,0.029996,0.016668,1.7996,0.023005,1.0
-T0207,SP0207,cubic,analytical,0.033333,0.016667,0.016667,0.016667,0.033333,0.022222,0.3333,2.0,0.039995,0.022224,1.7996,0.030673,1.0
-T0208,SP0208,cubic,analytical,0.041667,0.020833,0.020833,0.020833,0.041667,0.027778,0.3333,2.0,0.049994,0.027781,1.7996,0.038342,1.0
-T0209,SP0209,cubic,analytical,0.05,0.025,0.025,0.025,0.05,0.033333,0.3333,2.0,0.059993,0.033337,1.7996,0.04601,1.0
-T0210,SP0210,cubic,analytical,0.058333,0.029167,0.029167,0.029167,0.058333,0.038889,0.3333,2.0,0.069992,0.038893,1.7996,0.053678,1.0
-T0211,SP0211,cubic,analytical,0.066667,0.033333,0.033333,0.033333,0.066667,0.044445,0.3333,2.0,0.079991,0.044449,1.7996,0.061347,1.0
-T0212,SP0212,cubic,analytical,0.075,0.0375,0.0375,0.0375,0.075,0.05,0.3333,2.0,0.089989,0.050005,1.7996,0.069015,1.0
-T0213,SP0213,cubic,analytical,0.083333,0.041667,0.041667,0.041667,0.083333,0.055555,0.3333,2.0,0.099988,0.055561,1.7996,0.076684,1.0
-T0214,SP0214,cubic,analytical,0.117602,0.113613,0.001963,0.113613,0.117602,0.005949,0.4914,0.9841,0.005949,0.005855,1.0161,0.005892,1.0
-T0215,SP0215,cubic,analytical,0.264604,0.255629,0.004416,0.255629,0.264604,0.013385,0.4914,0.9841,0.013385,0.013173,1.0161,0.013257,1.0
-T0216,SP0216,cubic,analytical,0.470407,0.454452,0.007851,0.454452,0.470407,0.023795,0.4914,0.9841,0.023795,0.023419,1.016,0.023568,1.0
-T0217,SP0217,cubic,analytical,0.735011,0.710081,0.012267,0.710081,0.735011,0.03718,0.4914,0.9841,0.03718,0.036593,1.0161,0.036825,1.0
-T0218,SP0218,cubic,analytical,1.05842,1.02252,0.017664,1.02252,1.05842,0.05354,0.4914,0.9841,0.05354,0.052693,1.0161,0.053029,1.0
-T0219,SP0219,cubic,analytical,1.44062,1.39176,0.024043,1.39176,1.44062,0.072869,0.4914,0.9842,0.072868,0.071722,1.016,0.072176,1.0
-T0220,SP0220,cubic,analytical,1.88163,1.81781,0.031403,1.81781,1.88163,0.09518,0.4914,0.9841,0.095179,0.093677,1.016,0.094272,1.0
-T0221,SP0221,cubic,analytical,2.38144,2.30066,0.039745,2.30066,2.38144,0.120473,0.4914,0.984,0.120473,0.11856,1.0161,0.119317,1.0
-T0222,SP0222,cubic,analytical,2.94004,2.84032,0.049068,2.84032,2.94004,0.14872,0.4914,0.9841,0.148719,0.14637,1.016,0.147301,1.0
-T0223,SP0223,unknown (no full C measured),experiment,,,,,,0.030195,,,,,,,3028000000.0
-T0224,SP0224,unknown (no full C measured),experiment,,,,,,0.046169,,,,,,,3028000000.0
+T0205,SP0205,unknown (no full C measured),experiment,,,,,,0.004982,,,,,,,110000000000.0
+T0206,SP0206,unknown (no full C measured),experiment,,,,,,0.034027,,,,,,,110000000000.0
+T0207,SP0207,unknown (no full C measured),experiment,,,,,,0.063482,,,,,,,110000000000.0
+T0208,SP0208,unknown (no full C measured),experiment,,,,,,0.119773,,,,,,,110000000000.0
+T0209,SP0209,unknown (no full C measured),experiment,,,,,,0.185791,,,,,,,110000000000.0
+T0210,SP0210,unknown (no full C measured),experiment,,,,,,0.006709,,,,,,,110000000000.0
+T0211,SP0211,unknown (no full C measured),experiment,,,,,,0.028882,,,,,,,110000000000.0
+T0212,SP0212,unknown (no full C measured),experiment,,,,,,0.068036,,,,,,,110000000000.0
+T0213,SP0213,unknown (no full C measured),experiment,,,,,,0.117773,,,,,,,110000000000.0
+T0214,SP0214,unknown (no full C measured),experiment,,,,,,0.186973,,,,,,,110000000000.0
+T0215,SP0215,unknown (no full C measured),literature,,,,,,0.01166,,,,,,,200000000000.0
+T0216,SP0216,unknown (no full C measured),literature,,,,,,0.01328,,,,,,,200000000000.0
+T0217,SP0217,unknown (no full C measured),literature,,,,,,0.0149,,,,,,,200000000000.0
+T0218,SP0218,unknown (no full C measured),literature,,,,,,0.015695,,,,,,,200000000000.0
+T0219,SP0219,unknown (no full C measured),literature,,,,,,0.029091,,,,,,,110000000000.0
+T0220,SP0220,unknown (no full C measured),literature,,,,,,0.031818,,,,,,,110000000000.0
+T0221,SP0221,unknown (no full C measured),literature,,,,,,0.028182,,,,,,,110000000000.0
+T0222,SP0222,unknown (no full C measured),literature,,,,,,0.04,,,,,,,70000000000.0
+T0223,SP0223,unknown (no full C measured),literature,,,,,,0.04,,,,,,,70000000000.0
+T0224,SP0224,unknown (no full C measured),literature,,,,,,0.034091,,,,,,,110000000000.0
+T0225,SP0225,unknown (no full C measured),literature,,,,,,0.094909,,,,,,,110000000000.0
+T0226,SP0226,unknown (no full C measured),literature,,,,,,0.034545,,,,,,,110000000000.0
+T0227,SP0227,unknown (no full C measured),literature,,,,,,0.022727,,,,,,,110000000000.0
+T0228,SP0228,unknown (no full C measured),literature,,,,,,0.033636,,,,,,,110000000000.0
+T0229,SP0229,unknown (no full C measured),literature,,,,,,0.045833,,,,,,,120000000000.0
+T0230,SP0230,unknown (no full C measured),literature,,,,,,0.038182,,,,,,,110000000000.0
+T0231,SP0231,unknown (no full C measured),literature,,,,,,0.042727,,,,,,,110000000000.0
+T0232,SP0232,unknown (no full C measured),literature,,,,,,0.041818,,,,,,,110000000000.0
+T0233,SP0233,unknown (no full C measured),literature,,,,,,0.019091,,,,,,,110000000000.0
+T0234,SP0234,unknown (no full C measured),literature,,,,,,0.029091,,,,,,,110000000000.0
+T0235,SP0235,unknown (no full C measured),literature,,,,,,0.026364,,,,,,,110000000000.0
+T0236,SP0236,unknown (no full C measured),literature,,,,,,0.095455,,,,,,,110000000000.0
+T0237,SP0237,unknown (no full C measured),literature,,,,,,0.084091,,,,,,,110000000000.0
+T0238,SP0238,unknown (no full C measured),literature,,,,,,0.05,,,,,,,110000000000.0
+T0239,SP0239,unknown (no full C measured),literature,,,,,,0.039091,,,,,,,110000000000.0
+T0240,SP0240,unknown (no full C measured),literature,,,,,,0.059091,,,,,,,110000000000.0
+T0241,SP0241,unknown (no full C measured),literature,,,,,,0.068182,,,,,,,110000000000.0
+T0242,SP0242,unknown (no full C measured),literature,,,,,,0.075,,,,,,,80000000000.0
+T0243,SP0243,unknown (no full C measured),literature,,,,,,0.085,,,,,,,80000000000.0
+T0244,SP0244,unknown (no full C measured),literature,,,,,,0.122727,,,,,,,110000000000.0
+T0245,SP0245,unknown (no full C measured),literature,,,,,,0.0425,,,,,,,200000000000.0
+T0246,SP0246,unknown (no full C measured),literature,,,,,,0.0425,,,,,,,200000000000.0
+T0247,SP0247,unknown (no full C measured),literature,,,,,,0.090909,,,,,,,110000000000.0
+T0248,SP0248,unknown (no full C measured),literature,,,,,,0.081818,,,,,,,110000000000.0
+T0249,SP0249,unknown (no full C measured),literature,,,,,,0.068182,,,,,,,110000000000.0
+T0250,SP0250,unknown (no full C measured),literature,,,,,,0.066667,,,,,,,75000000000.0
+T0251,SP0251,unknown (no full C measured),literature,,,,,,0.082667,,,,,,,75000000000.0
+T0252,SP0252,unknown (no full C measured),literature,,,,,,0.077273,,,,,,,110000000000.0
+T0253,SP0253,unknown (no full C measured),literature,,,,,,0.04,,,,,,,200000000000.0
+T0254,SP0254,unknown (no full C measured),literature,,,,,,0.083636,,,,,,,110000000000.0
+T0255,SP0255,unknown (no full C measured),literature,,,,,,0.04,,,,,,,200000000000.0
+T0256,SP0256,unknown (no full C measured),literature,,,,,,0.077273,,,,,,,110000000000.0
+T0257,SP0257,unknown (no full C measured),literature,,,,,,0.071818,,,,,,,110000000000.0
+T0258,SP0258,unknown (no full C measured),literature,,,,,,0.086364,,,,,,,110000000000.0
+T0259,SP0259,unknown (no full C measured),literature,,,,,,0.089091,,,,,,,110000000000.0
+T0260,SP0260,unknown (no full C measured),literature,,,,,,0.083636,,,,,,,110000000000.0
+T0261,SP0261,unknown (no full C measured),experiment,,,,,,0.028162,,,,,,,110000000000.0
+T0262,SP0262,unknown (no full C measured),experiment,,,,,,0.026968,,,,,,,110000000000.0
+T0263,SP0263,unknown (no full C measured),experiment,,,,,,0.02738,,,,,,,110000000000.0
+T0264,SP0264,unknown (no full C measured),experiment,,,,,,0.018064,,,,,,,110000000000.0
+T0265,SP0265,unknown (no full C measured),experiment,,,,,,0.012501,,,,,,,110000000000.0
+T0266,SP0266,unknown (no full C measured),experiment,,,,,,0.012869,,,,,,,110000000000.0
+T0267,SP0267,unknown (no full C measured),experiment,,,,,,0.035061,,,,,,,110000000000.0
+T0268,SP0268,unknown (no full C measured),experiment,,,,,,0.026011,,,,,,,110000000000.0
+T0269,SP0269,unknown (no full C measured),experiment,,,,,,0.032393,,,,,,,110000000000.0
+T0270,SP0270,unknown (no full C measured),experiment,,,,,,0.03445,,,,,,,110000000000.0
+T0271,SP0271,unknown (no full C measured),experiment,,,,,,0.029181,,,,,,,110000000000.0
+T0272,SP0272,unknown (no full C measured),experiment,,,,,,0.025735,,,,,,,110000000000.0
+T0273,SP0273,cubic,analytical,0.016667,0.008333,0.008333,0.008333,0.016667,0.011111,0.3333,2.0,0.019998,0.011112,1.7996,0.015337,1.0
+T0274,SP0274,cubic,analytical,0.025,0.0125,0.0125,0.0125,0.025,0.016667,0.3333,2.0,0.029996,0.016668,1.7996,0.023005,1.0
+T0275,SP0275,cubic,analytical,0.033333,0.016667,0.016667,0.016667,0.033333,0.022222,0.3333,2.0,0.039995,0.022224,1.7996,0.030673,1.0
+T0276,SP0276,cubic,analytical,0.041667,0.020833,0.020833,0.020833,0.041667,0.027778,0.3333,2.0,0.049994,0.027781,1.7996,0.038342,1.0
+T0277,SP0277,cubic,analytical,0.05,0.025,0.025,0.025,0.05,0.033333,0.3333,2.0,0.059993,0.033337,1.7996,0.04601,1.0
+T0278,SP0278,cubic,analytical,0.058333,0.029167,0.029167,0.029167,0.058333,0.038889,0.3333,2.0,0.069992,0.038893,1.7996,0.053678,1.0
+T0279,SP0279,cubic,analytical,0.066667,0.033333,0.033333,0.033333,0.066667,0.044445,0.3333,2.0,0.079991,0.044449,1.7996,0.061347,1.0
+T0280,SP0280,cubic,analytical,0.075,0.0375,0.0375,0.0375,0.075,0.05,0.3333,2.0,0.089989,0.050005,1.7996,0.069015,1.0
+T0281,SP0281,cubic,analytical,0.083333,0.041667,0.041667,0.041667,0.083333,0.055555,0.3333,2.0,0.099988,0.055561,1.7996,0.076684,1.0
+T0282,SP0282,cubic,analytical,0.117602,0.113613,0.001963,0.113613,0.117602,0.005949,0.4914,0.9841,0.005949,0.005855,1.0161,0.005892,1.0
+T0283,SP0283,cubic,analytical,0.264604,0.255629,0.004416,0.255629,0.264604,0.013385,0.4914,0.9841,0.013385,0.013173,1.0161,0.013257,1.0
+T0284,SP0284,cubic,analytical,0.470407,0.454452,0.007851,0.454452,0.470407,0.023795,0.4914,0.9841,0.023795,0.023419,1.016,0.023568,1.0
+T0285,SP0285,cubic,analytical,0.735011,0.710081,0.012267,0.710081,0.735011,0.03718,0.4914,0.9841,0.03718,0.036593,1.0161,0.036825,1.0
+T0286,SP0286,cubic,analytical,1.05842,1.02252,0.017664,1.02252,1.05842,0.05354,0.4914,0.9841,0.05354,0.052693,1.0161,0.053029,1.0
+T0287,SP0287,cubic,analytical,1.44062,1.39176,0.024043,1.39176,1.44062,0.072869,0.4914,0.9842,0.072868,0.071722,1.016,0.072176,1.0
+T0288,SP0288,cubic,analytical,1.88163,1.81781,0.031403,1.81781,1.88163,0.09518,0.4914,0.9841,0.095179,0.093677,1.016,0.094272,1.0
+T0289,SP0289,cubic,analytical,2.38144,2.30066,0.039745,2.30066,2.38144,0.120473,0.4914,0.984,0.120473,0.11856,1.0161,0.119317,1.0
+T0290,SP0290,cubic,analytical,2.94004,2.84032,0.049068,2.84032,2.94004,0.14872,0.4914,0.9841,0.148719,0.14637,1.016,0.147301,1.0
+T0291,SP0291,unknown (no full C measured),experiment,,,,,,0.030195,,,,,,,3028000000.0
+T0292,SP0292,unknown (no full C measured),experiment,,,,,,0.046169,,,,,,,3028000000.0
