@@ -593,6 +593,8 @@ def build():
             def es_class(s):
                 return (s.get("es_source") or "").split("（")[0].strip()
 
+            # 只有"假设值"才算口径不一致：analytical 的 Es=1 是定义（En 无量纲），
+            # measured / stated / cited 都是真的母材模量，彼此可比。类别字符串另存 es_kind 备查。
             edges_cmp.append(dict(
                 FROM=key[0], TO=key[1],
                 delta=round(abs(s_a["rho"] - s_b["rho"]), 4),
@@ -600,8 +602,8 @@ def build():
                 cross_variant="true" if s_a["variant"] != s_b["variant"] else "false",
                 material_mismatch="true" if (ka and kb and ka != kb) else "false",
                 es_mismatch="true" if (s_a.get("es_assumed") == "true"
-                                       or s_b.get("es_assumed") == "true"
-                                       or es_class(s_a) != es_class(s_b)) else "false",
+                                       or s_b.get("es_assumed") == "true") else "false",
+                es_kind_a=es_class(s_a), es_kind_b=es_class(s_b),
                 var_a=s_a["variant"], var_b=s_b["variant"],
                 scalar_only="false" if both_c else "true"))
     n_iso_before = sum(1 for s in specimens
@@ -801,7 +803,7 @@ def build():
     write_csv(os.path.join(OUT, "edges_similar_to.csv"), ["FROM", "TO", "dist"], edges_sim)
     write_csv(os.path.join(OUT, "edges_comparable_at_rho.csv"),
               ["FROM", "TO", "delta", "den", "cross_variant", "material_mismatch",
-               "es_mismatch", "var_a", "var_b", "scalar_only"],
+               "es_mismatch", "es_kind_a", "es_kind_b", "var_a", "var_b", "scalar_only"],
               edges_cmp)
     write_csv(os.path.join(OUT, "edges_validates.csv"),
               ["FROM", "TO", "residual", "metric", "kind", "rho", "En_exp", "En_sim", "rho_gap_rel"], edges_val)

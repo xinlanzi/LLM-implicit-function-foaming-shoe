@@ -956,7 +956,7 @@ D 面板每个构型都标出了伙伴数与其中跨族的条数。
 
 | # | 意见 | 现在怎么做 | 落在哪 |
 |---|---|---|---|
-| 1 | Es 是假设/汇编值要和真值分开，否则 En 混比 | Specimen 新增 `es_source`（measured / stated / cited / assumed / analytical）与 `es_assumed BOOL`；⑬ 默认排除，被排除的点单列到新查询 ⑬b；跨变体边加 `es_mismatch`，⑤b 默认排除、⑤c 汇总被排除的对 | `build_graph.py` 的 `ES_META`、`load_db.py` 查询 ⑬/⑬b/⑤b/⑤c |
+| 1 | Es 是假设/汇编值要和真值分开，否则 En 混比 | Specimen 新增 `es_source`（measured / stated / cited / assumed / analytical）与 `es_assumed BOOL`；⑬ 默认排除，被排除的点单列到新查询 ⑬b；跨变体边加 `es_mismatch`（仅"任一端为假设值"为 true，真值之间不互斥），⑤b 默认排除、⑤c 汇总被排除的对 | `build_graph.py` 的 `ES_META`、`load_db.py` 查询 ⑬/⑬b/⑤b/⑤c |
 | 2 | 汇编里两行 "Diamond" 并进了 TPMS D | variant 由 `unknown (按 TPMS D 面理解)` 改为 `unknown (文献只写 Diamond)`，并加 `entity_unknown=true`；**不再声称它按 D 曲面理解** | `data/lit_compile_user.csv`、Specimen 字段 |
 | 3 | FG 渐变件用单点 ρ/E 会误导 | 判定为 FG 的行加 `graded_approx=true`（9 条），不参与"同 ρ 排序"的默认结论，只用于趋势 | Specimen 字段 |
 | 4 | 0.7236 被压到 0.55 锚点会混桶 | `KNOT_MAX = 0.55`，ρ>0.55 一律 `rho_knot = NULL`（14 条） | `build_graph.py` |
@@ -979,7 +979,10 @@ D 面板每个构型都标出了伙伴数与其中跨族的条数。
 
 - 节点 629、边 2895（本轮只加字段与过滤，没有增删数据）。
 - Specimen 新增 5 个字段（`es_source / es_assumed / graded_approx / entity_unknown / extrapolated`），
-  GA_Rule 新增 1 个（`rho_range_source`），`COMPARABLE_AT_RHO` 新增 3 个（`es_mismatch / var_a / var_b`）。
+  GA_Rule 新增 1 个（`rho_range_source`），`COMPARABLE_AT_RHO` 新增 5 个（`es_mismatch / es_kind_a / es_kind_b / var_a / var_b`）。
+  `es_mismatch` 只在**任一端 Es 是假设值**时为 true：`analytical` 的 Es=1 是定义（En 无量纲），
+  `measured / stated / cited` 都是真母材模量，彼此可比，不判为口径冲突。
+- 838 对里 332 对被 `es_mismatch` 挡掉，默认可用 506 对（其中跨变体 493 对）。
 - 新增查询 ⑬b（被 ⑬ 排除的点）、⑤c（Es 口径不一致的对）、⑫b（区间未声明的规则）。
 - 旗标分布：Es 假设值 58 条（汇编 46 + 都灵 12）、外推 8 条、graded 9 条、实体化方式未知 2 条。
 

@@ -48,7 +48,7 @@ DDL = [
     "CREATE REL TABLE GA_FROM(FROM GA_Rule TO Source)",
     "CREATE REL TABLE MATCHED_AT_RHO(FROM Specimen TO Specimen, delta DOUBLE, dstiff DOUBLE)",
     "CREATE REL TABLE SIMILAR_TO(FROM Tensor TO Tensor, dist DOUBLE)",
-    "CREATE REL TABLE COMPARABLE_AT_RHO(FROM Specimen TO Specimen, delta DOUBLE, den DOUBLE, cross_variant BOOL, material_mismatch BOOL, es_mismatch BOOL, var_a STRING, var_b STRING, scalar_only BOOL)",
+    "CREATE REL TABLE COMPARABLE_AT_RHO(FROM Specimen TO Specimen, delta DOUBLE, den DOUBLE, cross_variant BOOL, material_mismatch BOOL, es_mismatch BOOL, es_kind_a STRING, es_kind_b STRING, var_a STRING, var_b STRING, scalar_only BOOL)",
 ]
 
 COPIES = [
