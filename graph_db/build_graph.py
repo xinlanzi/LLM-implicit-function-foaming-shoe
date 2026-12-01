@@ -31,17 +31,29 @@ DB = os.path.join(HERE, "tpms_graph.kuzu")
 KNOTS = [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55]
 KNOT_MAX = 0.55          # 超过就不给锚点：0.7236 被压到 0.55 会和真的 0.55 档混成一个桶
 
-# Es 的来源口径：(说明, 是否为"假设值")。假设值的行不得参与跨材料比 En 绝对值。
+# Es 的来源口径：(说明, 是否为"假设值", 基准标签 es_basis)。
+# 假设值的行不得参与跨材料比 En 绝对值。
+# es_basis 是给读者的：En 无量纲，但同一个材料用不同母材基准（35.77 GPa 打印致密件 vs 110 GPa 锻材）
+# 得到的 En 不能直接相减，这一列把"分母是谁"摆到明面上。
 ES_META = {
-    "SRC_PENNSTATE": ("measured（近实心件反推 E_ref=1.7464 GPa）", "false"),
-    "SRC_BIOE2023": ("stated（原文声明 Es=3000 MPa）", "false"),
-    "SRC_BIOE2022TI": ("stated（原文声明 Es）", "false"),
-    "SRC_DESHPANDE2001": ("analytical（C/Es 无量纲，Es=1）", "false"),
-    "SRC_CORNELL2016": ("analytical（C/Es 无量纲，Es=1）", "false"),
-    "SRC_PMC10336745": ("measured（致密件压缩实测 3028 MPa）", "false"),
-    "SRC_METALS2024": ("cited（110 GPa，引自原文文献[39]）", "false"),
-    "SRC_USER_LIT133": ("assumed（母材 Es 取自手册）", "true"),
-    "SRC_MEND_2022DIAMOND": ("assumed（110 GPa，原文未给）", "true"),
+    "SRC_PENNSTATE": ("measured（近实心件反推 E_ref=1.7464 GPa）", "false",
+                      "dense_reference_1.7464_GPa"),
+    "SRC_BIOE2023": ("stated（原文声明 Es=3000 MPa）", "false",
+                     "stated_solid_3000_MPa"),
+    "SRC_BIOE2022TI": ("stated（原文声明 Es=35.77 GPa）", "false",
+                       "stated_printed_dense_35.77_GPa"),
+    "SRC_DESHPANDE2001": ("analytical（C/Es 无量纲，Es=1）", "false",
+                          "dimensionless_Es_1"),
+    "SRC_CORNELL2016": ("analytical（C/Es 无量纲，Es=1）", "false",
+                        "dimensionless_Es_1"),
+    "SRC_PMC10336745": ("measured（致密件压缩实测 3028 MPa）", "false",
+                        "measured_dense_3028_MPa"),
+    "SRC_METALS2024": ("cited（110 GPa，引自原文文献[39]）", "false",
+                       "cited_bulk_110_GPa"),
+    "SRC_USER_LIT133": ("assumed（母材 Es 取自手册）", "true",
+                        "handbook_assumed"),
+    "SRC_MEND_2022DIAMOND": ("assumed（110 GPa，原文未给）", "true",
+                             "assumed_bulk_110_GPa"),
 }
 RHO_TOL = 0.03          # 同密度配对允许的最大密度差
 
@@ -318,7 +330,9 @@ def load_rows():
                 r["E"] = float(r["E_star_MPa"]) * 1e6          # CSV 里是 MPa，统一换 Pa
                 r["Es_pa"] = r.get("es_pa")                    # CSV 列名 es_pa -> schema 的 Es_pa
                 r["sigma_y_MPa"] = r["sigma_y_MPa"]
-                r["bc"] = "experiment (uniaxial compression, as reported)"
+                # 这 46 行是"二手汇编"：原文自己做了压缩试验，但 E/σy 是从文章表格抄来的，
+                # 不是本库或本库读者复算的一手数据 —— 归一为 literature，不标 measured
+                r["bc"] = "literature (uniaxial compression, as reported by the cited article)"
                 r["bc_evidence"] = "stated (per original article)"
                 r["level_set"] = None
                 r["density_class"] = ""
@@ -396,8 +410,11 @@ def load_rows():
                 r[k] = _f(r[k])
         # Es 口径：没显式打标的按来源补（deterministic，不留空白）
         if not r.get("es_source"):
-            meta = ES_META.get(r["source_id"], ("unknown", "false"))
+            meta = ES_META.get(r["source_id"], ("unknown", "false", "unknown"))
             r["es_source"], r["es_assumed"] = meta[0], meta[1]
+            r["es_basis"] = meta[2] if len(meta) > 2 else ""
+        r.setdefault("es_basis", "assumed（显式打标，基准未声明）" if
+                     str(r.get("es_assumed")).lower() == "true" else "")
         for k in ("es_assumed", "graded_approx", "entity_unknown", "extrapolated"):
             r.setdefault(k, "false")
     return rows
@@ -465,9 +482,9 @@ def build():
         quality = "ok"
         if r["source_id"] == "SRC_PENNSTATE" and rho < 0.15:
             quality = "low_rho_suspect"
+        # quality 只挂 evidence，不再看 bc 文本：汇编行一度因 bc 写着 "experiment..."
+        # 被打成 measured，和同行的 evidence='literature' / measured='false' 自相矛盾。
         if r["evidence"] == "experiment":
-            quality = "measured"
-        if r.get("bc", "").startswith("experiment"):
             quality = "measured"
 
         specimens.append(dict(
@@ -491,9 +508,15 @@ def build():
             e_star_mpa=r.get("E_star_MPa"),
             es_source=r.get("es_source") or "",
             es_assumed=r.get("es_assumed") or "false",
+            es_basis=r.get("es_basis") or "",
             graded_approx="true" if "FG" in (r.get("variant") or "") else "false",
+            # 只针对汇编里那两行：原文只写 "Diamond"，判不出曲面还是杆系。
+            # 限定在 SRC_USER_LIT133 内，避免把所有 lattice_raw 写 D/Diamond 的行（含 v3 的 D 面）
+            # 一起标上，让这个字段失去区分度。
             entity_unknown="true" if (str(r.get("entity_unknown") or "").lower() == "true"
-                                      or r.get("lattice_raw") in ("Diamond", "D")) else "false",
+                                      or (r["source_id"] == "SRC_USER_LIT133"
+                                          and str(r.get("lattice_raw") or "").strip() in ("Diamond", "D")))
+                                 else "false",
             extrapolated=r.get("extrapolated") or "false",
             quality=r.get("quality_hint") or quality))
         tensors.append(dict(
@@ -689,7 +712,7 @@ def build():
                "density_class", "t_over_L", "test_type", "wall_mm", "cell_mm", "porosity_pct",
                "specimen_name", "sigma_y_mpa", "sigma_norm", "topology", "strut_d_over_L",
                "rho_source", "material", "am_process", "ref_string", "e_star_mpa",
-               "es_source", "es_assumed", "graded_approx", "entity_unknown", "extrapolated",
+               "es_source", "es_assumed", "es_basis", "graded_approx", "entity_unknown", "extrapolated",
                "quality"], specimens)
     write_csv(os.path.join(OUT, "nodes_tensor.csv"),
               ["id", "specimen_id", "symmetry", "evidence", "C11n", "C12n", "C44n", "C13n", "C33n",

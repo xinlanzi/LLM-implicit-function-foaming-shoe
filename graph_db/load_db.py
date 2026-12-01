@@ -22,7 +22,7 @@ DDL = [
         sigma_y_mpa DOUBLE, sigma_norm DOUBLE,
         topology STRING, strut_d_over_L DOUBLE, rho_source STRING,
         material STRING, am_process STRING, ref_string STRING, e_star_mpa DOUBLE,
-        es_source STRING, es_assumed BOOL, graded_approx BOOL, entity_unknown BOOL,
+        es_source STRING, es_assumed BOOL, es_basis STRING, graded_approx BOOL, entity_unknown BOOL,
         extrapolated BOOL,
         quality STRING, PRIMARY KEY (id))""",
     """CREATE NODE TABLE GA_Rule(id STRING, structure STRING, source_id STRING, label STRING,

@@ -852,9 +852,18 @@ E=0.600 GPa/σy=7.3 MPa，原文 Table 3/4 是同密度 548 MPa/6.38 MPa 的**�
 | 构型数 | 17 | 21 | ↑ |
 | 样件 | 234 | 292 | ↑ |
 | 可算完整 C | 210/234 (94%) | 210/292 (**72%**) | ↓ 文献只给单轴 |
-| 有强度数据构型 | 2/17 | **7/21** | ↑↑ 主要收益 |
+| 有强度数据构型 | 2/17 | **9/21** | ↑↑ 主要收益（其中一手实测只 2 个，另 7 个是二手汇编/仿真） |
 | 有实测构型 | 4/17 | 5/21 | ↑ |
 | 孤岛构型 | 2 | **6** | ↓ |
+
+**关于"有强度数据构型 9/21"这个数的口径**：`quality` 现在只挂 `evidence`，不再看 `bc` 文本。
+v4.2 里汇编那 46 行曾因 `bc` 写着 `experiment (...)` 被打成 `quality='measured'`，而同一行
+`evidence='literature'`、`measured=false`、`es_assumed=true` —— 四个字段三个说"不是一手"。
+修掉之后 `quality='measured'` 只剩 18 条（Metals2024 10 + BioE2022 实测 6 + PMC 打印 2）。
+
+所以 9 个构型里有强度的，**只有 2 个是一手实测**（D 面、Gyroid），另外 7 个（Octahedral /
+Voronoi / Rhombic / Diamond strut / FG 等）是二手汇编或单胞尺度数据。按 `quality='measured'`
+筛"一手实测强度覆盖"只会捞到 2 个 —— 这个数比 7/21 小，但它是能拿出去讲的。
 
 **关键事实：58 个新点，`MATCHED_AT_RHO` 一条新边都没产生。** 因为建边规则是
 "同 `variant` + |Δρ|≤0.03"，而文献汇编的 variant 是 `unknown`/`FG (graded)`、
@@ -987,3 +996,37 @@ D 面板每个构型都标出了伙伴数与其中跨族的条数。
 - 旗标分布：Es 假设值 58 条（汇编 46 + 都灵 12）、外推 8 条、graded 9 条、实体化方式未知 2 条。
 
 复现：`python build_graph.py && python load_db.py && python viz_health.py`
+---
+
+## 19. 三审修订（v4.3.2）
+
+三审只留了一条"必改"，另给三条不阻塞的观察。
+
+### 19.1 必改：汇编 46 行的 quality 自相矛盾
+
+改前：load_rows() 给汇编行写 bc="experiment (uniaxial compression, as reported)"，
+build() 里 if r.get("bc","").startswith("experiment"): quality="measured"，
+于是这 46 条同时是 quality='measured' / evidence='literature' / measured=false / es_assumed=true
+—— 四个字段三个说"不是一手"。
+
+改后（两条都做了）：
+1. bc 改成 "literature (uniaxial compression, as reported by the cited article)"；
+2. quality 判定只挂 evidence，删掉 bc 那条规则。
+
+结果：quality='measured' 从 64 条降到 18 条（Metals2024 10 + BioE2022 实测 6 + PMC 打印 2）。
+"有强度数据构型 9/21" 不变（看的是有没有 σ 值，不看质量），但其中一手实测只有 2 个。
+§15 那张对照表的注解已按这个口径改写。
+
+### 19.2 不阻塞三条的处理
+
+| 观察 | 现在怎么处理 |
+|---|---|
+| structure_code='D' 的两行在拓扑上仍 INSTANCE_OF 到 TPMS 的 D 节点 | 未动。语义上已 entity_unknown=true 且 variant 写明"文献只写 Diamond"，但拓扑确实还挂在 D 上。改挂 Diamond (strut lattice) 等于替原文断言杆系；另建 D (entity unknown) 节点会把构型数从 21 变 22、四张图和 README 全部分母都要跟着改。等对"宁可多一个节点也别混"表态后再动 |
+| entity_unknown 用 lattice_raw in ("Diamond","D") 会不会把 v3 的 D 面行一起标上 | 实测只有 2 条（SP0227 / SP0259）被标，v3 的 D 面行 lattice_raw 不是这两个字符串。为防以后加数据误伤，判定已收紧为"source_id='SRC_USER_LIT133' 且 lattice_raw in ('Diamond','D')" |
+| es_mismatch 抓不到"同材料不同 Es 基准"（Ti6Al4V：BioE2022 的 35.77 GPa vs Metals2024 的 110 GPa，都不是假设值） | 新增 Specimen.es_basis（dense_reference_1.7464_GPa / stated_solid_3000_MPa / stated_printed_dense_35.77_GPa / dimensionless_Es_1 / measured_dense_3028_MPa / cited_bulk_110_GPa / handbook_assumed / assumed_bulk_110_GPa）。同材料两个基准并存能一眼看出来，但没有自动判为不可比 —— 要不要比由查询的人决定 |
+| 838 对里 291/292 都有邻居、区分度被稀释；⑬ 与 ⑤b 口径重叠 | 未动。⑬ 是"同 ρ 跨族比 En"，⑤b 是"跨变体同密度逐对差"，本来就在同一批点上切不同角度。真要收窄，建议加 scalar_only=false（只比有完整 C 的对），等确认要不要改默认 |
+
+### 19.3 计数
+
+节点 629、边 2895 不变。Specimen 字段再加 1 个（es_basis），共 6 个新增字段。
+quality 分布：ok 240、low_rho_suspect 22、measured 18、rho_suspect 12。
