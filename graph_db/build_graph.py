@@ -56,6 +56,8 @@ ES_META = {
                              "assumed_bulk_110_GPa"),
     "SRC_ADEM2025": ("stated（原文声明 Es=2100 MPa, RGD720）", "false",
                      "stated_solid_2100_MPa"),
+    "SRC_MOLAVI2021": ("analytical（C/Es 无量纲，Es=1）", "false",
+                       "dimensionless_Es_1"),
 }
 RHO_TOL = 0.03          # 同密度配对允许的最大密度差
 
@@ -256,6 +258,27 @@ SOURCES = [
                "(2) 母材是 RGD720 光敏树脂（Es=2100 MPa、nu=0.42），与库内 Ti6Al4V（nu≈0.3）母材不同，"
                "En/Cn 虽已按各自 Es 归一，但泊松比差异会带来几个百分点的系统偏差；"
                "(3) 因此这批点只用来补「库内缺完整 C 的构型」这一格，不与一手实测混算。")),
+    dict(id="SRC_MOLAVI2021",
+         title="Molavitabrizi & Mousavi, Elasticity of Anisotropic Low-Density Lattice Materials "
+               "(ASME J. Eng. Mater. Technol. 143(2):021007, 2021)",
+         url="https://asmedigitalcollection.asme.org/materialstechnology/article-pdf/143/2/021007/6642553/mats_143_2_021007.pdf",
+         doi="10.1115/1.4048931",
+         kind="literature closed-form fits",
+         evidence_type="analytical",
+         method=("1D 梁单元（Euler–Bernoulli + 扭转修正）的一阶均质化，周期边界 + Hill–Mandel；"
+                 "对 9 种三维杆系给出 E/nu/G 的闭式拟合式（Es 归一，母材取 nu_s=0.3，"
+                 "适用 r/l<=0.1 即 rho<=0.2 的低密度杆系）"),
+         verified_experiment="false",
+         note=("取其中与库内构型同拓扑的两支，在 rho=0.05/0.10/0.15/0.20 上求值："
+               "Diamond 杆系（Eq.58）、Kelvin 桁架（Eq.60），共 8 条。必须知道的三点："
+               "(1) 原文给的是 (E, nu, G) 三式，不是 C 矩阵；入库的 C 由立方<100>关系反解"
+               "（C11+C12=E/((1+nu)(1-2nu))、C12=nu(C11+C12)、C44=G），note 里标 derived_from_E_G_nu，"
+               "不可当作原文报过 C；"
+               "(2) 三式均按 Es 归一，故 Es_pa=1、C 列为 C/Es，与 Deshpande/Cornell 同口径；"
+               "原文未指定基材（只要求 nu_s=0.3 的金属或聚合物），因此不能给绝对 MPa；"
+               "(3) 同为 Kelvin，本式在 rho=6% 给出 En≈0.0020，而 Zhu 2017（HAL, Hill 均质化）的"
+               "Kelvin 在 rho*=6% 由 C11=765 MPa/Es=70 GPa 得 En≈0.0043，差约 2 倍 —— "
+               "两者对 rho 与杆件几何的映射不同，不可混算，本批只用于「库内有 C 可查」这一格。")),
 ]
 
 
@@ -439,6 +462,17 @@ def load_rows():
             for r in csv.DictReader(fh):
                 r["rho_knot"] = None
                 r.setdefault("specimen_name", "")
+                rows.append(r)
+
+    # v4.5：补 Kelvin / Diamond 杆系在低密度段（rho<=0.2）的完整 C。ASME JEMT 2021 给了
+    # (E, nu, G) 闭式拟合式，按 rho=0.05/0.10/0.15/0.20 求值并由立方关系反解 C；标 analytical。
+    mola = os.path.join(HERE, "data", "mola2021_strut_c.csv")
+    if os.path.exists(mola):
+        with open(mola, encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                r["level_set"] = None
+                r["density_class"] = ""
+                r["rho_knot"] = None
                 rows.append(r)
 
     for r in rows:

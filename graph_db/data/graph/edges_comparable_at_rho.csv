@@ -36,12 +36,12 @@ SP0009,SP0256,0.0031,1.7718,true,false,true,measured,assumed,exo,unknown,true
 SP0009,SP0257,0.0031,1.9824,true,false,true,measured,assumed,exo,unknown (文献未声明实体化方式),true
 SP0010,SP0273,0.0001,2.2237,true,false,false,measured,analytical,surf,strut,false
 SP0010,SP0282,0.0001,5.0208,true,false,false,measured,analytical,surf,strut,false
-SP0010,SP0210,0.0031,4.3388,true,false,false,measured,cited,surf,skeletal,true
-SP0010,SP0205,0.0103,6.1895,true,false,false,measured,cited,surf,skeletal,true
+SP0010,SP0309,0.0001,9.1267,true,false,false,measured,analytical,surf,strut,false
+SP0010,SP0313,0.0001,5.4982,true,false,false,measured,analytical,surf,strut,false
 SP0011,SP0045,0.0,2.9249,true,false,false,measured,measured,surf,exo,false
 SP0011,SP0275,0.0,2.5664,true,false,false,measured,analytical,surf,strut,false
 SP0011,SP0284,0.0,2.3306,true,false,false,measured,analytical,surf,strut,false
-SP0011,SP0110,0.0033,1.1579,true,false,false,measured,measured,surf,endo,false
+SP0011,SP0311,0.0,4.7996,true,false,false,measured,analytical,surf,strut,false
 SP0012,SP0046,0.0,1.2804,true,false,false,measured,measured,surf,exo,false
 SP0012,SP0221,0.0,3.6611,true,false,true,measured,assumed,surf,FG (graded),true
 SP0012,SP0224,0.0,2.8532,true,false,true,measured,assumed,surf,FG (graded),true
@@ -82,12 +82,12 @@ SP0021,SP0057,0.0074,0.8271,true,false,false,measured,measured,exo,endo,false
 SP0021,SP0253,0.0075,3.4659,true,false,true,measured,assumed,exo,unknown,true
 SP0022,SP0273,0.0,0.6726,true,false,false,measured,analytical,surf,strut,false
 SP0022,SP0282,0.0,2.1239,true,false,false,measured,analytical,surf,strut,false
-SP0022,SP0210,0.003,1.77,true,false,false,measured,cited,surf,skeletal,true
-SP0022,SP0205,0.0102,2.7302,true,false,false,measured,cited,surf,skeletal,true
+SP0022,SP0309,0.0,4.2542,true,false,false,measured,analytical,surf,strut,false
+SP0022,SP0313,0.0,2.3716,true,false,false,measured,analytical,surf,strut,false
 SP0023,SP0045,0.0,1.4211,true,false,false,measured,measured,surf,exo,false
 SP0023,SP0275,0.0,1.1999,true,false,false,measured,analytical,surf,strut,false
 SP0023,SP0284,0.0,1.0545,true,false,false,measured,analytical,surf,strut,false
-SP0023,SP0110,0.0033,0.3311,true,false,false,measured,measured,surf,endo,false
+SP0023,SP0311,0.0,2.5775,true,false,false,measured,analytical,surf,strut,false
 SP0024,SP0046,0.0001,0.7141,true,false,false,measured,measured,surf,exo,false
 SP0024,SP0221,0.0001,2.5035,true,false,true,measured,assumed,surf,FG (graded),true
 SP0024,SP0224,0.0001,1.8962,true,false,true,measured,assumed,surf,FG (graded),true
@@ -107,7 +107,7 @@ SP0027,SP0170,0.0187,26.7146,true,false,false,measured,measured,endo,surf,false
 SP0028,SP0100,0.0032,0.8026,true,false,false,measured,measured,endo,exo,false
 SP0028,SP0274,0.0229,0.5672,true,false,false,measured,analytical,endo,strut,false
 SP0028,SP0283,0.0229,0.9514,true,false,false,measured,analytical,endo,strut,false
-SP0028,SP0058,0.023,1.1345,true,false,false,measured,measured,endo,exo,false
+SP0028,SP0310,0.0229,2.3402,true,false,false,measured,analytical,endo,strut,false
 SP0029,SP0079,0.0023,0.6763,true,false,false,measured,measured,endo,surf,false
 SP0029,SP0101,0.0028,0.6619,true,false,false,measured,measured,endo,exo,false
 SP0029,SP0266,0.0028,3.6279,true,false,true,measured,assumed,endo,strut,true
@@ -138,12 +138,12 @@ SP0014,SP0035,0.0056,0.272,true,false,false,measured,measured,surf,exo,false
 SP0026,SP0035,0.0056,0.2392,true,false,false,measured,measured,surf,exo,false
 SP0036,SP0273,0.0001,3.0941,true,false,false,measured,analytical,surf,strut,false
 SP0036,SP0282,0.0001,6.6467,true,false,false,measured,analytical,surf,strut,false
-SP0036,SP0210,0.0031,5.7804,true,false,false,measured,cited,surf,skeletal,true
-SP0036,SP0205,0.0103,8.1309,true,false,false,measured,cited,surf,skeletal,true
+SP0036,SP0309,0.0001,11.8612,true,false,false,measured,analytical,surf,strut,false
+SP0036,SP0313,0.0001,7.2529,true,false,false,measured,analytical,surf,strut,false
 SP0037,SP0045,0.0,3.864,true,false,false,measured,measured,surf,exo,false
 SP0037,SP0275,0.0,3.4197,true,false,false,measured,analytical,surf,strut,false
 SP0037,SP0284,0.0,3.1275,true,false,false,measured,analytical,surf,strut,false
-SP0037,SP0110,0.0033,1.6742,true,false,false,measured,measured,surf,endo,false
+SP0037,SP0311,0.0,6.1873,true,false,false,measured,analytical,surf,strut,false
 SP0038,SP0046,0.0001,1.77,true,false,false,measured,measured,surf,exo,false
 SP0038,SP0221,0.0001,4.6617,true,false,true,measured,assumed,surf,FG (graded),true
 SP0038,SP0224,0.0001,3.6804,true,false,true,measured,assumed,surf,FG (graded),true
@@ -182,11 +182,11 @@ SP0047,SP0108,0.0,1.7889,true,false,false,measured,measured,exo,surf,false
 SP0048,SP0068,0.0,0.6502,true,false,false,measured,measured,exo,surf,false
 SP0049,SP0273,0.0001,1.7207,true,false,false,measured,analytical,surf,strut,false
 SP0049,SP0282,0.0001,4.0815,true,false,false,measured,analytical,surf,strut,false
-SP0049,SP0210,0.0031,3.5059,true,false,false,measured,cited,surf,skeletal,true
-SP0049,SP0205,0.0103,5.0678,true,false,false,measured,cited,surf,skeletal,true
+SP0049,SP0309,0.0001,7.5468,true,false,false,measured,analytical,surf,strut,false
+SP0049,SP0313,0.0001,4.4844,true,false,false,measured,analytical,surf,strut,false
 SP0050,SP0275,0.0,2.6783,true,false,false,measured,analytical,surf,strut,false
 SP0050,SP0284,0.0,2.4351,true,false,false,measured,analytical,surf,strut,false
-SP0050,SP0110,0.0033,1.2256,true,false,false,measured,measured,surf,endo,false
+SP0050,SP0311,0.0,4.9816,true,false,false,measured,analytical,surf,strut,false
 SP0051,SP0221,0.0,4.3613,true,false,true,measured,assumed,surf,FG (graded),true
 SP0051,SP0224,0.0,3.432,true,false,true,measured,assumed,surf,FG (graded),true
 SP0051,SP0227,0.0,5.6481,true,false,true,measured,assumed,surf,unknown (文献只写 Diamond),true
@@ -216,8 +216,8 @@ SP0057,SP0062,0.0072,0.3042,true,false,false,measured,measured,endo,exo,false
 SP0057,SP0076,0.0072,0.3042,true,false,false,measured,measured,endo,exo,false
 SP0058,SP0274,0.0001,0.362,true,false,false,measured,analytical,exo,strut,false
 SP0058,SP0283,0.0001,0.0938,true,false,false,measured,analytical,exo,strut,false
-SP0058,SP0182,0.0065,2.0988,true,false,false,measured,stated,exo,surf,false
-SP0058,SP0183,0.0065,3.23,true,false,false,measured,stated,exo,surf,false
+SP0058,SP0310,0.0001,0.5648,true,false,false,measured,analytical,exo,strut,false
+SP0058,SP0314,0.0001,0.0275,true,false,false,measured,analytical,exo,strut,false
 SP0059,SP0150,0.0032,2.2475,true,false,false,measured,measured,exo,endo,false
 SP0059,SP0222,0.0057,0.1082,true,false,true,measured,assumed,exo,FG (graded),true
 SP0059,SP0223,0.0057,0.1082,true,false,true,measured,assumed,exo,FG (graded),true
@@ -234,12 +234,12 @@ SP0062,SP0166,0.0,0.5313,true,false,false,measured,measured,exo,endo,false
 SP0062,SP0253,0.0077,5.2566,true,false,true,measured,assumed,exo,unknown,true
 SP0063,SP0273,0.0001,3.0991,true,false,false,measured,analytical,surf,strut,false
 SP0063,SP0282,0.0001,6.6559,true,false,false,measured,analytical,surf,strut,false
-SP0063,SP0210,0.0031,5.7886,true,false,false,measured,cited,surf,skeletal,true
-SP0063,SP0205,0.0103,8.1419,true,false,false,measured,cited,surf,skeletal,true
+SP0063,SP0309,0.0001,11.8767,true,false,false,measured,analytical,surf,strut,false
+SP0063,SP0313,0.0001,7.2629,true,false,false,measured,analytical,surf,strut,false
 SP0045,SP0064,0.0,4.3121,true,false,false,measured,measured,exo,surf,false
 SP0064,SP0275,0.0,3.8268,true,false,false,measured,analytical,surf,strut,false
 SP0064,SP0284,0.0,3.5078,true,false,false,measured,analytical,surf,strut,false
-SP0064,SP0110,0.0033,1.9205,true,false,false,measured,measured,surf,endo,false
+SP0064,SP0311,0.0,6.8494,true,false,false,measured,analytical,surf,strut,false
 SP0046,SP0065,0.0005,2.1052,true,false,false,measured,measured,exo,surf,false
 SP0065,SP0221,0.0005,5.3468,true,false,true,measured,assumed,surf,FG (graded),true
 SP0065,SP0224,0.0005,4.2467,true,false,true,measured,assumed,surf,FG (graded),true
@@ -267,8 +267,8 @@ SP0071,SP0258,0.0021,0.6271,true,false,true,measured,assumed,endo,unknown (文�
 SP0071,SP0168,0.0029,3.3786,true,false,false,measured,measured,endo,exo,false
 SP0072,SP0274,0.0001,0.362,true,false,false,measured,analytical,exo,strut,false
 SP0072,SP0283,0.0001,0.0938,true,false,false,measured,analytical,exo,strut,false
-SP0072,SP0182,0.0065,2.0988,true,false,false,measured,stated,exo,surf,false
-SP0072,SP0183,0.0065,3.23,true,false,false,measured,stated,exo,surf,false
+SP0072,SP0310,0.0001,0.5648,true,false,false,measured,analytical,exo,strut,false
+SP0072,SP0314,0.0001,0.0275,true,false,false,measured,analytical,exo,strut,false
 SP0073,SP0150,0.0032,2.2475,true,false,false,measured,measured,exo,endo,false
 SP0073,SP0222,0.0057,0.1082,true,false,true,measured,assumed,exo,FG (graded),true
 SP0073,SP0223,0.0057,0.1082,true,false,true,measured,assumed,exo,FG (graded),true
@@ -285,12 +285,12 @@ SP0076,SP0166,0.0,0.5313,true,false,false,measured,measured,exo,endo,false
 SP0076,SP0253,0.0077,5.2566,true,false,true,measured,assumed,exo,unknown,true
 SP0077,SP0273,0.0,1.0259,true,false,false,measured,analytical,surf,strut,false
 SP0077,SP0282,0.0,2.7838,true,false,false,measured,analytical,surf,strut,false
-SP0077,SP0210,0.003,2.3552,true,false,false,measured,cited,surf,skeletal,true
-SP0077,SP0205,0.0102,3.5183,true,false,false,measured,cited,surf,skeletal,true
+SP0077,SP0309,0.0,5.3642,true,false,false,measured,analytical,surf,strut,false
+SP0077,SP0313,0.0,3.0838,true,false,false,measured,analytical,surf,strut,false
 SP0045,SP0078,0.0,2.0872,true,false,false,measured,measured,exo,surf,false
 SP0078,SP0275,0.0,1.8051,true,false,false,measured,analytical,surf,strut,false
 SP0078,SP0284,0.0,1.6197,true,false,false,measured,analytical,surf,strut,false
-SP0078,SP0110,0.0033,0.6973,true,false,false,measured,measured,surf,endo,false
+SP0078,SP0311,0.0,3.5617,true,false,false,measured,analytical,surf,strut,false
 SP0079,SP0266,0.0005,6.7575,true,false,true,measured,assumed,surf,strut,true
 SP0079,SP0220,0.0029,2.1376,true,false,true,measured,assumed,surf,FG (graded),true
 SP0079,SP0101,0.0051,0.0086,true,false,false,measured,measured,surf,exo,false
@@ -334,12 +334,12 @@ SP0090,SP0270,0.001,5.148,true,false,true,measured,assumed,exo,strut,true
 SP0071,SP0090,0.0031,0.5072,true,false,false,measured,measured,endo,exo,false
 SP0091,SP0273,0.0002,2.73,true,false,false,measured,analytical,surf,strut,false
 SP0091,SP0282,0.0002,5.9665,true,false,false,measured,analytical,surf,strut,false
-SP0091,SP0210,0.0028,5.1774,true,false,false,measured,cited,surf,skeletal,true
-SP0091,SP0205,0.01,7.3187,true,false,false,measured,cited,surf,skeletal,true
+SP0091,SP0309,0.0002,10.7173,true,false,false,measured,analytical,surf,strut,false
+SP0091,SP0313,0.0002,6.5189,true,false,false,measured,analytical,surf,strut,false
 SP0045,SP0092,0.0,4.089,true,false,false,measured,measured,exo,surf,false
 SP0092,SP0275,0.0,3.6241,true,false,false,measured,analytical,surf,strut,false
 SP0092,SP0284,0.0,3.3184,true,false,false,measured,analytical,surf,strut,false
-SP0092,SP0110,0.0033,1.7979,true,false,false,measured,measured,surf,endo,false
+SP0092,SP0311,0.0,6.5197,true,false,false,measured,analytical,surf,strut,false
 SP0093,SP0221,0.0,5.2312,true,false,true,measured,assumed,surf,FG (graded),true
 SP0093,SP0224,0.0,4.1512,true,false,true,measured,assumed,surf,FG (graded),true
 SP0093,SP0227,0.0,6.7269,true,false,true,measured,assumed,surf,unknown (文献只写 Diamond),true
@@ -361,7 +361,7 @@ SP0099,SP0291,0.012,37.514,true,false,false,measured,measured,exo,strut,true
 SP0099,SP0170,0.0227,51.8839,true,false,false,measured,measured,exo,surf,false
 SP0100,SP0274,0.0197,1.8249,true,false,false,measured,analytical,exo,strut,false
 SP0100,SP0283,0.0197,2.5176,true,false,false,measured,analytical,exo,strut,false
-SP0041,SP0100,0.0209,0.9028,true,false,false,measured,measured,endo,exo,false
+SP0100,SP0310,0.0197,5.0208,true,false,false,measured,analytical,exo,strut,false
 SP0101,SP0266,0.0056,6.6912,true,false,true,measured,assumed,exo,strut,true
 SP0101,SP0220,0.008,2.1108,true,false,true,measured,assumed,exo,FG (graded),true
 SP0102,SP0178,0.002,0.4826,true,false,false,measured,stated,exo,surf,false
@@ -374,12 +374,12 @@ SP0103,SP0237,0.0036,1.816,true,false,true,measured,assumed,exo,FG (graded),true
 SP0104,SP0167,0.0021,0.2294,true,false,false,measured,measured,exo,endo,false
 SP0105,SP0273,0.0,3.0088,true,false,false,measured,analytical,surf,strut,false
 SP0105,SP0282,0.0,6.4873,true,false,false,measured,analytical,surf,strut,false
-SP0105,SP0210,0.003,5.6391,true,false,false,measured,cited,surf,skeletal,true
-SP0105,SP0205,0.0102,7.9406,true,false,false,measured,cited,surf,skeletal,true
+SP0105,SP0309,0.0,11.5932,true,false,false,measured,analytical,surf,strut,false
+SP0105,SP0313,0.0,7.0809,true,false,false,measured,analytical,surf,strut,false
 SP0045,SP0106,0.0,5.9292,true,false,false,measured,measured,exo,surf,false
 SP0106,SP0275,0.0,5.2962,true,false,false,measured,analytical,surf,strut,false
 SP0106,SP0284,0.0,4.88,true,false,false,measured,analytical,surf,strut,false
-SP0106,SP0110,0.0033,2.8096,true,false,false,measured,measured,surf,endo,false
+SP0106,SP0311,0.0,9.2389,true,false,false,measured,analytical,surf,strut,false
 SP0046,SP0107,0.0,3.1332,true,false,false,measured,measured,exo,surf,false
 SP0107,SP0221,0.0,7.4479,true,false,true,measured,assumed,surf,FG (graded),true
 SP0107,SP0224,0.0,5.9836,true,false,true,measured,assumed,surf,FG (graded),true
@@ -393,6 +393,8 @@ SP0098,SP0109,0.0001,1.6845,true,false,false,measured,measured,endo,surf,false
 SP0109,SP0228,0.0001,11.9415,true,false,true,measured,assumed,surf,unknown (文献未声明实体化方式),true
 SP0110,SP0132,0.0031,1.0548,true,false,false,measured,measured,endo,surf,false
 SP0110,SP0158,0.0032,0.5363,true,false,false,measured,measured,endo,surf,false
+SP0011,SP0110,0.0033,1.1579,true,false,false,measured,measured,surf,endo,false
+SP0023,SP0110,0.0033,0.3311,true,false,false,measured,measured,surf,endo,false
 SP0111,SP0219,0.0018,1.8181,true,false,true,measured,assumed,endo,FG (graded),true
 SP0111,SP0115,0.0039,0.7363,true,false,false,measured,measured,endo,exo,false
 SP0111,SP0212,0.0056,0.205,true,false,false,measured,cited,endo,skeletal,true
@@ -420,12 +422,12 @@ SP0118,SP0166,0.0027,0.1214,true,false,false,measured,measured,exo,endo,false
 SP0118,SP0167,0.0062,0.0796,true,false,false,measured,measured,exo,endo,false
 SP0119,SP0273,0.0,2.1064,true,false,false,measured,analytical,surf,strut,false
 SP0119,SP0282,0.0,4.8018,true,false,false,measured,analytical,surf,strut,false
-SP0119,SP0210,0.003,4.1446,true,false,false,measured,cited,surf,skeletal,true
-SP0119,SP0205,0.0102,5.9279,true,false,false,measured,cited,surf,skeletal,true
+SP0119,SP0309,0.0,8.7583,true,false,false,measured,analytical,surf,strut,false
+SP0119,SP0313,0.0,5.2618,true,false,false,measured,analytical,surf,strut,false
 SP0045,SP0120,0.0,3.0945,true,false,false,measured,measured,exo,surf,false
 SP0120,SP0275,0.0,2.7205,true,false,false,measured,analytical,surf,strut,false
 SP0120,SP0284,0.0,2.4746,true,false,false,measured,analytical,surf,strut,false
-SP0110,SP0120,0.0033,1.2511,true,false,false,measured,measured,endo,surf,false
+SP0120,SP0311,0.0,5.0503,true,false,false,measured,analytical,surf,strut,false
 SP0046,SP0121,0.0,1.4609,true,false,false,measured,measured,exo,surf,false
 SP0121,SP0221,0.0,4.0298,true,false,true,measured,assumed,surf,FG (graded),true
 SP0121,SP0224,0.0,3.158,true,false,true,measured,assumed,surf,FG (graded),true
@@ -444,8 +446,8 @@ SP0124,SP0214,0.0064,0.2068,true,false,false,measured,cited,endo,skeletal,true
 SP0053,SP0124,0.0072,0.4843,true,false,false,measured,measured,surf,endo,false
 SP0125,SP0274,0.0017,1.9385,true,false,false,measured,analytical,exo,strut,false
 SP0125,SP0283,0.0017,1.3598,true,false,false,measured,analytical,exo,strut,false
-SP0125,SP0182,0.0049,5.6855,true,false,false,measured,stated,exo,surf,false
-SP0125,SP0183,0.0049,8.1259,true,false,false,measured,stated,exo,surf,false
+SP0125,SP0310,0.0017,0.3787,true,false,false,measured,analytical,exo,strut,false
+SP0125,SP0314,0.0017,1.0998,true,false,false,measured,analytical,exo,strut,false
 SP0126,SP0265,0.0044,0.3585,true,false,true,measured,assumed,exo,strut,true
 SP0126,SP0150,0.0046,5.9023,true,false,false,measured,measured,exo,endo,false
 SP0126,SP0222,0.0071,1.3554,true,false,true,measured,assumed,exo,FG (graded),true
@@ -461,6 +463,8 @@ SP0129,SP0166,0.0009,0.3128,true,false,false,measured,measured,exo,endo,false
 SP0019,SP0129,0.0013,0.2725,true,false,false,measured,measured,endo,exo,false
 SP0129,SP0253,0.0068,6.2981,true,false,true,measured,assumed,exo,unknown,true
 SP0129,SP0255,0.0068,6.2981,true,false,true,measured,assumed,exo,unknown (文献未声明实体化方式),true
+SP0130,SP0308,0.0025,38.0822,true,false,false,measured,analytical,surf,strut,false
+SP0130,SP0312,0.0025,23.4774,true,false,false,measured,analytical,surf,strut,false
 SP0130,SP0291,0.0176,0.1649,true,false,false,measured,measured,surf,strut,true
 SP0099,SP0130,0.0296,43.8648,true,false,false,measured,measured,exo,surf,false
 SP0131,SP0205,0.0025,8.7758,true,false,false,measured,cited,surf,skeletal,true
@@ -469,6 +473,7 @@ SP0131,SP0273,0.0127,3.3833,true,false,false,measured,analytical,surf,strut,fals
 SP0045,SP0132,0.0002,2.7375,true,false,false,measured,measured,exo,surf,false
 SP0132,SP0275,0.0002,2.396,true,false,false,measured,analytical,surf,strut,false
 SP0132,SP0284,0.0002,2.1715,true,false,false,measured,analytical,surf,strut,false
+SP0132,SP0311,0.0002,4.5226,true,false,false,measured,analytical,surf,strut,false
 SP0046,SP0133,0.0005,1.209,true,false,false,measured,measured,exo,surf,false
 SP0133,SP0221,0.0005,3.5149,true,false,true,measured,assumed,surf,FG (graded),true
 SP0133,SP0224,0.0005,2.7324,true,false,true,measured,assumed,surf,FG (graded),true
@@ -491,8 +496,8 @@ SP0138,SP0270,0.0014,4.3606,true,false,true,measured,assumed,endo,strut,true
 SP0138,SP0271,0.0033,5.3285,true,false,true,measured,assumed,endo,strut,true
 SP0139,SP0274,0.0017,1.9385,true,false,false,measured,analytical,exo,strut,false
 SP0139,SP0283,0.0017,1.3598,true,false,false,measured,analytical,exo,strut,false
-SP0139,SP0182,0.0049,5.6855,true,false,false,measured,stated,exo,surf,false
-SP0139,SP0183,0.0049,8.1259,true,false,false,measured,stated,exo,surf,false
+SP0139,SP0310,0.0017,0.3787,true,false,false,measured,analytical,exo,strut,false
+SP0139,SP0314,0.0017,1.0998,true,false,false,measured,analytical,exo,strut,false
 SP0140,SP0265,0.0044,0.3585,true,false,true,measured,assumed,exo,strut,true
 SP0140,SP0150,0.0046,5.9023,true,false,false,measured,measured,exo,endo,false
 SP0140,SP0222,0.0071,1.3554,true,false,true,measured,assumed,exo,FG (graded),true
@@ -510,12 +515,12 @@ SP0143,SP0253,0.0068,6.2981,true,false,true,measured,assumed,exo,unknown,true
 SP0143,SP0255,0.0068,6.2981,true,false,true,measured,assumed,exo,unknown (文献未声明实体化方式),true
 SP0144,SP0273,0.0,1.4007,true,false,false,measured,analytical,surf,strut,false
 SP0144,SP0282,0.0,3.4838,true,false,false,measured,analytical,surf,strut,false
-SP0144,SP0210,0.003,2.9759,true,false,false,measured,cited,surf,skeletal,true
-SP0144,SP0205,0.0102,4.3541,true,false,false,measured,cited,surf,skeletal,true
+SP0144,SP0309,0.0,6.5414,true,false,false,measured,analytical,surf,strut,false
+SP0144,SP0313,0.0,3.8393,true,false,false,measured,analytical,surf,strut,false
 SP0045,SP0145,0.0,2.7093,true,false,false,measured,measured,exo,surf,false
 SP0145,SP0275,0.0,2.3705,true,false,false,measured,analytical,surf,strut,false
 SP0145,SP0284,0.0,2.1477,true,false,false,measured,analytical,surf,strut,false
-SP0110,SP0145,0.0033,1.0393,true,false,false,measured,measured,endo,surf,false
+SP0145,SP0311,0.0,4.4811,true,false,false,measured,analytical,surf,strut,false
 SP0046,SP0146,0.0,1.3221,true,false,false,measured,measured,exo,surf,false
 SP0146,SP0221,0.0,3.7463,true,false,true,measured,assumed,surf,FG (graded),true
 SP0146,SP0224,0.0,2.9236,true,false,true,measured,assumed,surf,FG (graded),true
@@ -557,11 +562,12 @@ SP0156,SP0217,0.005,19.2117,true,false,true,measured,assumed,exo,unknown,true
 SP0156,SP0167,0.0084,0.3219,true,false,false,measured,measured,exo,endo,false
 SP0157,SP0273,0.0,0.7332,true,false,false,measured,analytical,surf,strut,false
 SP0157,SP0282,0.0,2.2372,true,false,false,measured,analytical,surf,strut,false
-SP0157,SP0210,0.003,1.8705,true,false,false,measured,cited,surf,skeletal,true
-SP0157,SP0205,0.0102,2.8655,true,false,false,measured,cited,surf,skeletal,true
+SP0157,SP0309,0.0,4.4447,true,false,false,measured,analytical,surf,strut,false
+SP0157,SP0313,0.0,2.4938,true,false,false,measured,analytical,surf,strut,false
 SP0045,SP0158,0.0001,1.7943,true,false,false,measured,measured,exo,surf,false
 SP0158,SP0275,0.0001,1.5391,true,false,false,measured,analytical,surf,strut,false
 SP0158,SP0284,0.0001,1.3712,true,false,false,measured,analytical,surf,strut,false
+SP0158,SP0311,0.0001,3.129,true,false,false,measured,analytical,surf,strut,false
 SP0046,SP0159,0.0003,1.0644,true,false,false,measured,measured,exo,surf,false
 SP0159,SP0221,0.0003,3.2195,true,false,true,measured,assumed,surf,FG (graded),true
 SP0159,SP0224,0.0003,2.4881,true,false,true,measured,assumed,surf,FG (graded),true
@@ -596,8 +602,8 @@ SP0057,SP0169,0.0074,0.8271,true,false,false,measured,measured,endo,exo,false
 SP0169,SP0253,0.0075,3.4659,true,false,true,measured,assumed,exo,unknown,true
 SP0170,SP0273,0.0002,2.7315,true,false,false,measured,analytical,surf,strut,false
 SP0170,SP0282,0.0002,5.9694,true,false,false,measured,analytical,surf,strut,false
-SP0170,SP0210,0.0032,5.1799,true,false,false,measured,cited,surf,skeletal,true
-SP0170,SP0205,0.0104,7.3222,true,false,false,measured,cited,surf,skeletal,true
+SP0170,SP0309,0.0002,10.7221,true,false,false,measured,analytical,surf,strut,false
+SP0170,SP0313,0.0002,6.522,true,false,false,measured,analytical,surf,strut,false
 SP0171,SP0205,0.0031,8.1301,true,false,false,measured,cited,surf,skeletal,true
 SP0171,SP0210,0.0041,5.7798,true,false,false,measured,cited,surf,skeletal,true
 SP0171,SP0273,0.0071,3.0938,true,false,false,measured,analytical,surf,strut,false
@@ -605,7 +611,7 @@ SP0171,SP0282,0.0071,6.646,true,false,false,measured,analytical,surf,strut,false
 SP0045,SP0172,0.0,4.0239,true,false,false,measured,measured,exo,surf,false
 SP0172,SP0275,0.0,3.5649,true,false,false,measured,analytical,surf,strut,false
 SP0172,SP0284,0.0,3.2632,true,false,false,measured,analytical,surf,strut,false
-SP0110,SP0172,0.0033,1.7621,true,false,false,measured,measured,endo,surf,false
+SP0172,SP0311,0.0,6.4235,true,false,false,measured,analytical,surf,strut,false
 SP0046,SP0173,0.0,2.0549,true,false,false,measured,measured,exo,surf,false
 SP0173,SP0221,0.0,5.2441,true,false,true,measured,assumed,surf,FG (graded),true
 SP0173,SP0224,0.0,4.1618,true,false,true,measured,assumed,surf,FG (graded),true
@@ -637,6 +643,14 @@ SP0181,SP0218,0.007,16.2549,true,false,true,stated,assumed,surf,unknown,true
 SP0181,SP0251,0.007,2.276,true,false,true,stated,assumed,surf,stochastic,true
 SP0181,SP0229,0.013,4.9087,true,false,true,stated,assumed,surf,unknown (文献未声明实体化方式),true
 SP0181,SP0244,0.013,1.2066,true,false,true,stated,assumed,surf,unknown (文献未声明实体化方式),true
+SP0125,SP0182,0.0049,5.6855,true,false,false,measured,stated,exo,surf,false
+SP0139,SP0182,0.0049,5.6855,true,false,false,measured,stated,exo,surf,false
+SP0058,SP0182,0.0065,2.0988,true,false,false,measured,stated,exo,surf,false
+SP0072,SP0182,0.0065,2.0988,true,false,false,measured,stated,exo,surf,false
+SP0125,SP0183,0.0049,8.1259,true,false,false,measured,stated,exo,surf,false
+SP0139,SP0183,0.0049,8.1259,true,false,false,measured,stated,exo,surf,false
+SP0058,SP0183,0.0065,3.23,true,false,false,measured,stated,exo,surf,false
+SP0072,SP0183,0.0065,3.23,true,false,false,measured,stated,exo,surf,false
 SP0184,SP0263,0.0014,5.827,true,false,true,stated,assumed,surf,strut,true
 SP0185,SP0263,0.0014,6.4115,true,false,true,stated,assumed,surf,strut,true
 SP0186,SP0267,0.0066,10.8267,true,false,true,stated,assumed,surf,strut,true
@@ -672,6 +686,10 @@ SP0203,SP0204,0.0,0.0619,false,false,false,stated,stated,surf,surf,true
 SP0006,SP0206,0.0091,0.5212,true,false,false,measured,cited,exo,skeletal,true
 SP0209,SP0253,0.0075,3.6448,true,false,true,cited,assumed,skeletal,unknown,true
 SP0209,SP0255,0.0075,3.6448,true,false,true,cited,assumed,skeletal,unknown (文献未声明实体化方式),true
+SP0091,SP0210,0.0028,5.1774,true,false,false,measured,cited,surf,skeletal,true
+SP0022,SP0210,0.003,1.77,true,false,false,measured,cited,surf,skeletal,true
+SP0077,SP0210,0.003,2.3552,true,false,false,measured,cited,surf,skeletal,true
+SP0105,SP0210,0.003,5.6391,true,false,false,measured,cited,surf,skeletal,true
 SP0110,SP0211,0.0046,0.2716,true,false,false,measured,cited,endo,skeletal,true
 SP0065,SP0212,0.0021,1.629,true,false,false,measured,cited,surf,skeletal,true
 SP0038,SP0212,0.0025,1.3452,true,false,false,measured,cited,surf,skeletal,true
@@ -836,15 +854,17 @@ SP0026,SP0290,0.0,0.8336,true,false,false,measured,analytical,surf,strut,false
 SP0040,SP0290,0.0,1.0771,true,false,false,measured,analytical,surf,strut,false
 SP0048,SP0290,0.0,0.4318,true,false,false,measured,analytical,exo,strut,false
 SP0291,SP0292,0.0146,0.529,false,false,false,measured,measured,strut,strut,true
+SP0291,SP0308,0.0151,32.55,false,false,false,measured,analytical,strut,strut,true
+SP0291,SP0312,0.0151,20.0125,false,false,false,measured,analytical,strut,strut,true
 SP0170,SP0292,0.0201,0.1136,true,false,false,measured,measured,surf,strut,true
 SP0273,SP0293,0.0,2.752,true,false,false,analytical,stated,strut,surf,false
 SP0282,SP0293,0.0,6.0077,true,false,false,analytical,stated,strut,surf,false
-SP0210,SP0293,0.003,5.2139,true,false,false,cited,stated,skeletal,surf,true
-SP0205,SP0293,0.0102,7.3679,true,false,false,cited,stated,skeletal,surf,true
+SP0293,SP0309,0.0,10.7865,true,false,false,stated,analytical,surf,strut,false
+SP0293,SP0313,0.0,6.5633,true,false,false,stated,analytical,surf,strut,false
 SP0045,SP0294,0.0,3.0814,true,false,false,measured,stated,exo,surf,false
 SP0275,SP0294,0.0,2.7085,true,false,false,analytical,stated,strut,surf,false
 SP0284,SP0294,0.0,2.4634,true,false,false,analytical,stated,strut,surf,false
-SP0110,SP0294,0.0033,1.2439,true,false,false,measured,stated,endo,surf,false
+SP0294,SP0311,0.0,5.0308,true,false,false,stated,analytical,surf,strut,false
 SP0046,SP0295,0.0,1.2983,true,false,false,measured,stated,exo,surf,false
 SP0221,SP0295,0.0,3.6976,true,true,true,assumed,stated,FG (graded),surf,true
 SP0224,SP0295,0.0,2.8833,true,true,true,assumed,stated,FG (graded),surf,true
@@ -859,12 +879,12 @@ SP0098,SP0297,0.0,0.6039,true,false,false,measured,stated,endo,surf,false
 SP0228,SP0297,0.0,6.7321,true,true,true,assumed,stated,unknown (文献未声明实体化方式),surf,true
 SP0273,SP0298,0.0,1.8295,true,false,false,analytical,stated,strut,surf,false
 SP0282,SP0298,0.0,4.2848,true,false,false,analytical,stated,strut,surf,false
-SP0210,SP0298,0.003,3.6861,true,false,false,cited,stated,skeletal,surf,true
-SP0205,SP0298,0.0102,5.3105,true,false,false,cited,stated,skeletal,surf,true
+SP0298,SP0309,0.0,7.8886,true,false,false,stated,analytical,surf,strut,false
+SP0298,SP0313,0.0,4.7037,true,false,false,stated,analytical,surf,strut,false
 SP0045,SP0299,0.0,2.2493,true,false,false,measured,stated,exo,surf,false
 SP0275,SP0299,0.0,1.9525,true,false,false,analytical,stated,strut,surf,false
 SP0284,SP0299,0.0,1.7573,true,false,false,analytical,stated,strut,surf,false
-SP0110,SP0299,0.0033,0.7864,true,false,false,measured,stated,endo,surf,false
+SP0299,SP0311,0.0,3.8013,true,false,false,stated,analytical,surf,strut,false
 SP0046,SP0300,0.0,0.9345,true,false,false,measured,stated,exo,surf,false
 SP0221,SP0300,0.0,2.954,true,true,true,assumed,stated,FG (graded),surf,true
 SP0224,SP0300,0.0,2.2687,true,true,true,assumed,stated,FG (graded),surf,true
@@ -879,12 +899,12 @@ SP0098,SP0302,0.0,0.467,true,false,false,measured,stated,endo,surf,false
 SP0228,SP0302,0.0,6.0722,true,true,true,assumed,stated,unknown (文献未声明实体化方式),surf,true
 SP0273,SP0303,0.0,0.5125,true,false,false,analytical,stated,strut,surf,false
 SP0282,SP0303,0.0,1.8248,true,false,false,analytical,stated,strut,surf,false
-SP0210,SP0303,0.003,1.5048,true,false,false,cited,stated,skeletal,surf,true
-SP0205,SP0303,0.0102,2.3731,true,false,false,cited,stated,skeletal,surf,true
+SP0303,SP0309,0.0,3.7512,true,false,false,stated,analytical,surf,strut,false
+SP0303,SP0313,0.0,2.0488,true,false,false,stated,analytical,surf,strut,false
 SP0045,SP0304,0.0,1.0524,true,false,false,measured,stated,exo,surf,false
 SP0275,SP0304,0.0,0.865,true,false,false,analytical,stated,strut,surf,false
 SP0284,SP0304,0.0,0.7417,true,false,false,analytical,stated,strut,surf,false
-SP0110,SP0304,0.0033,0.1284,true,false,false,measured,stated,endo,surf,false
+SP0304,SP0311,0.0,2.0328,true,false,false,stated,analytical,surf,strut,false
 SP0046,SP0305,0.0,0.5088,true,false,false,measured,stated,exo,surf,false
 SP0221,SP0305,0.0,2.0839,true,true,true,assumed,stated,FG (graded),surf,true
 SP0224,SP0305,0.0,1.5494,true,true,true,assumed,stated,FG (graded),surf,true
@@ -897,3 +917,12 @@ SP0048,SP0307,0.0,0.1222,true,false,false,measured,stated,exo,surf,false
 SP0097,SP0307,0.0,0.4736,true,false,false,measured,stated,endo,surf,false
 SP0098,SP0307,0.0,0.4736,true,false,false,measured,stated,endo,surf,false
 SP0228,SP0307,0.0,6.1042,true,true,true,assumed,stated,unknown (文献未声明实体化方式),surf,true
+SP0099,SP0308,0.0271,0.148,true,false,false,measured,analytical,exo,strut,false
+SP0292,SP0308,0.0297,50.2989,false,false,false,measured,analytical,strut,strut,true
+SP0045,SP0311,0.0,0.4776,true,false,false,measured,analytical,exo,strut,false
+SP0099,SP0312,0.0271,0.8329,true,false,false,measured,analytical,exo,strut,false
+SP0292,SP0312,0.0297,31.1287,false,false,false,measured,analytical,strut,strut,true
+SP0011,SP0315,0.0,2.8914,true,false,false,measured,analytical,surf,strut,false
+SP0023,SP0315,0.0,1.4004,true,false,false,measured,analytical,surf,strut,false
+SP0037,SP0315,0.0,3.8224,true,false,false,measured,analytical,surf,strut,false
+SP0045,SP0315,0.0,0.0086,true,false,false,measured,analytical,exo,strut,false
