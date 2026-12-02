@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""一页看懂点阵知识库（v4.3.3）：22 个构型的卡片墙 + 三条读法 + 三条曾答不了的事。
+"""一页看懂点阵知识库（v4.5）：22 个构型的卡片墙 + 三条读法 + 三条曾答不了的事。
 数据全部从 data/graph/*.csv 实时算，不写死任何数字。"""
 import os
 import numpy as np
@@ -80,6 +80,11 @@ N_NODE = (len(st) + len(sp) + len(te) + len(src)
           + len(pd.read_csv(os.path.join(G, "nodes_symmetry.csv")))
           + len(pd.read_csv(os.path.join(G, "nodes_ga_rule.csv"))))
 N_EDGE = sum(len(pd.read_csv(os.path.join(G, f))) for f in EDGE_FILES)
+# 跨变体边的构成现算（写死的 838/464 已随扩库过期）
+_cmp = pd.read_csv(os.path.join(G, "edges_comparable_at_rho.csv"))
+N_CMP = len(_cmp)
+N_CROSS = int(_cmp.cross_variant.sum())
+N_SCALAR = int(_cmp.scalar_only.sum())
 
 W, H = 14.6, 18.8
 fig = plt.figure(figsize=(W, H), dpi=100)
@@ -92,7 +97,7 @@ def fig_text(x, y, s, size, color="#12212f", weight="normal", ha="left", va="top
 
 # ---------------- 页头 ----------------
 fig_text(.045, .975, "点阵结构知识库 · 一页看懂", 26, weight="bold")
-fig_text(.045, .945, f"v4.3.3 ｜ {N_STRUCT} 种构型 · {N_SPEC} 条样件 · {N_SRC} 个来源 · {N_NODE} 节点 / {N_EDGE} 边 ｜ 每条数据都能追到具体文献与表",
+fig_text(.045, .945, f"v4.5 ｜ {N_STRUCT} 种构型 · {N_SPEC} 条样件 · {N_SRC} 个来源 · {N_NODE} 节点 / {N_EDGE} 边 ｜ 每条数据都能追到具体文献与表",
          11.6, "#5b6470")
 fig_text(.045, .921,
          "读法：每张卡片 = 一种构型。三个灯告诉你它能回答什么 —— ● 有 / ○ 无。   "
@@ -169,9 +174,9 @@ fig_text(.045, .132, "下面三条是这个库曾经「答不了」的问题：�
 
 BW = (X1 - X0 - 2 * .014) / 3
 block(X0, .036, BW, .085, "① 跨族「同密度谁更强」  （已补）",
-      ["新开 COMPARABLE_AT_RHO：838 对（跨构型 799）。",
+      [f"新开 COMPARABLE_AT_RHO：{N_CMP} 对（跨构型 {N_CROSS}）。",
        "孤岛构型 6→0，无跨族边 12→0。",
-       "但 464 对只有标量 E → 只比单轴，不比各向异性。"],
+       f"但 {N_SCALAR} 对只有标量 E → 只比单轴，不比各向异性。"],
       accent="#2f8a5b", bg="#f2faf5")
 block(X0 + BW + .014, .036, BW, .085, "② 疲劳寿命 / 循环数",
       ["5 张疲劳表只有 26 行有数值，", "且引用栏是本地 PDF 文件名，", "追不到文献 → 未入库。"])
