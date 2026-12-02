@@ -164,7 +164,17 @@ try:
     count_txt = f"{n_nodes} 节点 / {n_edges} 边"
 except Exception as exc:            # 库结构变了也别把整张表带崩
     count_txt = f"节点/边计数失败：{exc}"
-fig.text(.075, .965, f"点阵图知识库 · 健康检查（v4.3.3：{count_txt}）",
+# 跨变体边的构成也现算（838/464/332/506 这套数已随扩库过期）
+try:
+    _cmp = conn.execute(
+        "MATCH ()-[r:COMPARABLE_AT_RHO]->() RETURN r.scalar_only AS s, r.es_mismatch AS m, count(*) AS n"
+    ).get_as_df()
+    n_cmp = int(_cmp.n.sum())
+    n_scalar = int(_cmp[_cmp.s == True].n.sum())
+    n_esmis = int(_cmp[_cmp.m == True].n.sum())
+except Exception:
+    n_cmp, n_scalar, n_esmis = 0, 0, 0
+fig.text(.075, .965, f"点阵图知识库 · 健康检查（v4.4：{count_txt}）",
          fontsize=17, weight="bold", color="#12212f", va="top")
 _fc = {k: sum(1 for v in fam.values() if v == k) for k in ("TPMS", "桁架", "胞元", "随机")}
 fig.text(.075, .915,
@@ -177,8 +187,9 @@ fig.text(.075, .915,
          fontsize=10.4, color="#5b6470", va="top")
 
 fig.text(.135, .012,
-         "v4.3 已补跨变体边：MATCHED_AT_RHO 734 条不动，另开 COMPARABLE_AT_RHO 838 对（464 对只比标量 E）。"
-         "纠错稿把 Es 假设值挡在默认结果外：332 对含假设值，默认可用 506 对。只比标量的对不能拿去比各向异性。",
+         f"v4.4 跨变体边：COMPARABLE_AT_RHO {n_cmp} 对（{n_scalar} 对只比标量 E）。"
+         f"Es 假设值挡在默认结果外：{n_esmis} 对含假设值，默认可用 {n_cmp - n_esmis} 对。"
+         "要只比各向异性就看查询 13c（NOT scalar_only）。",
          fontsize=9.2, color="#2c5d3f", va="bottom")
 out = os.path.join(HERE, "figs", "health_dashboard.png")
 fig.savefig(out, dpi=118)
