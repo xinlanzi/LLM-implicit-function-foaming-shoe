@@ -176,7 +176,8 @@ QUERIES = {
           AND NOT s.es_assumed AND NOT s.extrapolated
         RETURN s.structure_id AS structure, s.variant AS variant, s.evidence AS evidence,
                round(s.rho,3) AS rho, round(t.En,4) AS E_over_Es,
-               round(t.zener,3) AS zener, round(t.aniso_ratio,2) AS E_max_over_min
+               round(t.zener,3) AS zener, round(t.aniso_ratio,2) AS E_max_over_min,
+               round(t.C11n,4) AS C11n_norm
         ORDER BY E_over_Es DESC
     """,
     "⑬b 被 ⑬ 排除掉的点（Es 假设值 / GA 区间外外推），单列出来便于复核": """
@@ -186,6 +187,17 @@ QUERIES = {
                s.es_source AS es_source, s.extrapolated AS extrapolated,
                round(t.En,4) AS E_over_Es
         ORDER BY structure, rho
+    """,
+    "⑬c 同 ⑬ 的 ρ 窗口，但只保留两端都有完整刚度张量的对（能比各向异性，不只比标量 E）": """
+        MATCH (a:Specimen)-[r:COMPARABLE_AT_RHO]->(b:Specimen)
+        WHERE NOT r.scalar_only AND NOT r.es_mismatch
+          AND NOT a.es_assumed AND NOT a.extrapolated
+          AND NOT b.es_assumed AND NOT b.extrapolated
+        RETURN a.structure_id AS s_a, a.variant AS var_a, round(a.rho,3) AS rho_a,
+               b.structure_id AS s_b, b.variant AS var_b, round(b.rho,3) AS rho_b,
+               round(r.den,3) AS E_gap_rel, r.cross_variant AS cross_variant,
+               r.material_mismatch AS mat_mismatch
+        ORDER BY r.den DESC LIMIT 15
     """,
     "⑭ 桁架层：解析解 / 实测 / 仿真 三类证据分开看": """
         MATCH (s:Specimen)-[:HAS_TENSOR]->(t:Tensor)

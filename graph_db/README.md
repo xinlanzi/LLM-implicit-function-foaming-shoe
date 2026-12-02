@@ -1055,3 +1055,18 @@ quality 分布：ok 240、low_rho_suspect 22、measured 18、rho_suspect 12。
 - `viz_health.py` 的构型数、族构成本来就是现算，加进 D_UNK 后自动变 22 种（TPMS 13 + 桁架 5 + 胞元 3 + 随机 1）。
 
 没动的：⑬ / ⑤b 的区分度（要不要给 ⑬ 默认加 `scalar_only=false`）还等你拍；疲劳层仍等引用补齐。
+
+---
+
+## 21. ⑬ 与 ⑬c 分场景（2026-12-02）
+
+`COMPARABLE_AT_RHO` 的 838 对里，464 对 `scalar_only=true`（至少一端没有完整 C，只能比标量 Es），
+374 对两端都有张量。两种读法都留，各自成一条查询，不改默认：
+
+- **⑬（默认，全量 838 对的口径）**：按 ρ 窗口列样件级 E/Es，新增一列 `C11n_norm`；
+  该列是 `None` 就表示这条样件只有标量 E、没有完整 C —— 读者一眼能看出"这个点能不能比各向异性"。
+- **⑬c（只比张量）**：走 `COMPARABLE_AT_RHO` 边，条件 `NOT scalar_only AND NOT es_mismatch`
+  且两端都非假设值/非外推，返回逐对 `den`（相对差）、`cross_variant`、`material_mismatch`。
+  这是"要各向异性就只看这条"的入口，不会和标量点混排。
+
+两条都不改数据、不改边，只是查询口径分家。
