@@ -837,3 +837,63 @@ SP0040,SP0290,0.0,1.0771,true,false,false,measured,analytical,surf,strut,false
 SP0048,SP0290,0.0,0.4318,true,false,false,measured,analytical,exo,strut,false
 SP0291,SP0292,0.0146,0.529,false,false,false,measured,measured,strut,strut,true
 SP0170,SP0292,0.0201,0.1136,true,false,false,measured,measured,surf,strut,true
+SP0273,SP0293,0.0,2.752,true,false,false,analytical,stated,strut,surf,false
+SP0282,SP0293,0.0,6.0077,true,false,false,analytical,stated,strut,surf,false
+SP0210,SP0293,0.003,5.2139,true,false,false,cited,stated,skeletal,surf,true
+SP0205,SP0293,0.0102,7.3679,true,false,false,cited,stated,skeletal,surf,true
+SP0045,SP0294,0.0,3.0814,true,false,false,measured,stated,exo,surf,false
+SP0275,SP0294,0.0,2.7085,true,false,false,analytical,stated,strut,surf,false
+SP0284,SP0294,0.0,2.4634,true,false,false,analytical,stated,strut,surf,false
+SP0110,SP0294,0.0033,1.2439,true,false,false,measured,stated,endo,surf,false
+SP0046,SP0295,0.0,1.2983,true,false,false,measured,stated,exo,surf,false
+SP0221,SP0295,0.0,3.6976,true,true,true,assumed,stated,FG (graded),surf,true
+SP0224,SP0295,0.0,2.8833,true,true,true,assumed,stated,FG (graded),surf,true
+SP0227,SP0295,0.0,4.8251,true,true,true,assumed,stated,unknown (文献只写 Diamond),surf,true
+SP0047,SP0296,0.0,0.5911,true,false,false,measured,stated,exo,surf,false
+SP0230,SP0296,0.0,4.0184,true,true,true,assumed,stated,unknown,surf,true
+SP0231,SP0296,0.0,3.4846,true,true,true,assumed,stated,unknown,surf,true
+SP0232,SP0296,0.0,3.5821,true,true,true,assumed,stated,unknown,surf,true
+SP0048,SP0297,0.0,0.2214,true,false,false,measured,stated,exo,surf,false
+SP0097,SP0297,0.0,0.6039,true,false,false,measured,stated,endo,surf,false
+SP0098,SP0297,0.0,0.6039,true,false,false,measured,stated,endo,surf,false
+SP0228,SP0297,0.0,6.7321,true,true,true,assumed,stated,unknown (文献未声明实体化方式),surf,true
+SP0273,SP0298,0.0,1.8295,true,false,false,analytical,stated,strut,surf,false
+SP0282,SP0298,0.0,4.2848,true,false,false,analytical,stated,strut,surf,false
+SP0210,SP0298,0.003,3.6861,true,false,false,cited,stated,skeletal,surf,true
+SP0205,SP0298,0.0102,5.3105,true,false,false,cited,stated,skeletal,surf,true
+SP0045,SP0299,0.0,2.2493,true,false,false,measured,stated,exo,surf,false
+SP0275,SP0299,0.0,1.9525,true,false,false,analytical,stated,strut,surf,false
+SP0284,SP0299,0.0,1.7573,true,false,false,analytical,stated,strut,surf,false
+SP0110,SP0299,0.0033,0.7864,true,false,false,measured,stated,endo,surf,false
+SP0046,SP0300,0.0,0.9345,true,false,false,measured,stated,exo,surf,false
+SP0221,SP0300,0.0,2.954,true,true,true,assumed,stated,FG (graded),surf,true
+SP0224,SP0300,0.0,2.2687,true,true,true,assumed,stated,FG (graded),surf,true
+SP0227,SP0300,0.0,3.9031,true,true,true,assumed,stated,unknown (文献只写 Diamond),surf,true
+SP0047,SP0301,0.0,0.4022,true,false,false,measured,stated,exo,surf,false
+SP0230,SP0301,0.0,3.4227,true,true,true,assumed,stated,unknown,surf,true
+SP0231,SP0301,0.0,2.9522,true,true,true,assumed,stated,unknown,surf,true
+SP0232,SP0301,0.0,3.0381,true,true,true,assumed,stated,unknown,surf,true
+SP0048,SP0302,0.0,0.1171,true,false,false,measured,stated,exo,surf,false
+SP0097,SP0302,0.0,0.467,true,false,false,measured,stated,endo,surf,false
+SP0098,SP0302,0.0,0.467,true,false,false,measured,stated,endo,surf,false
+SP0228,SP0302,0.0,6.0722,true,true,true,assumed,stated,unknown (文献未声明实体化方式),surf,true
+SP0273,SP0303,0.0,0.5125,true,false,false,analytical,stated,strut,surf,false
+SP0282,SP0303,0.0,1.8248,true,false,false,analytical,stated,strut,surf,false
+SP0210,SP0303,0.003,1.5048,true,false,false,cited,stated,skeletal,surf,true
+SP0205,SP0303,0.0102,2.3731,true,false,false,cited,stated,skeletal,surf,true
+SP0045,SP0304,0.0,1.0524,true,false,false,measured,stated,exo,surf,false
+SP0275,SP0304,0.0,0.865,true,false,false,analytical,stated,strut,surf,false
+SP0284,SP0304,0.0,0.7417,true,false,false,analytical,stated,strut,surf,false
+SP0110,SP0304,0.0033,0.1284,true,false,false,measured,stated,endo,surf,false
+SP0046,SP0305,0.0,0.5088,true,false,false,measured,stated,exo,surf,false
+SP0221,SP0305,0.0,2.0839,true,true,true,assumed,stated,FG (graded),surf,true
+SP0224,SP0305,0.0,1.5494,true,true,true,assumed,stated,FG (graded),surf,true
+SP0227,SP0305,0.0,2.8241,true,true,true,assumed,stated,unknown (文献只写 Diamond),surf,true
+SP0047,SP0306,0.0,0.2688,true,false,false,measured,stated,exo,surf,false
+SP0230,SP0306,0.0,3.0019,true,true,true,assumed,stated,unknown,surf,true
+SP0231,SP0306,0.0,2.5762,true,true,true,assumed,stated,unknown,surf,true
+SP0232,SP0306,0.0,2.6539,true,true,true,assumed,stated,unknown,surf,true
+SP0048,SP0307,0.0,0.1222,true,false,false,measured,stated,exo,surf,false
+SP0097,SP0307,0.0,0.4736,true,false,false,measured,stated,endo,surf,false
+SP0098,SP0307,0.0,0.4736,true,false,false,measured,stated,endo,surf,false
+SP0228,SP0307,0.0,6.1042,true,true,true,assumed,stated,unknown (文献未声明实体化方式),surf,true

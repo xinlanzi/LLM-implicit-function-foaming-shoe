@@ -54,6 +54,8 @@ ES_META = {
                         "handbook_assumed"),
     "SRC_MEND_2022DIAMOND": ("assumed（110 GPa，原文未给）", "true",
                              "assumed_bulk_110_GPa"),
+    "SRC_ADEM2025": ("stated（原文声明 Es=2100 MPa, RGD720）", "false",
+                     "stated_solid_2100_MPa"),
 }
 RHO_TOL = 0.03          # 同密度配对允许的最大密度差
 
@@ -238,6 +240,22 @@ SOURCES = [
                "(2) 原文未给母材 E_s，入库时按 Ti6Al4V 块体 110 GPa 代入（假设值，非原文），"
                "故 En 的解释力弱于 Metals 2024；"
                "(3) 未给母材 σ_s，sigma_norm 留空；无完整 C 张量。")),
+    dict(id="SRC_ADEM2025",
+         title="Ozdemir et al., An Integrated MATLAB Code for Homogenization-Based Topology Optimization "
+               "(Adv. Eng. Mater. 2025, Table 2)",
+         url="https://doi.org/10.1002/adem.202402567",
+         doi="10.1002/adem.202402567",
+         kind="literature table / FE homogenization fit",
+         evidence_type="literature",
+         method=("单胞 FE 均质化（法向 1%、剪切 0.5% 应变，非周期边界），材料 RGD720 Es=2100 MPa, nu=0.42；"
+                 "C_ij 按 ρ 用二次式拟合：C_ij = p1·ρ² + p2·ρ + p3"),
+         verified_experiment="false",
+         note=("以原文 Table 2 二次式在 ρ=0.10/0.20/0.30/0.40/0.50 上求值，得 D / Gyroid / P 三种 sheet-TPMS "
+               "的完整立方刚度张量（15 条）。必须知道的三点："
+               "(1) 这是**对原文拟合式求值**，不是原文逐条报告的点，ref_string 标 'fit_eval'；"
+               "(2) 母材是 RGD720 光敏树脂（Es=2100 MPa、nu=0.42），与库内 Ti6Al4V（nu≈0.3）母材不同，"
+               "En/Cn 虽已按各自 Es 归一，但泊松比差异会带来几个百分点的系统偏差；"
+               "(3) 因此这批点只用来补「库内缺完整 C 的构型」这一格，不与一手实测混算。")),
 ]
 
 
@@ -411,6 +429,16 @@ def load_rows():
                     r.setdefault(k, None)
                 for k in ("specimen_name", "test_type"):
                     r.setdefault(k, "")
+                rows.append(r)
+
+    # v4.4：补「库内只有标量 E、没有完整 C」的构型。ADEM 2025 Table 2 给了 D/Gyroid/P 的
+    # 立方刚度张量随 ρ 的二次拟合式，按 ρ=0.1..0.5 求值入库；标 'fit_eval'，不当一手实测用。
+    adem = os.path.join(HERE, "data", "adem2025_tpms_c.csv")
+    if os.path.exists(adem):
+        with open(adem, encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                r["rho_knot"] = None
+                r.setdefault("specimen_name", "")
                 rows.append(r)
 
     for r in rows:
