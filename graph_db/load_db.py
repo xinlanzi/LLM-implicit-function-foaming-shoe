@@ -213,7 +213,8 @@ QUERIES = {
         WHERE s.source = 'SRC_METALS2024' AND s.sea_j_per_g IS NOT NULL
         RETURN s.specimen_name AS specimen, s.cell_mm AS cell_mm, round(s.rho,4) AS rho,
                s.f_max_kn AS f_max_kn, s.sigma_y_mpa AS sigma_max_MPa,
-               round(s.sea_j_per_g,2) AS sea_j_per_g, s.sea_strain_from AS strain_from
+               round(s.sea_j_per_g,2) AS sea_j_per_g, s.sea_strain_from AS strain_from,
+               s.sea_rho_basis AS rho_basis, s.sea_integral_to AS integral_to
         ORDER BY s.cell_mm, s.rho
     """,
     "⑪ 规则 → 构型 / 来源（走两条新边）": """
