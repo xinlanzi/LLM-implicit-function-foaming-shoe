@@ -146,6 +146,7 @@ for i, s in enumerate(ORDER):
              va="center", fontsize=8.2, color="#8b1a1a",
              weight="bold" if deg[s] == 0 else "normal")
 axd.set_xlabel("同 ρ 跨构型配对里的伙伴构型数", fontsize=9)
+axd.set_xlim(0, max(deg.values()) * 1.42 + 1.0)   # 右侧留出 "20 跨族 8" 这类标注的位置
 axd.set_title("D  连通性：橙=只有同族配对（跨族 0）  红=完全孤立", fontsize=11.5, loc="left")
 axd.grid(axis="x", alpha=.25)
 axd.axhline(len(TRUSS) - .5, color="#c0392b", lw=1.6)
@@ -164,7 +165,19 @@ try:
     count_txt = f"{n_nodes} 节点 / {n_edges} 边"
 except Exception as exc:            # 库结构变了也别把整张表带崩
     count_txt = f"节点/边计数失败：{exc}"
-fig.text(.075, .965, f"点阵图知识库 · 健康检查（v4.3：{count_txt}）",
+# 跨变体边的构成也现算（838/464/332/506 这套数已随扩库过期）
+try:
+    _cmp = conn.execute(
+        "MATCH ()-[r:COMPARABLE_AT_RHO]->() RETURN r.scalar_only AS s, r.es_mismatch AS m, count(*) AS n"
+    ).get_as_df()
+    n_cmp = int(_cmp.n.sum())
+    n_scalar = int(_cmp[_cmp.s == True].n.sum())
+    n_esmis = int(_cmp[_cmp.m == True].n.sum())
+    # 默认可用 = 既非 scalar_only 又非 es_mismatch；两个标记有重叠，不能拿总数相减
+    n_default = int(_cmp[(_cmp.s == False) & (_cmp.m == False)].n.sum())
+except Exception:
+    n_cmp, n_scalar, n_esmis, n_default = 0, 0, 0, 0
+fig.text(.075, .965, f"点阵图知识库 · 健康检查（v4.5：{count_txt}）",
          fontsize=17, weight="bold", color="#12212f", va="top")
 _fc = {k: sum(1 for v in fam.values() if v == k) for k in ("TPMS", "桁架", "胞元", "随机")}
 fig.text(.075, .915,
@@ -177,8 +190,9 @@ fig.text(.075, .915,
          fontsize=10.4, color="#5b6470", va="top")
 
 fig.text(.135, .012,
-         "v4.3 已补跨变体边：MATCHED_AT_RHO 734 条不动，另开 COMPARABLE_AT_RHO 838 对（464 对只比标量 E）。"
-         "纠错稿把 Es 假设值挡在默认结果外：332 对含假设值，默认可用 506 对。只比标量的对不能拿去比各向异性。",
+         f"v4.5 跨变体边：COMPARABLE_AT_RHO {n_cmp} 对（{n_scalar} 对只比标量 E）。"
+         f"es_mismatch {n_esmis} 对、与 scalar_only 有重叠，两者都排除后默认可用 {n_default} 对。"
+         "要只比各向异性就看查询 13c（NOT scalar_only）。",
          fontsize=9.2, color="#2c5d3f", va="bottom")
 out = os.path.join(HERE, "figs", "health_dashboard.png")
 fig.savefig(out, dpi=118)

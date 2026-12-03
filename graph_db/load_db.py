@@ -24,6 +24,7 @@ DDL = [
         material STRING, am_process STRING, ref_string STRING, e_star_mpa DOUBLE,
         es_source STRING, es_assumed BOOL, es_basis STRING, graded_approx BOOL, entity_unknown BOOL,
         extrapolated BOOL,
+        sea_j_per_g DOUBLE, sea_strain_from STRING, sea_rho_basis STRING, sea_integral_to STRING, f_max_kn DOUBLE,
         quality STRING, PRIMARY KEY (id))""",
     """CREATE NODE TABLE GA_Rule(id STRING, structure STRING, source_id STRING, label STRING,
         C_E DOUBLE, n_E DOUBLE, C_sigma DOUBLE, m_sigma DOUBLE, rho_min DOUBLE, rho_max DOUBLE,
@@ -176,7 +177,8 @@ QUERIES = {
           AND NOT s.es_assumed AND NOT s.extrapolated
         RETURN s.structure_id AS structure, s.variant AS variant, s.evidence AS evidence,
                round(s.rho,3) AS rho, round(t.En,4) AS E_over_Es,
-               round(t.zener,3) AS zener, round(t.aniso_ratio,2) AS E_max_over_min
+               round(t.zener,3) AS zener, round(t.aniso_ratio,2) AS E_max_over_min,
+               round(t.C11n,4) AS C11n_norm
         ORDER BY E_over_Es DESC
     """,
     "⑬b 被 ⑬ 排除掉的点（Es 假设值 / GA 区间外外推），单列出来便于复核": """
@@ -187,6 +189,17 @@ QUERIES = {
                round(t.En,4) AS E_over_Es
         ORDER BY structure, rho
     """,
+    "⑬c 同 ⑬ 的 ρ 窗口，但只保留两端都有完整刚度张量的对（能比各向异性，不只比标量 E）": """
+        MATCH (a:Specimen)-[r:COMPARABLE_AT_RHO]->(b:Specimen)
+        WHERE NOT r.scalar_only AND NOT r.es_mismatch
+          AND NOT a.es_assumed AND NOT a.extrapolated
+          AND NOT b.es_assumed AND NOT b.extrapolated
+        RETURN a.structure_id AS s_a, a.variant AS var_a, round(a.rho,3) AS rho_a,
+               b.structure_id AS s_b, b.variant AS var_b, round(b.rho,3) AS rho_b,
+               round(r.den,3) AS E_gap_rel, r.cross_variant AS cross_variant,
+               r.material_mismatch AS mat_mismatch
+        ORDER BY r.den DESC LIMIT 15
+    """,
     "⑭ 桁架层：解析解 / 实测 / 仿真 三类证据分开看": """
         MATCH (s:Specimen)-[:HAS_TENSOR]->(t:Tensor)
         WHERE s.variant = 'strut'
@@ -194,6 +207,15 @@ QUERIES = {
                count(s) AS n_specimen, round(min(s.rho),3) AS rho_lo,
                round(max(s.rho),3) AS rho_hi, round(max(t.En),4) AS max_E_over_Es
         ORDER BY evidence, structure
+    """,
+    "⑮ Metals 2024 比吸能 SEA（J/g）：按胞元尺寸与密度排序": """
+        MATCH (s:Specimen)
+        WHERE s.source = 'SRC_METALS2024' AND s.sea_j_per_g IS NOT NULL
+        RETURN s.specimen_name AS specimen, s.cell_mm AS cell_mm, round(s.rho,4) AS rho,
+               s.f_max_kn AS f_max_kn, s.sigma_y_mpa AS sigma_max_MPa,
+               round(s.sea_j_per_g,2) AS sea_j_per_g, s.sea_strain_from AS strain_from,
+               s.sea_rho_basis AS rho_basis, s.sea_integral_to AS integral_to
+        ORDER BY s.cell_mm, s.rho
     """,
     "⑪ 规则 → 构型 / 来源（走两条新边）": """
         MATCH (g:GA_Rule)-[:GA_APPLIES_TO]->(st:Structure)

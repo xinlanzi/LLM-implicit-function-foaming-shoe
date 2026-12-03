@@ -225,7 +225,7 @@ SP0223,Gyroid
 SP0224,Gyroid
 SP0225,D
 SP0226,Voronoi (stochastic)
-SP0227,D
+SP0227,D_UNK
 SP0228,Gyroid
 SP0229,Gyroid
 SP0230,Octahedral cell
@@ -257,7 +257,7 @@ SP0255,Gyroid
 SP0256,Kelvin cell (open)
 SP0257,Gyroid
 SP0258,Gyroid
-SP0259,D
+SP0259,D_UNK
 SP0260,Voronoi (stochastic)
 SP0261,Diamond (strut lattice)
 SP0262,Diamond (strut lattice)
@@ -291,3 +291,26 @@ SP0289,Kelvin cell (open)
 SP0290,Kelvin cell (open)
 SP0291,BCC (body-centered cubic)
 SP0292,FCC (face-centered cubic)
+SP0293,D
+SP0294,D
+SP0295,D
+SP0296,D
+SP0297,D
+SP0298,Gyroid
+SP0299,Gyroid
+SP0300,Gyroid
+SP0301,Gyroid
+SP0302,Gyroid
+SP0303,P
+SP0304,P
+SP0305,P
+SP0306,P
+SP0307,P
+SP0308,Diamond (strut lattice)
+SP0309,Diamond (strut lattice)
+SP0310,Diamond (strut lattice)
+SP0311,Diamond (strut lattice)
+SP0312,Kelvin cell (open)
+SP0313,Kelvin cell (open)
+SP0314,Kelvin cell (open)
+SP0315,Kelvin cell (open)
