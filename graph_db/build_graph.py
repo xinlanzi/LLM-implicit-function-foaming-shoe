@@ -208,11 +208,18 @@ SOURCES = [
                  "design rho 10-50%; quasi-static compression 2 mm/min; modulus from 2D DIC (Ncorr), "
                  "rho actual from mass fraction (Table 3); Es=110 GPa taken from the authors' ref [39]"),
          verified_experiment="true",
-         note=("逐行转录原文 Table 3（实测相对密度）+ Table 4（E_DIC / sigma_max / SEA），共 10 个试件。"
-               "三条口径须知：(1) sigma 记的是首层失效峰值应力，不是屈服强度，故 test_type 里注明；"
-               "(2) 原文未给母材压缩强度 sigma_s，所以 sigma_norm 留空，不拿别处的 sigma_s 凑；"
+         note=("逐行转录原文 Table 3（实测相对密度 ρ）+ Table 4（E_DIC / σ_max / F_max / SEA_m），共 10 个试件。"
+               "SEA_m [J/g] 取自 Table 4（Figure 9 为同一批数据的柱状图）；Table 6 是 Gibson–Ashby 常数表，"
+               "与本字段无关。三条口径须知：(1) σ 记的是首层失效峰值应力，不是屈服强度，故 test_type 里注明；"
+               "(2) 原文未给母材压缩强度 σ_s，所以 sigma_norm 留空，不拿别处的 σ_s 凑；"
                "(3) 无完整 C 张量，Tensor 层只有 En。变体记 'skeletal'（ASLI 单侧实体），"
-               "与 Penn 的 surf/endo/exo 口径不同，不可直接当作同一实体化方式。")),
+               "与 Penn 的 surf/endo/exo 口径不同，不可直接当作同一实体化方式。"
+               "应变来源 sea_strain_from：判据是相对密度——10% 相对密度两档（3 mm_10%、4 mm_10%）由引伸计（UTM）"
+               "测应变，其余有值行由数字图像相关（DIC）测；不是按胞元尺寸划分。"
+               "重复试件：Table 5 中 3 mm_40%、4 mm_40% 各有两次重复，Table 4 统一取 _2"
+               "（3 mm: E=13175 MPa, σ=200.79 MPa；4 mm: E=12955 MPa, σ=197.79 MPa），"
+               "_1 分别为 13192/198 与 11301/197，未入库。"
+               "4 mm_20% 原文未失效，SEA 整行留空。v4.6 补录。")),
     dict(id="SRC_USER_LIT133",
          title="用户提供的文献汇编表 modulus-yield.xlsx（133 行 / 105 篇引用，含 ρ、E、E_s、σy、σ_s）",
          url="",
@@ -478,7 +485,8 @@ def load_rows():
     for r in rows:
         for k in ("rho", "level_set", "C11", "C12", "C22", "C13", "C33", "C44", "C55", "C66",
                   "zener", "Es_pa", "t_over_L", "E", "wall_mm", "cell_mm", "porosity_pct",
-                  "E_star_MPa", "sigma_y_MPa", "sigma_s_pa", "strut_d_over_L"):
+                  "E_star_MPa", "sigma_y_MPa", "sigma_s_pa", "strut_d_over_L",
+                  "sea_j_per_g", "f_max_kn"):
             if k not in r:
                 r[k] = None          # 文献汇编只有单轴数据，C 张量列整列缺省
             else:
@@ -593,6 +601,11 @@ def build():
                                           and str(r.get("lattice_raw") or "").strip() in ("Diamond", "D")))
                                  else "false",
             extrapolated=r.get("extrapolated") or "false",
+            sea_j_per_g=r.get("sea_j_per_g"),
+            sea_strain_from=r.get("sea_strain_from") or "",
+            sea_rho_basis=r.get("sea_rho_basis") or "",
+            sea_integral_to=r.get("sea_integral_to") or "",
+            f_max_kn=r.get("f_max_kn"),
             quality=r.get("quality_hint") or quality))
         tensors.append(dict(
             id=ten_id, specimen_id=spec_id, symmetry=sym, evidence=r["evidence"],
@@ -788,6 +801,7 @@ def build():
                "specimen_name", "sigma_y_mpa", "sigma_norm", "topology", "strut_d_over_L",
                "rho_source", "material", "am_process", "ref_string", "e_star_mpa",
                "es_source", "es_assumed", "es_basis", "graded_approx", "entity_unknown", "extrapolated",
+               "sea_j_per_g", "sea_strain_from", "sea_rho_basis", "sea_integral_to", "f_max_kn",
                "quality"], specimens)
     write_csv(os.path.join(OUT, "nodes_tensor.csv"),
               ["id", "specimen_id", "symmetry", "evidence", "C11n", "C12n", "C44n", "C13n", "C33n",

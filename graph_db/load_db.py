@@ -24,6 +24,7 @@ DDL = [
         material STRING, am_process STRING, ref_string STRING, e_star_mpa DOUBLE,
         es_source STRING, es_assumed BOOL, es_basis STRING, graded_approx BOOL, entity_unknown BOOL,
         extrapolated BOOL,
+        sea_j_per_g DOUBLE, sea_strain_from STRING, sea_rho_basis STRING, sea_integral_to STRING, f_max_kn DOUBLE,
         quality STRING, PRIMARY KEY (id))""",
     """CREATE NODE TABLE GA_Rule(id STRING, structure STRING, source_id STRING, label STRING,
         C_E DOUBLE, n_E DOUBLE, C_sigma DOUBLE, m_sigma DOUBLE, rho_min DOUBLE, rho_max DOUBLE,
@@ -206,6 +207,15 @@ QUERIES = {
                count(s) AS n_specimen, round(min(s.rho),3) AS rho_lo,
                round(max(s.rho),3) AS rho_hi, round(max(t.En),4) AS max_E_over_Es
         ORDER BY evidence, structure
+    """,
+    "⑮ Metals 2024 比吸能 SEA（J/g）：按胞元尺寸与密度排序": """
+        MATCH (s:Specimen)
+        WHERE s.source = 'SRC_METALS2024' AND s.sea_j_per_g IS NOT NULL
+        RETURN s.specimen_name AS specimen, s.cell_mm AS cell_mm, round(s.rho,4) AS rho,
+               s.f_max_kn AS f_max_kn, s.sigma_y_mpa AS sigma_max_MPa,
+               round(s.sea_j_per_g,2) AS sea_j_per_g, s.sea_strain_from AS strain_from,
+               s.sea_rho_basis AS rho_basis, s.sea_integral_to AS integral_to
+        ORDER BY s.cell_mm, s.rho
     """,
     "⑪ 规则 → 构型 / 来源（走两条新边）": """
         MATCH (g:GA_Rule)-[:GA_APPLIES_TO]->(st:Structure)
