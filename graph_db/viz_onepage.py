@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""一页看懂点阵知识库（v4.3）：21 个构型的卡片墙 + 三条读法 + 三条曾答不了的事。
+"""一页看懂点阵知识库（v4.5）：22 个构型的卡片墙 + 三条读法 + 三条曾答不了的事。
 数据全部从 data/graph/*.csv 实时算，不写死任何数字。"""
 import os
 import numpy as np
@@ -40,7 +40,7 @@ for sid, g in m.groupby("structure_id"):
     ev = g.evidence.value_counts().to_dict()
     srcs = set(g.source)
     rows.append(dict(
-        id=sid, zh=s0.zh_name, fam=s0.family,
+        id=sid, zh=s0["zh_name"], fam=s0["family"], disp=str(s0["name"]),
         n=len(g), C=int(g.C11n.notna().sum()), sig=int(g.sigma_norm.notna().sum()),
         exp=int(ev.get("experiment", 0)), sim=int(ev.get("simulation", 0)),
         lit=int(ev.get("literature", 0)), an=int(ev.get("analytical", 0)),
@@ -49,7 +49,8 @@ for sid, g in m.groupby("structure_id"):
 ORDER = (["Gyroid", "D", "P", "IWP", "Neovius", "FRD", "Lidinoid", "S", "F", "K", "OCTO", "W", "Y"] +
          ["Octet-truss", "Kelvin cell (open)", "Diamond (strut lattice)",
           "BCC (body-centered cubic)", "FCC (face-centered cubic)"] +
-         ["Octahedral cell", "Rhombic dodecahedron", "Voronoi (stochastic)"])
+         ["Octahedral cell", "Rhombic dodecahedron", "Voronoi (stochastic)",
+          "D_UNK"])
 D = {r["id"]: r for r in rows}
 
 
@@ -79,6 +80,11 @@ N_NODE = (len(st) + len(sp) + len(te) + len(src)
           + len(pd.read_csv(os.path.join(G, "nodes_symmetry.csv")))
           + len(pd.read_csv(os.path.join(G, "nodes_ga_rule.csv"))))
 N_EDGE = sum(len(pd.read_csv(os.path.join(G, f))) for f in EDGE_FILES)
+# 跨变体边的构成现算（写死的 838/464 已随扩库过期）
+_cmp = pd.read_csv(os.path.join(G, "edges_comparable_at_rho.csv"))
+N_CMP = len(_cmp)
+N_CROSS = int(_cmp.cross_variant.sum())
+N_SCALAR = int(_cmp.scalar_only.sum())
 
 W, H = 14.6, 18.8
 fig = plt.figure(figsize=(W, H), dpi=100)
@@ -91,7 +97,7 @@ def fig_text(x, y, s, size, color="#12212f", weight="normal", ha="left", va="top
 
 # ---------------- 页头 ----------------
 fig_text(.045, .975, "点阵结构知识库 · 一页看懂", 26, weight="bold")
-fig_text(.045, .945, f"v4.3 ｜ {N_STRUCT} 种构型 · {N_SPEC} 条样件 · {N_SRC} 个来源 · {N_NODE} 节点 / {N_EDGE} 边 ｜ 每条数据都能追到具体文献与表",
+fig_text(.045, .945, f"v4.5 ｜ {N_STRUCT} 种构型 · {N_SPEC} 条样件 · {N_SRC} 个来源 · {N_NODE} 节点 / {N_EDGE} 边 ｜ 每条数据都能追到具体文献与表",
          11.6, "#5b6470")
 fig_text(.045, .921,
          "读法：每张卡片 = 一种构型。三个灯告诉你它能回答什么 —— ● 有 / ○ 无。   "
@@ -99,12 +105,12 @@ fig_text(.045, .921,
          9.6, "#2b3947")
 
 # ---------------- 卡片墙 ----------------
-NX, NY = 3, 7
+NX, NY = 3, 8
 X0, X1 = .045, .955
 TOP = .885
 CW = (X1 - X0 - (NX - 1) * .016) / NX
-CH = .0925
-VGAP = .0115
+VGAP = .0105
+CH = (.885 - .150 - (NY - 1) * VGAP) / NY
 
 for k, sid in enumerate(ORDER):
     r = D[sid]
@@ -121,30 +127,30 @@ for k, sid in enumerate(ORDER):
 
     tx = x + .018
     # 名称
-    name = r["id"] if len(r["id"]) < 24 else r["id"][:23] + "…"
-    fig_text(tx, y + CH - .011, name, 10.4, weight="bold")
-    fig_text(x + CW - .012, y + CH - .012, FAM_SHORT[r["fam"]], 8.2, col, ha="right")
+    name = r["disp"] if len(r["disp"]) <= 26 else r["disp"][:25] + "…"
+    fig_text(tx, y + CH - .0105, name, 10.4, weight="bold")
+    fig_text(x + CW - .012, y + CH - .0115, FAM_SHORT[r["fam"]], 8.2, col, ha="right")
     # 中文描述
     zh = r["zh"] if len(r["zh"]) <= 26 else r["zh"][:25] + "…"
-    fig_text(tx, y + CH - .030, zh, 8.1, "#7b8791")
+    fig_text(tx, y + CH - .0278, zh, 8.1, "#7b8791")
     # 数量与来源构成
     seg = []
     if r["sim"]: seg.append(f"仿真 {r['sim']}")
     if r["lit"]: seg.append(f"文献 {r['lit']}")
     if r["exp"]: seg.append(f"实测 {r['exp']}")
     if r["an"]: seg.append(f"解析 {r['an']}")
-    fig_text(tx, y + CH - .048, f"{r['n']} 条｜" + " · ".join(seg), 8.2, "#2b3947")
+    fig_text(tx, y + CH - .0445, f"{r['n']} 条｜" + " · ".join(seg), 8.2, "#2b3947")
     # 三个灯
-    yy = y + CH - .068
+    yy = y + CH - .0615
     for idx, (on, lab) in enumerate(((r["C"] > 0, "刚度张量"), (r["sig"] > 0, "强度"),
                                      (r["exp"] > 0, "实测"))):
         cx = tx + idx * .093
         fig_text(cx, yy, "●", 10.5, "#2f8a5b" if on else "#cfd8df")
         fig_text(cx + .014, yy - .0005, lab, 8.0, "#2b3947" if on else "#a4afb9")
     # 密度区间 + 等级
-    fig_text(tx, y + .011, f"ρ {r['lo']:.2f}–{r['hi']:.2f}", 7.9, "#7b8791")
+    fig_text(tx, y + .008, f"ρ {r['lo']:.2f}–{r['hi']:.2f}", 7.9, "#7b8791")
     g, gcol = grade(r)
-    fig_text(x + CW - .012, y + .011, g, 8.3, gcol, weight="bold", ha="right")
+    fig_text(x + CW - .012, y + .008, g, 8.3, gcol, weight="bold", ha="right")
 
 # ---------------- 底部：答不了的三件事 ----------------
 BY = .118
@@ -168,9 +174,9 @@ fig_text(.045, .132, "下面三条是这个库曾经「答不了」的问题：�
 
 BW = (X1 - X0 - 2 * .014) / 3
 block(X0, .036, BW, .085, "① 跨族「同密度谁更强」  （已补）",
-      ["新开 COMPARABLE_AT_RHO：838 对（跨构型 799）。",
+      [f"新开 COMPARABLE_AT_RHO：{N_CMP} 对（跨构型 {N_CROSS}）。",
        "孤岛构型 6→0，无跨族边 12→0。",
-       "但 464 对只有标量 E → 只比单轴，不比各向异性。"],
+       f"但 {N_SCALAR} 对只有标量 E → 只比单轴，不比各向异性。"],
       accent="#2f8a5b", bg="#f2faf5")
 block(X0 + BW + .014, .036, BW, .085, "② 疲劳寿命 / 循环数",
       ["5 张疲劳表只有 26 行有数值，", "且引用栏是本地 PDF 文件名，", "追不到文献 → 未入库。"])

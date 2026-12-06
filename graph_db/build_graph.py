@@ -54,6 +54,10 @@ ES_META = {
                         "handbook_assumed"),
     "SRC_MEND_2022DIAMOND": ("assumed（110 GPa，原文未给）", "true",
                              "assumed_bulk_110_GPa"),
+    "SRC_ADEM2025": ("stated（原文声明 Es=2100 MPa, RGD720）", "false",
+                     "stated_solid_2100_MPa"),
+    "SRC_MOLAVI2021": ("analytical（C/Es 无量纲，Es=1）", "false",
+                       "dimensionless_Es_1"),
 }
 RHO_TOL = 0.03          # 同密度配对允许的最大密度差
 
@@ -116,6 +120,13 @@ OTHER_META = {
         rho_formula="文献实测 ρ（EBM 实测，含杆胀大）",
         note=("连接度 Z=4 的开孔杆网络，与 TPMS 的 D 曲面是两回事，勿混。"
               "都灵理工 DoE1 的 12 组 EBM Ti6Al4V 实测（E、UCS），无母材 σs")),
+    "D_UNK": dict(
+        zh="D（实体未定：文献只写 Diamond，判不出曲面还是杆系）", family="其他胞元",
+        regime="unknown (surface or strut)", eq="无（原文只写 Diamond，未给几何定义）",
+        rho_formula="文献实测 ρ（未给几何式）",
+        note=("汇编里 2 行只写 Diamond，没有曲面/杆系的判据，也没有 C 张量。"
+              "单独建节点是为了不把它们塞进 TPMS 的 D 面：拓扑上分开，"
+              "不再虚增 D 的 n_specimen；语义上保持 entity_unknown=true")),
 }
 
 SOURCES = [
@@ -197,11 +208,18 @@ SOURCES = [
                  "design rho 10-50%; quasi-static compression 2 mm/min; modulus from 2D DIC (Ncorr), "
                  "rho actual from mass fraction (Table 3); Es=110 GPa taken from the authors' ref [39]"),
          verified_experiment="true",
-         note=("逐行转录原文 Table 3（实测相对密度）+ Table 4（E_DIC / sigma_max / SEA），共 10 个试件。"
-               "三条口径须知：(1) sigma 记的是首层失效峰值应力，不是屈服强度，故 test_type 里注明；"
-               "(2) 原文未给母材压缩强度 sigma_s，所以 sigma_norm 留空，不拿别处的 sigma_s 凑；"
+         note=("逐行转录原文 Table 3（实测相对密度 ρ）+ Table 4（E_DIC / σ_max / F_max / SEA_m），共 10 个试件。"
+               "SEA_m [J/g] 取自 Table 4（Figure 9 为同一批数据的柱状图）；Table 6 是 Gibson–Ashby 常数表，"
+               "与本字段无关。三条口径须知：(1) σ 记的是首层失效峰值应力，不是屈服强度，故 test_type 里注明；"
+               "(2) 原文未给母材压缩强度 σ_s，所以 sigma_norm 留空，不拿别处的 σ_s 凑；"
                "(3) 无完整 C 张量，Tensor 层只有 En。变体记 'skeletal'（ASLI 单侧实体），"
-               "与 Penn 的 surf/endo/exo 口径不同，不可直接当作同一实体化方式。")),
+               "与 Penn 的 surf/endo/exo 口径不同，不可直接当作同一实体化方式。"
+               "应变来源 sea_strain_from：判据是相对密度——10% 相对密度两档（3 mm_10%、4 mm_10%）由引伸计（UTM）"
+               "测应变，其余有值行由数字图像相关（DIC）测；不是按胞元尺寸划分。"
+               "重复试件：Table 5 中 3 mm_40%、4 mm_40% 各有两次重复，Table 4 统一取 _2"
+               "（3 mm: E=13175 MPa, σ=200.79 MPa；4 mm: E=12955 MPa, σ=197.79 MPa），"
+               "_1 分别为 13192/198 与 11301/197，未入库。"
+               "4 mm_20% 原文未失效，SEA 整行留空。v4.6 补录。")),
     dict(id="SRC_USER_LIT133",
          title="用户提供的文献汇编表 modulus-yield.xlsx（133 行 / 105 篇引用，含 ρ、E、E_s、σy、σ_s）",
          url="",
@@ -231,6 +249,43 @@ SOURCES = [
                "(2) 原文未给母材 E_s，入库时按 Ti6Al4V 块体 110 GPa 代入（假设值，非原文），"
                "故 En 的解释力弱于 Metals 2024；"
                "(3) 未给母材 σ_s，sigma_norm 留空；无完整 C 张量。")),
+    dict(id="SRC_ADEM2025",
+         title="Ozdemir et al., An Integrated MATLAB Code for Homogenization-Based Topology Optimization "
+               "(Adv. Eng. Mater. 2025, Table 2)",
+         url="https://doi.org/10.1002/adem.202402567",
+         doi="10.1002/adem.202402567",
+         kind="literature table / FE homogenization fit",
+         evidence_type="literature",
+         method=("单胞 FE 均质化（法向 1%、剪切 0.5% 应变，非周期边界），材料 RGD720 Es=2100 MPa, nu=0.42；"
+                 "C_ij 按 ρ 用二次式拟合：C_ij = p1·ρ² + p2·ρ + p3"),
+         verified_experiment="false",
+         note=("以原文 Table 2 二次式在 ρ=0.10/0.20/0.30/0.40/0.50 上求值，得 D / Gyroid / P 三种 sheet-TPMS "
+               "的完整立方刚度张量（15 条）。必须知道的三点："
+               "(1) 这是**对原文拟合式求值**，不是原文逐条报告的点，ref_string 标 'fit_eval'；"
+               "(2) 母材是 RGD720 光敏树脂（Es=2100 MPa、nu=0.42），与库内 Ti6Al4V（nu≈0.3）母材不同，"
+               "En/Cn 虽已按各自 Es 归一，但泊松比差异会带来几个百分点的系统偏差；"
+               "(3) 因此这批点只用来补「库内缺完整 C 的构型」这一格，不与一手实测混算。")),
+    dict(id="SRC_MOLAVI2021",
+         title="Molavitabrizi & Mousavi, Elasticity of Anisotropic Low-Density Lattice Materials "
+               "(ASME J. Eng. Mater. Technol. 143(2):021007, 2021)",
+         url="https://asmedigitalcollection.asme.org/materialstechnology/article-pdf/143/2/021007/6642553/mats_143_2_021007.pdf",
+         doi="10.1115/1.4048931",
+         kind="literature closed-form fits",
+         evidence_type="analytical",
+         method=("1D 梁单元（Euler–Bernoulli + 扭转修正）的一阶均质化，周期边界 + Hill–Mandel；"
+                 "对 9 种三维杆系给出 E/nu/G 的闭式拟合式（Es 归一，母材取 nu_s=0.3，"
+                 "适用 r/l<=0.1 即 rho<=0.2 的低密度杆系）"),
+         verified_experiment="false",
+         note=("取其中与库内构型同拓扑的两支，在 rho=0.05/0.10/0.15/0.20 上求值："
+               "Diamond 杆系（Eq.58）、Kelvin 桁架（Eq.60），共 8 条。必须知道的三点："
+               "(1) 原文给的是 (E, nu, G) 三式，不是 C 矩阵；入库的 C 由立方<100>关系反解"
+               "（C11+C12=E/((1+nu)(1-2nu))、C12=nu(C11+C12)、C44=G），note 里标 derived_from_E_G_nu，"
+               "不可当作原文报过 C；"
+               "(2) 三式均按 Es 归一，故 Es_pa=1、C 列为 C/Es，与 Deshpande/Cornell 同口径；"
+               "原文未指定基材（只要求 nu_s=0.3 的金属或聚合物），因此不能给绝对 MPa；"
+               "(3) 同为 Kelvin，本式在 rho=6% 给出 En≈0.0020，而 Zhu 2017（HAL, Hill 均质化）的"
+               "Kelvin 在 rho*=6% 由 C11=765 MPa/Es=70 GPa 得 En≈0.0043，差约 2 倍 —— "
+               "两者对 rho 与杆件几何的映射不同，不可混算，本批只用于「库内有 C 可查」这一格。")),
 ]
 
 
@@ -341,6 +396,12 @@ def load_rows():
                 # Es 是手册值、不是原文测得 —— 打标，默认不参与跨材料比 En
                 r["es_assumed"] = "true"
                 r["es_source"] = "assumed（母材 Es 取自手册，原文未报母材模量）"
+                # 只写 "Diamond"/"D" 的两行：判不出是 D 曲面还是钻石杆系，
+                # 拓扑上另挂一个 "D (entity unknown)" 节点，不再算进 TPMS 的 D。
+                if str(r.get("lattice_raw") or "").strip() in ("Diamond", "D"):
+                    r["structure_code"] = "D_UNK"
+                    r["structure_name"] = "D (entity unknown)"
+                    r["entity_unknown"] = "true"
                 for k in ("t_over_L", "wall_mm", "cell_mm", "porosity_pct",
                           "topology", "strut_d_over_L", "rho_source", "specimen_name", "test_type"):
                     r.setdefault(k, "")
@@ -400,10 +461,32 @@ def load_rows():
                     r.setdefault(k, "")
                 rows.append(r)
 
+    # v4.4：补「库内只有标量 E、没有完整 C」的构型。ADEM 2025 Table 2 给了 D/Gyroid/P 的
+    # 立方刚度张量随 ρ 的二次拟合式，按 ρ=0.1..0.5 求值入库；标 'fit_eval'，不当一手实测用。
+    adem = os.path.join(HERE, "data", "adem2025_tpms_c.csv")
+    if os.path.exists(adem):
+        with open(adem, encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                r["rho_knot"] = None
+                r.setdefault("specimen_name", "")
+                rows.append(r)
+
+    # v4.5：补 Kelvin / Diamond 杆系在低密度段（rho<=0.2）的完整 C。ASME JEMT 2021 给了
+    # (E, nu, G) 闭式拟合式，按 rho=0.05/0.10/0.15/0.20 求值并由立方关系反解 C；标 analytical。
+    mola = os.path.join(HERE, "data", "mola2021_strut_c.csv")
+    if os.path.exists(mola):
+        with open(mola, encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                r["level_set"] = None
+                r["density_class"] = ""
+                r["rho_knot"] = None
+                rows.append(r)
+
     for r in rows:
         for k in ("rho", "level_set", "C11", "C12", "C22", "C13", "C33", "C44", "C55", "C66",
                   "zener", "Es_pa", "t_over_L", "E", "wall_mm", "cell_mm", "porosity_pct",
-                  "E_star_MPa", "sigma_y_MPa", "sigma_s_pa", "strut_d_over_L"):
+                  "E_star_MPa", "sigma_y_MPa", "sigma_s_pa", "strut_d_over_L",
+                  "sea_j_per_g", "f_max_kn"):
             if k not in r:
                 r[k] = None          # 文献汇编只有单轴数据，C 张量列整列缺省
             else:
@@ -518,6 +601,11 @@ def build():
                                           and str(r.get("lattice_raw") or "").strip() in ("Diamond", "D")))
                                  else "false",
             extrapolated=r.get("extrapolated") or "false",
+            sea_j_per_g=r.get("sea_j_per_g"),
+            sea_strain_from=r.get("sea_strain_from") or "",
+            sea_rho_basis=r.get("sea_rho_basis") or "",
+            sea_integral_to=r.get("sea_integral_to") or "",
+            f_max_kn=r.get("f_max_kn"),
             quality=r.get("quality_hint") or quality))
         tensors.append(dict(
             id=ten_id, specimen_id=spec_id, symmetry=sym, evidence=r["evidence"],
@@ -713,6 +801,7 @@ def build():
                "specimen_name", "sigma_y_mpa", "sigma_norm", "topology", "strut_d_over_L",
                "rho_source", "material", "am_process", "ref_string", "e_star_mpa",
                "es_source", "es_assumed", "es_basis", "graded_approx", "entity_unknown", "extrapolated",
+               "sea_j_per_g", "sea_strain_from", "sea_rho_basis", "sea_integral_to", "f_max_kn",
                "quality"], specimens)
     write_csv(os.path.join(OUT, "nodes_tensor.csv"),
               ["id", "specimen_id", "symmetry", "evidence", "C11n", "C12n", "C44n", "C13n", "C33n",
