@@ -506,7 +506,9 @@ def load_rows():
 def write_csv(path, header, rows):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        # 固定 LF：.gitattributes 规定 *.csv eol=lf；默认 CRLF 会在 autocrlf=false
+        # 的环境（Linux/CI 容器）重建时把 CRLF 写进索引，产生整表换行假 diff。
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(header)
         for r in rows:
             w.writerow(["" if r.get(h) is None else r.get(h, "") for h in header])
@@ -817,6 +819,9 @@ def build():
     write_csv(os.path.join(OUT, "edges_instance_of.csv"), ["FROM", "TO"], edges_instance)
     write_csv(os.path.join(OUT, "edges_has_tensor.csv"), ["FROM", "TO"], edges_tensor)
     write_csv(os.path.join(OUT, "edges_belongs_to.csv"), ["FROM", "TO"], edges_bl)
+    # symmetry 来自 set 迭代，不排序会让同一构型的 cubic/unknown 两行在每次重建时
+    # 随机翻转（假 diff）；按 (structure, symmetry) 显式排序，保证产物可复现。
+    edges_sym.sort(key=lambda e: (e["FROM"], e["TO"]))
     write_csv(os.path.join(OUT, "edges_has_symmetry.csv"), ["FROM", "TO"], edges_sym)
     # ---- Gibson–Ashby 规则节点（刚度维 + 强度维），把"公式"也当成图里的一等对象 ----
     def _ga_rms(C, n, sid):
