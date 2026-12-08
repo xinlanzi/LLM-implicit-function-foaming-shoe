@@ -74,6 +74,10 @@ class EvalMetrics:
     isotropy_entropy: float = 0.0
     isotropy_gate: float = 0.0
     rho_scan: str = ""
+    # v2：sheet 型多密度扫描的目标密度均值（≈mean(rho_targets)），
+    # 与骨架相真实体积分数 rho_solid 分开，避免同名列两种语义
+    rho_scan_mean: Optional[float] = None
+    rho_scan_void_mean: Optional[float] = None
 
     def to_dict(self) -> dict:
         return asdict(self)

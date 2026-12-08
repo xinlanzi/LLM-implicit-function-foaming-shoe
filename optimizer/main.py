@@ -218,7 +218,7 @@ def plot_comparison(llm_res: dict, random_res: dict, out_path: str, cfg: Config)
     plt.close(fig)
 
 
-def build_candidates_dataframe(results: List[dict]) -> pd.DataFrame:
+def build_candidates_dataframe(results: List[dict], metric_rule: str = "v1") -> pd.DataFrame:
     rows = []
     seed_signatures = set()
     for res in results:
@@ -232,12 +232,12 @@ def build_candidates_dataframe(results: List[dict]) -> pd.DataFrame:
                 row_run = "seed"
             else:
                 row_run = f"{arm}:{profile}"
-            row = cand.to_row()
+            row = cand.to_row(metric_rule=metric_rule)
             row["run"] = row_run
             rows.append(row)
     df = pd.DataFrame(rows)
     # 稳定列顺序
-    front = ["run", "label", "sid", "round", "source", "status", "terms", "coeffs",
+    front = ["run", "metric_rule", "label", "sid", "round", "source", "status", "terms", "coeffs",
              "n_terms", "score", "support_proxy", "elastic_proxy", "accepted", "reason"]
     if df.empty:
         return pd.DataFrame(columns=front)
@@ -632,7 +632,7 @@ def main():
 
     # ---- 4. 输出 candidates.csv ----
     all_results = [llm_res, random_res] + extra_results
-    df = build_candidates_dataframe(all_results)
+    df = build_candidates_dataframe(all_results, metric_rule=str(cfg.metric_rule))
     csv_path = os.path.join(cfg.output_dir, "candidates.csv")
     df.to_csv(csv_path, index=False, encoding="utf-8-sig")
     print(f"\n已写出候选表: {csv_path}（{len(df)} 行）")

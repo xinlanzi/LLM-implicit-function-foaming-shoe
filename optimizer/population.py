@@ -50,9 +50,10 @@ class Candidate:
     def elastic_proxy(self) -> float:
         return float((self.metrics or {}).get("elastic_proxy", 0.0))
 
-    def to_row(self) -> dict:
+    def to_row(self, metric_rule: str = "v1") -> dict:
         m = self.metrics or {}
         return {
+            "metric_rule": str(metric_rule),
             "label": self.label,
             "sid": self.sid,
             "terms": json.dumps(list(self.terms), ensure_ascii=False),
@@ -67,6 +68,10 @@ class Candidate:
             "support_proxy": round(float(m.get("support_proxy", 0.0)), 6) if m else None,
             "elastic_proxy": round(float(m.get("elastic_proxy", 0.0)), 6) if m else None,
             "rho_solid": round(float(m.get("rho_solid", 0.0)), 6) if m else None,
+            # v2 下 rho_solid 仍是骨架相 F<=0 的真实体积分数；
+            # rho_scan_mean 是 sheet 型扫描目标密度的均值（≈0.25），两者不可混用
+            "rho_scan_mean": (round(float(m.get("rho_scan_mean")), 6)
+                              if m.get("rho_scan_mean") is not None else None),
             "connectivity": round(float(m.get("connectivity", 0.0)), 6) if m else None,
             "isotropy": round(float(m.get("isotropy", 0.0)), 6) if m else None,
             "solid_components": m.get("solid_components"),

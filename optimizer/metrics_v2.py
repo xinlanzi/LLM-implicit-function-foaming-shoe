@@ -85,8 +85,14 @@ def sheet_phase_stats(F: np.ndarray, gmag: np.ndarray, rho_targets: Sequence[flo
 
     n = max(1, len(rows))
     return {
-        "rho_solid": float(np.mean([r["rho"] for r in rows])),
-        "rho_void": 1.0 - float(np.mean([r["rho"] for r in rows])),
+        # 这里返回的是“扫描目标密度的均值”，约等于 mean(rho_targets)=0.25，
+        # 并不是骨架相 F<=0 的真实体积分数。若沿用 rho_solid 这个名字，
+        # 会覆盖 _compute_metrics 里算出的真实 rho_solid，使同一列名在 v1/v2
+        # 之间表示两种不同的量，因此必须分开命名。
+        "rho_scan_mean": float(np.mean([r["rho"] for r in rows])),
+        "rho_scan_void_mean": 1.0 - float(np.mean([r["rho"] for r in rows])),
+        # 注意：以下 4 个键在 v2 下会覆盖骨架相的同名指标，语义变为
+        # “sheet 型实体化后、多密度扫描均值”。candidates.csv 用 metric_rule 列区分口径。
         "solid_components": int(round(np.mean([r["solid_components"] for r in rows]))),
         "void_components": int(round(np.mean([r["void_components"] for r in rows]))),
         "solid_largest_fraction": float(np.mean([r["solid_largest"] for r in rows])),
