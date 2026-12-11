@@ -1,7 +1,32 @@
-# TPMS 子图谱（图数据库原型 v1）
+# 点阵结构子图谱（当前数据版本 v4.5）
 
-把"构型 → 实例 → 刚度张量"这条链路从 Excel 的列式表改造成图结构，用于跨构型的
-定量对比与后续生成设计的先验检索。**只覆盖 TPMS 曲面类，不含桁架/杆件晶格。**
+本目录由早期“只覆盖 TPMS 曲面”的原型逐步扩展而来。**当前 main 数据也包含桁架/杆系、实验/文献层、强度与 SEA 字段，不再是 TPMS-only 原型。**旧版章节保留为逐次数据变更记录；其中节点规模和历史结论只适用于章节注明的版本，不应当作当前全库概览。
+
+## 当前状态与安全重建
+
+- 当前提交 `49bf547f1343f44b7c50e262e95200891907ad0c` 的图 CSV：678 节点、3200 边、315 个 specimen；以提交中的 CSV 为准，README 数字可用下方计数脚本核对。
+- CSV 的当前生成脚本是 `build_graph.py`；建库 DDL 和查询的唯一真源是 `load_db.py`。`schema.cypher` 是早期 schema 原型，字段已过时，不要用它创建当前数据库。
+- `python load_db.py` 默认目标为 `graph_db/tpms_graph.kuzu`。若该数据库或 sidecar 已存在，会拒绝继续且不覆盖。要覆盖必须显式 `--force`；也可用 `--db-path` 选用新路径。重建会删除指定目标及其 `.wal` / `.lock` sidecar。
+- 示例（在 `graph_db/` 目录运行）：`python load_db.py --db-path "$(mktemp -d "${TMPDIR:-/tmp}/tpms-smoke.XXXXXX")/tpms_graph.kuzu"`。目标路径每次新建且默认不覆盖。`--force` 会删除指定路径及 sidecar，只有明确希望重建该路径时才使用。
+
+依赖和 Python 版本见根目录 `requirements.txt`（Python `>=3.9`）；也可仅为本子目录安装 `python -m pip install -r requirements.txt`。版本下限不是跨平台验证承诺。若运行优化器的密钥弹窗，Linux 通常还需系统 Tk 包（如 `python3-tk`）。
+
+当前计数可用 Python 标准库核对，无需安装依赖：
+
+```bash
+python - <<'PY'
+import csv, glob, os
+counts = {}
+for path in glob.glob('data/graph/*.csv'):
+    with open(path, encoding='utf-8', newline='') as f:
+        counts[os.path.basename(path)] = sum(1 for _ in f) - 1
+nodes = sum(n for name, n in counts.items() if name.startswith('nodes_'))
+edges = sum(n for name, n in counts.items() if name.startswith('edges_'))
+print(f'nodes={nodes}, edges={edges}, specimens={counts["nodes_specimen.csv"]}')
+PY
+```
+
+早期版本详细数据记录从下文开始；其历史计数与查询结论不能跨版本直接拼接。
 
 ## 1. 目录
 
