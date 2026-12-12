@@ -1,14 +1,16 @@
-"""建库并跑几条验证查询。
+"""建库并跑验证查询。
 
-用法：python load_db.py
+默认数据库路径是 graph_db/tpms_graph.kuzu。目标路径已存在时拒绝覆盖；
+只有显式传入 --force 才会移除该路径及 Kùzu sidecar 后重建。
 """
+import argparse
 import os
 import shutil
 
 import kuzu
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DB = os.path.join(HERE, "tpms_graph.kuzu")
+DEFAULT_DB = os.path.join(HERE, "tpms_graph.kuzu")
 SCHEMA = os.path.join(HERE, "schema.cypher")
 
 DDL = [
@@ -227,16 +229,39 @@ QUERIES = {
 }
 
 
-def main():
-    if os.path.isdir(DB):
-        shutil.rmtree(DB)
-    elif os.path.exists(DB):
-        os.remove(DB)
-    for suffix in ("", ".wal", ".lock"):
-        p = DB + suffix
-        if os.path.exists(p):
-            os.remove(p)
-    db = kuzu.Database(DB)
+def prepare_db_path(db_path, force=False):
+    """准备数据库目标；不带 force 时绝不覆盖已有目标或 sidecar。"""
+    db_path = os.path.abspath(os.path.expanduser(db_path))
+    existing = [p for p in (db_path, db_path + ".wal", db_path + ".lock")
+                if os.path.exists(p)]
+    if existing and not force:
+        raise FileExistsError(
+            "数据库目标或 Kùzu sidecar 已存在，未作修改："
+            + ", ".join(existing)
+            + "。如确认要重建，请显式传入 --force。"
+        )
+    if force:
+        for path in existing:
+            if os.path.isdir(path):
+                shutil.rmtree(path)
+            else:
+                os.remove(path)
+    return db_path
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="从 graph CSV 建立 Kùzu 数据库")
+    parser.add_argument("--db-path", default=DEFAULT_DB,
+                        help=f"数据库路径（默认：{DEFAULT_DB}）")
+    parser.add_argument("--force", action="store_true",
+                        help="显式删除 --db-path 已存在的数据库及 sidecar 后重建")
+    args = parser.parse_args(argv)
+    try:
+        db_path = prepare_db_path(args.db_path, force=args.force)
+    except FileExistsError as exc:
+        parser.error(str(exc))
+
+    db = kuzu.Database(db_path)
     conn = kuzu.Connection(db)
     for ddl in DDL:
         conn.execute(ddl)
@@ -249,7 +274,7 @@ def main():
         if n_rows <= 0:                 # 预留的空表（如 VALIDATES）跳过 COPY
             continue
         conn.execute(f"COPY {table} FROM '{path}' (HEADER=true, PARALLEL=false)")
-    print("DB built at", DB)
+    print("DB built at", db_path)
 
     for title, q in QUERIES.items():
         print("\n" + title)

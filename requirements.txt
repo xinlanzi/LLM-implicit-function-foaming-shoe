@@ -1,8 +1,11 @@
-# 组合优化器运行依赖（Python >= 3.9）
-# 已在 Python 3.9.13 验证；tkinter 为标准库，Linux 需另装 python3-tk
+# 项目 Python 依赖合集（Python >= 3.9；原项目说明记录曾在 3.9.13 验证）
+# 包含 optimizer、graph_db、绘图和 Excel 输入所需依赖；各平台仍需分别验证。
+# tkinter 不由 pip 安装：Linux 通常需另装 python3-tk / python3-tkinter 系统包。
 numpy>=1.24
 scipy>=1.9
 scikit-image>=0.19
-pandas>=1.5
-matplotlib>=3.5
+pandas>=2.0
+matplotlib>=3.7
 openpyxl>=3.0
+kuzu>=0.6.0
+h5py>=3.8

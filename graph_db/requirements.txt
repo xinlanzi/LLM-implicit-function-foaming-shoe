@@ -1,5 +1,8 @@
+# graph_db 单独安装入口。版本下限与仓库根 requirements.txt 保持一致；
+# 安装完整项目依赖时请使用根 requirements.txt（Python >= 3.9）。
+# python -m pip install -r graph_db/requirements.txt
 kuzu>=0.6.0
-pandas>=2.0
 numpy>=1.24
-h5py>=3.8
+pandas>=2.0
 matplotlib>=3.7
+h5py>=3.8
