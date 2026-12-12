@@ -17,12 +17,17 @@
 
 以上哈希来自本次审查时的本地检出和本地缓存 ref，不代表已经核实远端最新状态。两份 Excel 内容不同，只能说明它们是不同时间或不同用途的版本，不能据此判断其中一份是当前完整知识库的唯一真源。
 
+## 冻结状态
+
+当前文件已冻结为 **optimizer seed v1**，冻结清单见 [SEED_MANIFEST.json](SEED_MANIFEST.json)。冻结含义是：不要在原文件上直接修改、覆盖、双向同步或删除；如果 optimizer 需要新的种子表，应新增版本化文件、更新清单，并说明字段和实验结果差异。
+
+每次运行 optimizer 时，`run_log.json` 会记录实际使用的 Excel 路径和 SHA-256；使用 `--excel` 指定其他文件时也会记录该文件哈希。
+
 ## 后续处理建议
 
 1. **不要自动覆盖、双向同步或删除 Excel。** 当前图数据库是知识库演进后的主要载体；Excel 更适合作为历史原始数据和 optimizer 种子输入保留。
-2. 由维护者确认 optimizer 应冻结哪一个 Excel 版本作为实验种子表，并在每次实验的 `run_log.json` 中记录输入文件 SHA-256、Git commit 和图数据库版本。
-3. 中期可将 optimizer 实际需要的种子结构从完整 Excel 中导出为独立的 `seed_structures.csv` 或 JSON，例如放入 `optimizer/seeds/`，避免更新完整知识图谱时意外改变历史实验结果。
-4. 如果后续迁移种子加载逻辑，应保留旧 Excel 作为历史归档，并在迁移 PR 中说明字段映射、行数变化和实验复现差异。
+2. 中期可将 optimizer 实际需要的种子结构从完整 Excel 中导出为独立的 `seed_structures.csv` 或 JSON，例如放入 `optimizer/seeds/`，避免更新完整知识图谱时意外改变历史实验结果。
+3. 如果后续迁移种子加载逻辑，应保留旧 Excel 作为历史归档，并在迁移 PR 中说明字段映射、行数变化和实验复现差异。
 
 macOS/Linux 可使用以下命令核对文件哈希：
 

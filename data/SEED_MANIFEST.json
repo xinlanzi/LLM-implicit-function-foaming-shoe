@@ -1,0 +1,22 @@
+{
+  "seed_version": "initial-excel-v1",
+  "status": "frozen",
+  "file": "data/Structure_Master_V1.0.xlsx",
+  "sha256": "7b6dc3f0629784c03026f4273bd836a9f7edf7d65c6fd55ae18eb7a8e9e401e6",
+  "git_blob": "f1c188c0c09c0557664c53707ff1d8c075a50ea8",
+  "frozen_at": "2026-12-12T02:44:23Z",
+  "purpose": "项目初版列式知识库；当前仍作为 optimizer 的种子结构输入。完整知识图谱已迁移至 graph_db。",
+  "graph_db": {
+    "version": "v4.5",
+    "base_commit": "49bf547f1343f44b7c50e262e95200891907ad0c",
+    "nodes": 678,
+    "edges": 3200,
+    "specimens": 315
+  },
+  "policy": {
+    "do_not_modify": true,
+    "change_requires": "新增版本化 Excel、更新本清单和 data/README.md，并在实验报告中说明种子版本变化。",
+    "custom_excel": "可通过 --excel 指定其他种子文件；run_log.json 会记录实际使用文件的 SHA-256。",
+    "historical_archive": "database 分支中的同名 Excel 保留为历史归档，不自动覆盖当前 optimizer 种子文件。"
+  }
+}

@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -67,6 +68,15 @@ def _json_default(obj):
     if isinstance(obj, np.ndarray):
         return obj.tolist()
     return str(obj)
+
+
+def sha256_file(path: str) -> str:
+    """计算文件 SHA-256，用于把 optimizer 实际使用的种子表写入运行日志。"""
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _rolling_mean(scores: List[float], window: int = 5) -> List[float]:
@@ -491,6 +501,8 @@ def main():
         print("  处理：把数据放到 data/Structure_Master_V1.0.xlsx，或用 --excel 指定路径。")
         sys.exit(2)
 
+    excel_sha256 = sha256_file(cfg.excel_path)
+
     profile = cfg.profile()
 
     print("=" * 78)
@@ -519,6 +531,8 @@ def main():
     print(f"随机种子     : {cfg.seed}")
     print(f"评价网格     : {cfg.grid_n}^3，等值面 F=0，实体相 F<=0")
     print(f"输出目录     : {cfg.output_dir}")
+    print(f"种子 Excel   : {cfg.excel_path}")
+    print(f"Excel SHA-256: {excel_sha256}")
 
     # ---- 1. 读取种子 ----
     seeds, excluded, performance = load_seeds(cfg.excel_path)
@@ -639,6 +653,10 @@ def main():
     # ---- 6. 输出 run_log.json（完整参数、种子、历史、池） ----
     log = {
         "config": asdict(cfg),
+        "input_files": {
+            "excel_path": cfg.excel_path,
+            "excel_sha256": excel_sha256,
+        },
         "stop_reason": stop_state,
         "llm_usage": meter.to_dict(),
         "profile": profile,
