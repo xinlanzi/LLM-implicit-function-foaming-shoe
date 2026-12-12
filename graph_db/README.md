@@ -6,6 +6,7 @@
 
 - 当前提交 `49bf547f1343f44b7c50e262e95200891907ad0c` 的图 CSV：678 节点、3200 边、315 个 specimen；以提交中的 CSV 为准，README 数字可用下方计数脚本核对。
 - CSV 的当前生成脚本是 `build_graph.py`；建库 DDL 和查询的唯一真源是 `load_db.py`。`schema.cypher` 是早期 schema 原型，字段已过时，不要用它创建当前数据库。
+- `Structure.kb_id` 中的 `S001…` 是初版 Excel 知识库的结构编号，用于历史追溯；这不表示 Excel 仍是当前知识库真源。当前结构、样件、张量和关系以 `graph_db/data/graph/` 与 `load_db.py` 为准。
 - `python load_db.py` 默认目标为 `graph_db/tpms_graph.kuzu`。若该数据库或 sidecar 已存在，会拒绝继续且不覆盖。要覆盖必须显式 `--force`；也可用 `--db-path` 选用新路径。重建会删除指定目标及其 `.wal` / `.lock` sidecar。
 - 示例（在 `graph_db/` 目录运行）：`python load_db.py --db-path "$(mktemp -d "${TMPDIR:-/tmp}/tpms-smoke.XXXXXX")/tpms_graph.kuzu"`。目标路径每次新建且默认不覆盖。`--force` 会删除指定路径及 sidecar，只有明确希望重建该路径时才使用。
 

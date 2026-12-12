@@ -1,20 +1,37 @@
-# Structure Master Excel 副本
+# Structure Master Excel：初版列式数据库与 optimizer 种子输入
 
-`Structure_Master_V1.0.xlsx` 是 optimizer 使用的版本化只读输入副本。运行时不会改写该文件。
+`Structure_Master_V1.0.xlsx` 是项目早期的列式知识库。后续知识库已演进为 `graph_db/` 图数据库；当前完整知识图谱以 `graph_db/data/graph/` 中的版本化 CSV，以及 `graph_db/load_db.py` 构建的 Kùzu 数据库为准。
 
-## 当前可核对的来源信息
+该 Excel 目前仍被 optimizer 读取，用于加载可优化的种子结构。因此，它虽然不再代表当前完整知识库，但其 sheet、列、行和哈希仍会影响候选生成、随机基线与历史实验复现。运行时不会改写该文件。
 
-- 本地副本：`data/Structure_Master_V1.0.xlsx`
-- 本地副本 SHA-256：`7b6dc3f0629784c03026f4273bd836a9f7edf7d65c6fd55ae18eb7a8e9e401e6`
-- README 声明的知识库来源：`database` 分支 `database/4_structure_master/`
-- 当前本地 refs 中的来源分支提交：`origin/database` = `6c7df8f220276054c30f8786dfd6f69a4db3fedf`
-- 该分支同名知识库文件的 Git blob：`fc9b91f0a097c75a5ada7f38dfffc09e2621359b`
-- `main` 中副本的 Git blob：`f1c188c0c09c0557664c53707ff1d8c075a50ea8`
+## 当前可核对的版本信息
 
-**两份文件当前不相同。**以上哈希是本次审查检出的本地状态；来源分支提交是本地缓存的 ref，不代表已经核实远端最新状态。记录来源不等于确认哪一份内容更新或正确。
+- optimizer 使用的本地文件：`data/Structure_Master_V1.0.xlsx`
+- 本地文件 SHA-256：`7b6dc3f0629784c03026f4273bd836a9f7edf7d65c6fd55ae18eb7a8e9e401e6`
+- `main` 中该文件的 Git blob：`f1c188c0c09c0557664c53707ff1d8c075a50ea8`
+- 历史归档分支：`database`
+- 当前本地缓存的 `origin/database` 提交：`6c7df8f220276054c30f8786dfd6f69a4db3fedf`
+- `database` 分支中的同名 Excel 路径：`database/4_structure_master/晶格结构统一知识库_Structure_Master_V1.0.xlsx`
+- 该历史文件的 SHA-256：`ddb542091522a4ac28b10dffa497b246585cc41cc8dc07dccf07286285c7dcaa`
+- 该历史文件的 Git blob：`fc9b91f0a097c75a5ada7f38dfffc09e2621359b`
 
-## 同步约定
+以上哈希来自本次审查时的本地检出和本地缓存 ref，不代表已经核实远端最新状态。两份 Excel 内容不同，只能说明它们是不同时间或不同用途的版本，不能据此判断其中一份是当前完整知识库的唯一真源。
 
-在维护者确认真源与版本策略之前，不要自动覆盖或双向同步 Excel。确认后，人工将被选定版本复制到 `data/Structure_Master_V1.0.xlsx`，复算 SHA-256，并在本节更新来源提交与副本哈希。建议 optimizer 的 `run_log.json` 同时记录输入文件哈希，以便追溯每次实验使用的种子表版本。
+## 后续处理建议
 
-macOS/Linux 可用 `shasum -a 256 data/Structure_Master_V1.0.xlsx` 核对；Windows PowerShell 可用 `Get-FileHash data/Structure_Master_V1.0.xlsx -Algorithm SHA256`。
+1. **不要自动覆盖、双向同步或删除 Excel。** 当前图数据库是知识库演进后的主要载体；Excel 更适合作为历史原始数据和 optimizer 种子输入保留。
+2. 由维护者确认 optimizer 应冻结哪一个 Excel 版本作为实验种子表，并在每次实验的 `run_log.json` 中记录输入文件 SHA-256、Git commit 和图数据库版本。
+3. 中期可将 optimizer 实际需要的种子结构从完整 Excel 中导出为独立的 `seed_structures.csv` 或 JSON，例如放入 `optimizer/seeds/`，避免更新完整知识图谱时意外改变历史实验结果。
+4. 如果后续迁移种子加载逻辑，应保留旧 Excel 作为历史归档，并在迁移 PR 中说明字段映射、行数变化和实验复现差异。
+
+macOS/Linux 可使用以下命令核对文件哈希：
+
+```bash
+shasum -a 256 data/Structure_Master_V1.0.xlsx
+```
+
+Windows PowerShell 可使用：
+
+```powershell
+Get-FileHash data/Structure_Master_V1.0.xlsx -Algorithm SHA256
+```

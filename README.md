@@ -4,7 +4,7 @@
 
 ## 数据源与验证状态
 
-- **Excel 来源声明与同步风险**：README 历史约定把 `database` 分支的 `database/4_structure_master/` 作为知识库来源，`data/Structure_Master_V1.0.xlsx` 是优化器版本化只读副本。两份文件在当前本地 refs 中 SHA-256 不同；尚未由维护者确认哪份是最新/权威版本。见 [data/README.md](data/README.md)。不要自动覆盖 Excel。
+- **初版 Excel、当前图数据库与 optimizer 种子输入**：`Structure_Master_V1.0.xlsx` 是项目初版列式数据库，后续已演进为 `graph_db/` 图数据库；当前完整知识图谱以 `graph_db/data/graph/` 中的版本化 CSV，以及 `load_db.py` 构建的 Kùzu 数据库为准。`data/Structure_Master_V1.0.xlsx` 目前仍被 optimizer 用作种子结构输入，因此其内容和 SHA-256 会影响候选生成与历史实验复现，但它不再代表当前完整知识库。`database` 分支中的同名 Excel 可作为历史原始数据归档。当前本地 refs 中两份 Excel 的 SHA-256 不同；在冻结 optimizer 种子版本或迁移到独立种子文件前，不要自动覆盖、同步或删除 Excel。见 [data/README.md](data/README.md)。
 - **真实 LLM 状态**：SiliconFlow 兼容调用代码已实现，但仓库没有真实成功调用的验证证据。历史比较报告使用本地 `mock` 提议器，不是实际大模型结果；不得据此声称 LLM 优于随机基线。
 - **离线 smoke**：安装依赖后，从仓库根目录运行 `python optimizer/main.py --llm-backend mock --rounds 1 --extra-profiles "" --outdir "$(mktemp -d "${TMPDIR:-/tmp}/foaming-shoe-smoke.XXXXXX")"`。Windows PowerShell 可用 `--outdir (Join-Path $env:TEMP ("foaming-shoe-smoke-" + [guid]::NewGuid()))`；两种写法都创建唯一临时目录，避免覆盖已有运行产物。
 - **评分口径**：优化器输出的 `score`、`support_proxy`、`elastic_proxy` 是代码定义的几何代理分，不是仿真力学性能或真实打印件的刚度、回弹/滞后测试结果。
