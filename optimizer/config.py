@@ -58,6 +58,11 @@ class Config:
         default_factory=lambda: str(PROJECT_ROOT / "data" / "Structure_Master_V1.0.xlsx"))
     output_dir: str = field(default_factory=lambda: str(PROJECT_ROOT / "outputs"))
 
+    # 静态先验知识清单。默认路径不存在时禁用知识注入，不阻断离线 mock。
+    knowledge_manifest_path: str = field(
+        default_factory=lambda: str(PROJECT_ROOT / "data" / "knowledge" / "KNOWLEDGE_MANIFEST.json"))
+    knowledge_enabled: bool = True
+
     # token 词表模式：
     #   "core"    —— 严格使用技术文档给出的 12 个基函数
     #   "library" —— 使用 Excel Token 库中真实出现的全部三角闭式基函数（默认）

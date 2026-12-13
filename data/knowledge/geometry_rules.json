@@ -1,0 +1,82 @@
+[
+  {
+    "knowledge_id": "K-DESIGN-001",
+    "version": "0.1.0",
+    "status": "proposed",
+    "type": "geometry",
+    "usage": "prompt_guidance",
+    "statement": "第一版生成设计应覆盖多类点阵结构并支持参数调控；融合优先采用当前研究场景下可执行的过渡、桥接或方程融合规则，不把简单拼接视为有效融合，也不追求通用的全类型跨类融合方案。",
+    "source_type": "meeting_minutes",
+    "evidence_method": "team_discussion",
+    "source_locator": {
+      "url": "https://my.feishu.cn/docx/DlKzdmgL0oxYlFxVwi9c1Lwunde",
+      "title": "智能纪要：发泡材料与点阵生成设计讨论 2026年11月26日",
+      "page_or_table": "总结-跨类点阵融合生成设计；智能章节18:00、27:27"
+    },
+    "applicability": {
+      "material": "unknown",
+      "process": "unknown",
+      "scale": "unknown",
+      "loading_direction": "unknown",
+      "note": "这是团队当前研究方向和设计原则，不是发泡 TPU 物理实验结论。"
+    },
+    "reviewer": "",
+    "reviewed_at": "",
+    "conflicts_with": [],
+    "notes": "由会议纪要整理为 proposed 草稿；需团队或老师确认措辞、适用范围和批准人后才能进入正式 prompt。"
+  },
+  {
+    "knowledge_id": "K-GEO-LIT-001",
+    "version": "0.1.0",
+    "status": "proposed",
+    "type": "geometry",
+    "usage": "prompt_guidance",
+    "statement": "TPMS 片层结构与杆系点阵直接连接时可能出现几何不连续、极端特征或应力集中；可参考过渡单元、空间权重函数、布尔运算或孪晶胞等方式构造连接区。过渡区长度、权重和密度应结合打印分辨率、体积/质量口径及力学测试验证，不能把其他材料和工艺下的数值直接迁移到发泡 TPU。",
+    "source_type": "paper",
+    "evidence_method": "physical_test",
+    "source_locator": {
+      "doi": "10.1038/s41467-026-77560-7",
+      "url": "https://www.nature.com/articles/s41467-026-77560-7",
+      "title": "Strategy for hybrid connection of porous strut and triply periodic minimal surface lattice structures",
+      "page_or_table": "Abstract; Methods-Hybrid structure design and generation methodology; Methods-Fabrication of structures"
+    },
+    "applicability": {
+      "material": "VeroCyan 刚性光敏树脂；Elastico/VeroCyan 数字材料（A-shore 85）",
+      "process": "Polyjet 3D printing (Stratasys J5 MediJet)",
+      "scale": "压缩试样约 28×28×28 mm，7×7×7 个单元，单元约 4×4×4 mm；相对密度约 25%-30%",
+      "loading_direction": "压缩、拉伸、弯曲、扭转及组合加载；打印方向尽量沿加载方向",
+      "note": "论文实验材料和工艺不是发泡 TPU/FDM 发泡工艺，因此其模量变化、密度偏差和失效模式只能作为方法参考，不能作为 TPU 阈值或性能承诺。"
+    },
+    "reviewer": "",
+    "reviewed_at": "",
+    "conflicts_with": [],
+    "notes": "论文报告了 TPMS-杆系混合结构、过渡单元、μCT、DIC、重复试样和力学测试；具体 0.4-5 倍过渡模量、37-84 倍刚度变化等结果具有特定材料、尺度和加载条件，暂不写入 prompt 正文，避免被误当成通用阈值。"
+  },
+  {
+    "knowledge_id": "K-EXP-001",
+    "version": "0.1.0",
+    "status": "proposed",
+    "type": "experiment",
+    "usage": "prompt_guidance",
+    "statement": "不同点阵结构的性能比较应记录样件质量、表观体积、基材密度、实际相对密度、打印方向、加载方向、加载速率、重复数、失效模式和必要的应变场数据；仅比较名义体积分数或仿真分数不足以支持公平结论。",
+    "source_type": "paper",
+    "evidence_method": "physical_test",
+    "source_locator": {
+      "doi": "10.1038/s41467-026-77560-7",
+      "url": "https://www.nature.com/articles/s41467-026-77560-7",
+      "title": "Strategy for hybrid connection of porous strut and triply periodic minimal surface lattice structures",
+      "page_or_table": "Methods-Morphological characterization; Methods-Mechanical testing"
+    },
+    "applicability": {
+      "material": "论文为 Polyjet 树脂/数字材料；方法可参考，数值不可直接外推",
+      "process": "Polyjet；发泡 TPU/FDM 需另行记录工艺参数和发泡状态",
+      "scale": "论文试样约 28 mm 立方体；TPU 鞋底尺度需另行定义",
+      "loading_direction": "需按鞋底实际受力方向定义",
+      "note": "会议纪要也要求以体积/质量为控制变量，并优先物理实测。"
+    },
+    "reviewer": "",
+    "reviewed_at": "",
+    "conflicts_with": [],
+    "notes": "该条目是实验记录和比较口径建议，不是 TPU 力学结论；待团队确认测试方案后可升级为 approved。"
+  }
+]

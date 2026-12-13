@@ -18,6 +18,7 @@ proposer_backend="mock" 仅用于离线自检，它不使用评价器，也不�
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import time
@@ -29,6 +30,11 @@ import numpy as np
 try:  # 包导入（python -m optimizer.main）
     from .config import Config
     from .evaluator import EvalMetrics, Evaluator
+    from .knowledge import (
+        PROMPT_TEMPLATE_VERSION,
+        KnowledgeContext,
+        render_knowledge_section,
+    )
     from .population import Candidate, Population
     from .proposer import Proposal, make_proposer, parse_llm_output, scrub_secrets
     from .seed_loader import (PROFILE_DESCRIPTIONS, PROFILE_TAGS, SeedStructure,
@@ -38,13 +44,17 @@ try:  # 包导入（python -m optimizer.main）
 except ImportError:  # 脚本导入（python optimizer/main.py）
     from config import Config
     from evaluator import EvalMetrics, Evaluator
+    from knowledge import (
+        PROMPT_TEMPLATE_VERSION,
+        KnowledgeContext,
+        render_knowledge_section,
+    )
     from population import Candidate, Population
     from proposer import Proposal, make_proposer, parse_llm_output, scrub_secrets
     from seed_loader import (PROFILE_DESCRIPTIONS, PROFILE_TAGS, SeedStructure,
                              _profile_tag_union)
     from token_library import (TOKEN_BY_NAME, canonical_signature, get_allowed_tokens,
                                token_roles)
-
 
 def log_round(round_num: int, total: int, cfg: Config, elapsed: float,
               parse_ok: bool, score: Optional[float], accepted: bool,
@@ -169,9 +179,12 @@ def _format_example(idx: int, ex: dict, tag: str = "历史样本") -> str:
 
 
 def build_prompt(profile: str, examples: List[dict], random_example: Optional[dict],
-                 round_num: int, cfg: Config) -> str:
+                 round_num: int, cfg: Config,
+                 knowledge_context: Optional[KnowledgeContext] = None) -> str:
     allowed = get_allowed_tokens(cfg.token_set)
     weights = cfg.profile_weights[profile]
+    knowledge_section = render_knowledge_section(knowledge_context)
+    knowledge_block = f"\n{knowledge_section}\n" if knowledge_section else ""
 
     # 按族列出 token，便于真实 LLM 理解每个基函数的作用
     family_lines = []
@@ -197,7 +210,7 @@ def build_prompt(profile: str, examples: List[dict], random_example: Optional[di
 - elastic  代理：双连续连通性、曲率平滑/均匀、适中相对密度、法向各向同性、比表面积窗口；
 - 最终 score = {weights['support']:.2f} * support + {weights['elastic']:.2f} * elastic。
 注意：高支撑与高弹性存在权衡，不要只追求“越密越好”；同时避免 1D 层状/2D 柱状等退化结构。
-
+{knowledge_block}
 下面是一些已有的、表现良好的结构：
 
 {examples_text}
@@ -357,7 +370,8 @@ def init_population(seeds: List[SeedStructure], evaluator: Evaluator, cfg: Confi
 def run_arm(seeds: List[SeedStructure], evaluator: Evaluator, cfg: Config,
             profile: str, arm: str, seed_offset: int = 0,
             meter: Optional[UsageMeter] = None,
-            stop_state: Optional[dict] = None) -> dict:
+            stop_state: Optional[dict] = None,
+            knowledge_context: Optional[KnowledgeContext] = None) -> dict:
     pop, seed_candidates = init_population(seeds, evaluator, cfg, profile)
     allowed = get_allowed_tokens(cfg.token_set)
     proposer = make_proposer(cfg, arm, seed_offset=seed_offset)
@@ -370,6 +384,7 @@ def run_arm(seeds: List[SeedStructure], evaluator: Evaluator, cfg: Config,
     show_progress = (arm == "llm" and cfg.proposer_backend != "mock")
     meter = meter if meter is not None else UsageMeter()
     stop_state = stop_state if stop_state is not None else {"triggered": False, "reason": None}
+    prompt_log_fields: Dict[str, object] = {}
     # 停机开关只作用于会消耗 token 的 LLM 臂；随机基线不花 token，跑完才有对照价值
     stop_enabled = (arm == "llm")
 
@@ -418,12 +433,30 @@ def run_arm(seeds: List[SeedStructure], evaluator: Evaluator, cfg: Config,
             "round": round_num, "label": profile, "status": "early_stop",
             "score": None, "accepted": False, "stop_reason": reason,
             "reason": "提前停止：" + msg,
+            **prompt_log_fields,
         })
         return True
 
     for round_num in range(1, cfg.rounds + 1):
         examples, random_example = select_examples(pop, profile, round_num, cfg, prompt_rng)
-        prompt = build_prompt(profile, examples, random_example, round_num, cfg)
+        prompt = build_prompt(
+            profile, examples, random_example, round_num, cfg,
+            knowledge_context=knowledge_context,
+        )
+        prompt_sha256 = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+        injected_knowledge_ids = (
+            knowledge_context.injected_ids() if knowledge_context is not None else []
+        )
+        prompt_version = (
+            knowledge_context.prompt_template_version
+            if knowledge_context is not None
+            else PROMPT_TEMPLATE_VERSION
+        )
+        prompt_log_fields = {
+            "prompt_version": prompt_version,
+            "prompt_sha256": prompt_sha256,
+            "injected_knowledge_ids": injected_knowledge_ids,
+        }
 
         # ---- 调用提议器 ----
         t0 = time.perf_counter()
@@ -471,6 +504,7 @@ def run_arm(seeds: List[SeedStructure], evaluator: Evaluator, cfg: Config,
                 "reason": reason_text,
                 "terms": [], "coeffs": [],
             }
+            entry.update(prompt_log_fields)
             if raw_resp:
                 entry["raw_response"] = raw_resp
             if finish_reason:
@@ -512,6 +546,7 @@ def run_arm(seeds: List[SeedStructure], evaluator: Evaluator, cfg: Config,
                 # 原始响应前 300 字符（已做 key 脱敏），便于排查模型输出格式问题
                 "raw_response": scrub_secrets(str(raw_text)[:300]),
                 "terms": [], "coeffs": [], "provenance": provenance,
+                **prompt_log_fields,
             })
             all_candidates.append(Candidate(
                 label=profile, terms=[], coeffs=[], score=None, source=arm,
@@ -534,6 +569,7 @@ def run_arm(seeds: List[SeedStructure], evaluator: Evaluator, cfg: Config,
                 "score": None, "accepted": False, "reason": reason,
                 "terms": obj.get("terms", []), "coeffs": obj.get("coeffs", []),
                 "provenance": provenance,
+                **prompt_log_fields,
             })
             all_candidates.append(Candidate(
                 label=profile, terms=obj.get("terms", []) or [],
@@ -599,6 +635,7 @@ def run_arm(seeds: List[SeedStructure], evaluator: Evaluator, cfg: Config,
             "pool_best_terms": list(best.terms) if best else [],
             "pool_best_coeffs": list(best.coeffs) if best else [],
             "provenance": provenance,
+            **prompt_log_fields,
         })
 
         # 本轮的评价/入池/历史记录已完成，再判定停机（保证输出完整可读）
@@ -613,6 +650,7 @@ def run_arm(seeds: List[SeedStructure], evaluator: Evaluator, cfg: Config,
                 "round": round_num, "label": profile, "status": "early_stop",
                 "score": None, "accepted": False,
                 "reason": f"连续 {consecutive_reject} 轮无入池，提前停止",
+                **prompt_log_fields,
             })
             break
 
