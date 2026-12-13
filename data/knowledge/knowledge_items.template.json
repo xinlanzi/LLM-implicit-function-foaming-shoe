@@ -1,0 +1,31 @@
+[
+  {
+    "knowledge_id": "K-GEO-EXAMPLE-001",
+    "version": "0.1.0",
+    "status": "proposed",
+    "type": "geometry",
+    "usage": "prompt_guidance",
+    "statement": "示例：优先保持连续传力路径，避免大面积孤立薄壁或明显不连通区域。该条目只是设计建议，不代表已在发泡 TPU 上验证。",
+    "source_type": "meeting_minutes",
+    "evidence_method": "team_discussion",
+    "source_locator": {
+      "title": "智能纪要：发泡材料与点阵生成设计讨论 2026年11月26日",
+      "url": "https://my.feishu.cn/docx/DlKzdmgL0oxYlFxVwi9c1Lwunde",
+      "page_or_table": "TODO: 填写章节、时间点或原文摘录位置",
+      "file_path": ""
+    },
+    "applicability": {
+      "material": "unknown",
+      "printer": "unknown",
+      "geometry_scale": "unknown",
+      "loading_direction": "unknown",
+      "temperature": "unknown",
+      "strain_range": "unknown",
+      "structure_types": ["TPMS", "implicit_lattice"]
+    },
+    "reviewer": "",
+    "reviewed_at": "",
+    "conflicts_with": [],
+    "notes": "这是模板示例，不是已批准知识。正式使用前需人工核对会议原文、适用范围和是否与现有 evaluator 规则重复。"
+  }
+]

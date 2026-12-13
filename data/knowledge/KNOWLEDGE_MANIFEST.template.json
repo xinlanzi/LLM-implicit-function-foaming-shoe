@@ -1,0 +1,45 @@
+{
+  "manifest_version": "0.1.0",
+  "status": "template",
+  "created_at": "2026-12-13",
+  "prompt_template_version": "v0.1.0",
+  "knowledge_files": [
+    {
+      "path": "data/knowledge/geometry_rules.json",
+      "sha256": "TODO: 填写文件 SHA-256",
+      "item_count": 0,
+      "approved_count": 0
+    },
+    {
+      "path": "data/knowledge/material_process_rules.json",
+      "sha256": "TODO: 填写文件 SHA-256",
+      "item_count": 0,
+      "approved_count": 0
+    },
+    {
+      "path": "data/knowledge/experiment_rules.json",
+      "sha256": "TODO: 填写文件 SHA-256",
+      "item_count": 0,
+      "approved_count": 0
+    }
+  ],
+  "seed_excel": {
+    "path": "data/Structure_Master_V1.0.xlsx",
+    "sha256": "7b6dc3f0629784c03026f4273bd836a9f7edf7d65c6fd55ae18eb7a8e9e401e6"
+  },
+  "graph_db": {
+    "csv_dir": "graph_db/data/graph",
+    "csv_manifest": "TODO: 为每个 graph CSV 生成 SHA-256 清单",
+    "ddl_source": "graph_db/load_db.py:DDL",
+    "importer_version": "TODO: 填写 load_db.py 提交或版本号",
+    "node_count": 678,
+    "edge_count": 3200,
+    "specimen_count": 315,
+    "note": "计数仅作健康检查参考；manifest 应记录每个 CSV 的哈希，不能只记录行数。"
+  },
+  "notes": [
+    "本文件是模板。复制为 KNOWLEDGE_MANIFEST.json 并填写真实哈希后，T4 才会加载。",
+    "只有 status=approved 且 usage=prompt_guidance 的条目会进入第一版 prompt。",
+    "hard_constraint 枚举可以保留，但第一版不启用新的 TPU 数值阈值。"
+  ]
+}

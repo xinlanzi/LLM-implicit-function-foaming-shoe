@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import time
 from dataclasses import asdict
@@ -44,6 +45,7 @@ if _ROOT not in sys.path:
 
 from optimizer.config import Config, LLM_PROVIDERS
 from optimizer.evaluator import Evaluator
+from optimizer.knowledge import load_knowledge_context
 from optimizer.optimizer import UsageMeter, build_prompt, compare_arms, run_arm
 from optimizer.proposer import (
     CredentialError,
@@ -77,6 +79,30 @@ def sha256_file(path: str) -> str:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def git_version_info() -> dict:
+    """记录代码提交和工作区是否有未提交修改；Git 不可用时返回 unknown。"""
+    def _git(*args: str) -> str:
+        try:
+            result = subprocess.run(
+                ["git", *args],
+                cwd=_ROOT,
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
+            )
+            return result.stdout.strip() if result.returncode == 0 else "unknown"
+        except (OSError, subprocess.SubprocessError):
+            return "unknown"
+
+    commit = _git("rev-parse", "HEAD")
+    status = _git("status", "--porcelain")
+    return {
+        "commit": commit,
+        "dirty": bool(status) if status != "unknown" else "unknown",
+    }
 
 
 def _rolling_mean(scores: List[float], window: int = 5) -> List[float]:
@@ -432,6 +458,10 @@ def main():
     parser.add_argument("--seed", type=int, default=None, help="随机种子")
     parser.add_argument("--excel", type=str, default=None,
                         help="种子 Excel 路径（默认 data/Structure_Master_V1.0.xlsx）")
+    parser.add_argument("--knowledge-manifest", type=str, default=None,
+                        help="静态知识 manifest 路径；默认 data/knowledge/KNOWLEDGE_MANIFEST.json")
+    parser.add_argument("--no-knowledge", action="store_true",
+                        help="显式关闭静态知识注入，用于无知识对照实验")
     parser.add_argument("--outdir", type=str, default=None)
     parser.add_argument("--api-key-stdin", action="store_true",
                         help="无桌面环境时从标准输入读取一次密钥（不进 shell 历史；默认仍用弹窗）")
@@ -459,6 +489,10 @@ def main():
         cfg.seed = args.seed
     if args.excel is not None:
         cfg.excel_path = args.excel
+    if args.knowledge_manifest is not None:
+        cfg.knowledge_manifest_path = args.knowledge_manifest
+    if args.no_knowledge:
+        cfg.knowledge_enabled = False
     if args.outdir is not None:
         cfg.output_dir = args.outdir
     if args.api_key_stdin:
@@ -478,6 +512,19 @@ def main():
                 "empty_content": 8}.get(status, 7)
         sys.exit(code)
 
+    if not os.path.isfile(cfg.excel_path):
+        print(f"✗ 找不到种子 Excel：{cfg.excel_path}")
+        print("  处理：把数据放到 data/Structure_Master_V1.0.xlsx，或用 --excel 指定路径。")
+        sys.exit(2)
+
+    excel_sha256 = sha256_file(cfg.excel_path)
+
+    knowledge_context = load_knowledge_context(
+        cfg.knowledge_manifest_path,
+        enabled=cfg.knowledge_enabled,
+        required=bool(args.knowledge_manifest),
+    )
+
     # 单次调试模式：用真实 prompt 打一次，不跑优化、不写盘
     if args.debug_one_call:
         if cfg.proposer_backend == "mock":
@@ -487,21 +534,20 @@ def main():
         seeds, _excluded, _perf = load_seeds(cfg.excel_path)
         _examples = [{"sid": s.sid, "terms": s.terms, "coeffs": s.coeffs,
                       "score": None, "tags": ""} for s in seeds]
-        _prompt = build_prompt(profile, _examples[:max(1, cfg.n_high_examples)],
-                               _examples[-1] if _examples else None, 1, cfg)
+        _prompt = build_prompt(
+            profile,
+            _examples[:max(1, cfg.n_high_examples)],
+            _examples[-1] if _examples else None,
+            1,
+            cfg,
+            knowledge_context=knowledge_context,
+        )
         _note = ""
         n_chars = args.debug_prompt_chars
         if n_chars is not None and 0 < int(n_chars) < len(_prompt):
             _prompt = _prompt[:int(n_chars)]
             _note = f"prompt 已截断到 {int(n_chars)} 字符（短 prompt 探活，结果不能当正式结论）"
         sys.exit(_debug_one_call(cfg, _prompt, prompt_note=_note))
-
-    if not os.path.isfile(cfg.excel_path):
-        print(f"✗ 找不到种子 Excel：{cfg.excel_path}")
-        print("  处理：把数据放到 data/Structure_Master_V1.0.xlsx，或用 --excel 指定路径。")
-        sys.exit(2)
-
-    excel_sha256 = sha256_file(cfg.excel_path)
 
     profile = cfg.profile()
 
@@ -533,6 +579,12 @@ def main():
     print(f"输出目录     : {cfg.output_dir}")
     print(f"种子 Excel   : {cfg.excel_path}")
     print(f"Excel SHA-256: {excel_sha256}")
+    if knowledge_context.enabled:
+        print(f"知识清单     : {knowledge_context.manifest_path}")
+        print(f"知识 SHA-256 : {knowledge_context.manifest_sha256}")
+        print(f"注入知识     : {', '.join(knowledge_context.injected_ids()) or '（无 approved 条目）'}")
+    else:
+        print(f"知识注入     : 关闭（{knowledge_context.disabled_reason}）")
 
     # ---- 1. 读取种子 ----
     seeds, excluded, performance = load_seeds(cfg.excel_path)
@@ -548,7 +600,8 @@ def main():
         _examples = [{"sid": s.sid, "terms": s.terms, "coeffs": s.coeffs,
                       "score": None, "tags": ""} for s in seeds]
         _prompt = build_prompt(profile, _examples[:max(1, cfg.n_high_examples)],
-                               _examples[-1] if _examples else None, 1, cfg)
+                               _examples[-1] if _examples else None, 1, cfg,
+                               knowledge_context=knowledge_context)
         per_prompt = estimate_tokens(_prompt)
         per_round = per_prompt + int(cfg.llm_max_tokens)
         # 额外目标 profile 同样消耗 token，成本预估必须计入，否则会低估数倍
@@ -592,9 +645,10 @@ def main():
     meter = UsageMeter()
     stop_state = {"triggered": False, "reason": None}
     llm_res = run_arm(seeds, evaluator, cfg, profile, arm="llm", seed_offset=0,
-                      meter=meter, stop_state=stop_state)
+                      meter=meter, stop_state=stop_state,
+                      knowledge_context=knowledge_context)
     random_res = run_arm(seeds, evaluator, cfg, profile, arm="random", seed_offset=100,
-                         meter=meter)
+                         meter=meter, knowledge_context=knowledge_context)
 
     comparison = compare_arms(llm_res["summary"], random_res["summary"])
     print(f"\n种子最高分: {_fmt_num(llm_res['summary']['seed_best'])}")
@@ -632,7 +686,8 @@ def main():
             print(f"额外目标：{p}（LLM-only，{cfg.rounds} 轮）")
             print("-" * 78)
             res = run_arm(seeds, evaluator, cfg, p, arm="llm", seed_offset=200 + i * 50,
-                          meter=meter, stop_state=stop_state)
+                          meter=meter, stop_state=stop_state,
+                          knowledge_context=knowledge_context)
             extra_results.append(res)
             print(f"  池内最高 {_fmt_num(res['summary']['best_score'])} | "
                   f"top terms={res['summary']['best_terms']} coeffs={res['summary']['best_coeffs']}")
@@ -653,10 +708,12 @@ def main():
     # ---- 6. 输出 run_log.json（完整参数、种子、历史、池） ----
     log = {
         "config": asdict(cfg),
+        "code_version": git_version_info(),
         "input_files": {
             "excel_path": cfg.excel_path,
             "excel_sha256": excel_sha256,
         },
+        "knowledge": knowledge_context.to_log_dict(),
         "stop_reason": stop_state,
         "llm_usage": meter.to_dict(),
         "profile": profile,
