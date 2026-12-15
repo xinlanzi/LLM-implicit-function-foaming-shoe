@@ -1,0 +1,22 @@
+candidate_id,group,parent_a_id,parent_a_name,parent_b_id,parent_b_name,method,weight_a,weight_b,region_axis,region_boundary,transition_length_cells,transition_function,sigmoid_k,iso_level,unit_cell_mm,outer_dimensions_mm,voxel_resolution,nominal_relative_density,interface_strategy,local_density_control,status,notes
+BASE-G,baseline,S001,Gyroid,,,,single_structure,1.0,0.0,,,,,0.0,TBD,TBD,TBD,0.30,none,none,draft_not_generated,几何对照基线；0.30 仅为几何实验建议值不是 TPU 最佳密度
+BASE-D,baseline,S003,Schwarz Diamond,,,,single_structure,1.0,0.0,,,,,0.0,TBD,TBD,TBD,0.30,none,none,draft_not_generated,几何对照基线
+BASE-P,baseline,S002,Schwarz Primitive,,,,single_structure,1.0,0.0,,,,,0.0,TBD,TBD,TBD,0.30,none,none,draft_not_generated,几何对照基线
+HYB-GD-GLOBAL-W25,global_mix,S001,Gyroid,S003,Schwarz Diamond,global_weighted_sum,0.25,0.75,,,,,0.0,TBD,TBD,TBD,0.30,global_equation_sum,none,draft_not_generated,结构级权重需先把 terms/coeffs 按父结构分组；重复 token 合并规则待定
+HYB-GD-GLOBAL-W50,global_mix,S001,Gyroid,S003,Schwarz Diamond,global_weighted_sum,0.50,0.50,,,,,0.0,TBD,TBD,TBD,0.30,global_equation_sum,none,draft_not_generated,结构级权重需先把 terms/coeffs 按父结构分组
+HYB-GD-GLOBAL-W75,global_mix,S001,Gyroid,S003,Schwarz Diamond,global_weighted_sum,0.75,0.25,,,,,0.0,TBD,TBD,TBD,0.30,global_equation_sum,none,draft_not_generated,结构级权重需先把 terms/coeffs 按父结构分组
+HYB-GP-GLOBAL-W25,global_mix,S001,Gyroid,S002,Schwarz Primitive,global_weighted_sum,0.25,0.75,,,,,0.0,TBD,TBD,TBD,0.30,global_equation_sum,none,draft_not_generated,结构级权重需先把 terms/coeffs 按父结构分组
+HYB-GP-GLOBAL-W50,global_mix,S001,Gyroid,S002,Schwarz Primitive,global_weighted_sum,0.50,0.50,,,,,0.0,TBD,TBD,TBD,0.30,global_equation_sum,none,draft_not_generated,结构级权重需先把 terms/coeffs 按父结构分组
+HYB-GP-GLOBAL-W75,global_mix,S001,Gyroid,S002,Schwarz Primitive,global_weighted_sum,0.75,0.25,,,,,0.0,TBD,TBD,TBD,0.30,global_equation_sum,none,draft_not_generated,结构级权重需先把 terms/coeffs 按父结构分组
+HYB-DP-GLOBAL-W25,global_mix,S003,Schwarz Diamond,S002,Schwarz Primitive,global_weighted_sum,0.25,0.75,,,,,0.0,TBD,TBD,TBD,0.30,global_equation_sum,none,draft_not_generated,结构级权重需先把 terms/coeffs 按父结构分组
+HYB-DP-GLOBAL-W50,global_mix,S003,Schwarz Diamond,S002,Schwarz Primitive,global_weighted_sum,0.50,0.50,,,,,0.0,TBD,TBD,TBD,0.30,global_equation_sum,none,draft_not_generated,结构级权重需先把 terms/coeffs 按父结构分组
+HYB-DP-GLOBAL-W75,global_mix,S003,Schwarz Diamond,S002,Schwarz Primitive,global_weighted_sum,0.75,0.25,,,,,0.0,TBD,TBD,TBD,0.30,global_equation_sum,none,draft_not_generated,结构级权重需先把 terms/coeffs 按父结构分组
+HYB-GD-REGION-L0,region_transition,S001,Gyroid,S003,Schwarz Diamond,spatial_weighted_transition,spatial,spatial,x,center,0,direct_cut,,0.0,TBD,TBD,TBD,0.30,plane_direct_cut,none,draft_not_generated,直接拼接作为突变/断开问题样本；不建议作为最终连接方案
+HYB-GD-REGION-L1,region_transition,S001,Gyroid,S003,Schwarz Diamond,spatial_weighted_transition,spatial,spatial,x,center,1,linear,,0.0,TBD,TBD,TBD,0.30,plane_linear_transition,none,draft_not_generated,过渡长度先按单胞数定义；实际毫米数由 unit_cell_mm 决定
+HYB-GD-REGION-L2,region_transition,S001,Gyroid,S003,Schwarz Diamond,spatial_weighted_transition,spatial,spatial,x,center,2,linear,,0.0,TBD,TBD,TBD,0.30,plane_linear_transition,none,draft_not_generated,过渡带变长后需检查是否稀释两侧结构特征
+HYB-GP-REGION-L0,region_transition,S001,Gyroid,S002,Schwarz Primitive,spatial_weighted_transition,spatial,spatial,x,center,0,direct_cut,,0.0,TBD,TBD,TBD,0.30,plane_direct_cut,none,draft_not_generated,直接拼接作为突变/断开问题样本
+HYB-GP-REGION-L1,region_transition,S001,Gyroid,S002,Schwarz Primitive,spatial_weighted_transition,spatial,spatial,x,center,1,linear,,0.0,TBD,TBD,TBD,0.30,plane_linear_transition,none,draft_not_generated,过渡长度先按单胞数定义
+HYB-GP-REGION-L2,region_transition,S001,Gyroid,S002,Schwarz Primitive,spatial_weighted_transition,spatial,spatial,x,center,2,linear,,0.0,TBD,TBD,TBD,0.30,plane_linear_transition,none,draft_not_generated,需观察 P 面直通道在过渡区是否被破坏
+HYB-DP-REGION-L0,region_transition,S003,Schwarz Diamond,S002,Schwarz Primitive,spatial_weighted_transition,spatial,spatial,x,center,0,direct_cut,,0.0,TBD,TBD,TBD,0.30,plane_direct_cut,none,draft_not_generated,直接拼接作为突变/断开问题样本
+HYB-DP-REGION-L1,region_transition,S003,Schwarz Diamond,S002,Schwarz Primitive,spatial_weighted_transition,spatial,spatial,x,center,1,linear,,0.0,TBD,TBD,TBD,0.30,plane_linear_transition,none,draft_not_generated,过渡长度先按单胞数定义
+HYB-DP-REGION-L2,region_transition,S003,Schwarz Diamond,S002,Schwarz Primitive,spatial_weighted_transition,spatial,spatial,x,center,2,linear,,0.0,TBD,TBD,TBD,0.30,plane_linear_transition,none,draft_not_generated,需观察 D 面节点与 P 面通道的连接质量
